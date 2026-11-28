@@ -41,7 +41,7 @@ local MIN_UI_SCALE = 0.85
 local MAX_UI_SCALE = 1.8
 -- Distance from the screen center to each panel, as a fraction of screen height
 -- (the character's on-screen width also follows the screen height).
-local PANEL_GAP = 0.27
+local PANEL_GAP = 0.5
 local ROW_HEIGHT = 58
 local CAMERA_DISTANCE = 10
 local CAMERA_HEIGHT = 0.5
