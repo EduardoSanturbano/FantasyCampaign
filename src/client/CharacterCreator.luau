@@ -29,7 +29,7 @@ local THEME = {
 	gold = Color3.fromRGB(186, 150, 92),
 	text = Color3.fromRGB(226, 214, 192),
 	muted = Color3.fromRGB(150, 138, 120),
-	titleFont = Font.fromEnum(Enum.Font.GrenzeGotisch),
+	titleFont = Font.fromEnum(Enum.Font.Fondamento),
 	bodyFont = Font.fromEnum(Enum.Font.Fondamento),
 	arrowFont = Font.fromEnum(Enum.Font.Merriweather), -- Fondamento's ‹ › are too small
 }
