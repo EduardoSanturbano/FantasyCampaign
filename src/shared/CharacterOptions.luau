@@ -1,156 +1,185 @@
 --!strict
 -- Every choice the character creator offers. Shared by server (validation, building the
--- HumanoidDescription) and client (menu). Options are referenced by their string `id`,
--- which is what gets saved, so ids must never be renamed once players have saved them.
+-- character) and client (menus). Options are referenced by their string `id`, which is
+-- what gets saved, so ids must never be renamed once players have saved them.
 --
--- Accessories and faces are Roblox-made catalog items used as placeholders until the
+-- Hair, beards and faces are Roblox-made catalog items used as placeholders until the
 -- custom Blender assets exist; swapping one is just changing its assetId here.
+-- Hair/beard color is applied as a tint, so the final Blender hair should use light,
+-- desaturated textures.
 
-export type ColorOption = { id: string, name: string, color: Color3 }
-export type AssetOption = { id: string, name: string, assetId: number }
+export type ColorOption = { id: string, color: Color3 }
 
-export type Race = {
+export type StyleOption = {
 	id: string,
 	name: string,
-	skinTones: { ColorOption },
+	assetId: number?, -- catalog/accessory asset; nil or 0 = nothing
+	bodyTypes: { string }?, -- nil = available for every body type
+	sleeves: boolean?, -- shirts: whether the arms take the shirt color
 }
+
+export type BodyType = { id: string, name: string, torsoAssetId: number }
+
+export type Race = { id: string, name: string, skinTones: { ColorOption } }
 
 export type Appearance = {
 	race: string,
+	bodyType: string,
+	height: number, -- 0..1 along the height slider
 	skinTone: string,
 	face: string,
 	hair: string,
+	hairColor: string,
 	beard: string,
-	headwear: string,
-	cape: string,
-	tunic: string,
-	trousers: string,
+	shirt: string,
+	shirtColor: string,
+	pants: string,
+	pantsColor: string,
 }
 
-local NONE: AssetOption = { id = "None", name = "Nenhum", assetId = 0 }
-
 local CharacterOptions = {}
+
+-- Uniform character scale at the ends of the height slider.
+CharacterOptions.MinScale = 0.9
+CharacterOptions.MaxScale = 1.1
 
 CharacterOptions.Races = {
 	{
 		id = "Human",
 		name = "Humano",
 		skinTones = {
-			{ id = "Pale", name = "Pálido", color = Color3.fromRGB(234, 206, 180) },
-			{ id = "Fair", name = "Claro", color = Color3.fromRGB(218, 180, 145) },
-			{ id = "Olive", name = "Oliva", color = Color3.fromRGB(190, 150, 110) },
-			{ id = "Tan", name = "Moreno", color = Color3.fromRGB(160, 115, 80) },
-			{ id = "Brown", name = "Castanho", color = Color3.fromRGB(120, 82, 55) },
-			{ id = "Dark", name = "Escuro", color = Color3.fromRGB(80, 54, 38) },
+			{ id = "Pale", color = Color3.fromRGB(234, 206, 180) },
+			{ id = "Fair", color = Color3.fromRGB(218, 180, 145) },
+			{ id = "Olive", color = Color3.fromRGB(190, 150, 110) },
+			{ id = "Tan", color = Color3.fromRGB(160, 115, 80) },
+			{ id = "Brown", color = Color3.fromRGB(120, 82, 55) },
+			{ id = "Dark", color = Color3.fromRGB(80, 54, 38) },
 		},
 	},
 } :: { Race }
 
-CharacterOptions.Faces = {
-	{ id = "Smile", name = "Sorriso", assetId = 144075659 },
-	{ id = "Stare", name = "Olhar fixo", assetId = 8560971 },
-	{ id = "Cool", name = "Sereno", assetId = 7074764 },
-	{ id = "Freckles", name = "Sardas", assetId = 12145366 },
-	{ id = "Grin", name = "Riso largo", assetId = 209995366 },
-	{ id = "Fang", name = "Canino", assetId = 7317765 },
-} :: { AssetOption }
+-- torsoAssetId 0 keeps the classic block torso. The feminine torso is Roblox's classic
+-- "Woman" package torso, a placeholder until the Blender body exists.
+CharacterOptions.BodyTypes = {
+	{ id = "Masculine", name = "Masculino", torsoAssetId = 0 },
+	{ id = "Feminine", name = "Feminino", torsoAssetId = 86499666 },
+} :: { BodyType }
 
+CharacterOptions.Faces = {
+	{ id = "Stare", name = "Sério", assetId = 8560971 },
+	{ id = "Cool", name = "Sereno", assetId = 7074764 },
+	{ id = "Smile", name = "Sorriso", assetId = 144075659 },
+	{ id = "Freckles", name = "Sardas", assetId = 12145366 },
+} :: { StyleOption }
+
+local MASC = { "Masculine" }
+local FEM = { "Feminine" }
+
+-- Only classic rigid hair: newer catalog items (e.g. braids) don't attach to R6.
+-- The first style available for a body type is its fallback, so "None" goes last.
 CharacterOptions.Hair = {
-	NONE,
-	-- Only classic rigid hair: newer items (e.g. the braids) don't attach to R6.
-	{ id = "BrownSwept", name = "Castanho penteado", assetId = 376548738 },
-	{ id = "BlackShort", name = "Preto curto", assetId = 63690008 },
-	{ id = "BlondShort", name = "Loiro curto", assetId = 14030252 },
-	{ id = "Messy", name = "Bagunçado", assetId = 26658141 },
-	{ id = "MessyBrown", name = "Castanho bagunçado", assetId = 323476364 },
-	{ id = "Headband", name = "Longo com faixa", assetId = 13745548 },
-	{ id = "BlondStraight", name = "Loiro liso", assetId = 376526888 },
-	{ id = "Auburn", name = "Acaju liso", assetId = 3814481268 },
-	{ id = "RedLong", name = "Ruivo longo", assetId = 2956239660 },
-} :: { AssetOption }
+	{ id = "BrownSwept", name = "Penteado", assetId = 376548738, bodyTypes = MASC },
+	{ id = "BlackShort", name = "Curto", assetId = 63690008, bodyTypes = MASC },
+	{ id = "Messy", name = "Bagunçado", assetId = 26658141, bodyTypes = MASC },
+	{ id = "Headband", name = "Longo com faixa", assetId = 13745548, bodyTypes = FEM },
+	{ id = "BlondStraight", name = "Liso", assetId = 376526888, bodyTypes = FEM },
+	{ id = "Auburn", name = "Liso longo", assetId = 3814481268, bodyTypes = FEM },
+	{ id = "RedLong", name = "Ondulado", assetId = 2956239660, bodyTypes = FEM },
+	{ id = "None", name = "Careca", assetId = 0 },
+} :: { StyleOption }
 
 CharacterOptions.Beards = {
-	NONE,
-	{ id = "Short", name = "Curta", assetId = 158066137 },
-	{ id = "Blond", name = "Loira", assetId = 323418594 },
-	{ id = "RedBraided", name = "Ruiva trançada", assetId = 461491285 },
-	{ id = "Goatee", name = "Cavanhaque", assetId = 3711336972 },
-	{ id = "Wizard", name = "Ancestral", assetId = 461493477 },
-} :: { AssetOption }
+	{ id = "None", name = "Nenhuma", assetId = 0 },
+	{ id = "Short", name = "Cheia", assetId = 158066137, bodyTypes = MASC },
+	{ id = "Goatee", name = "Cavanhaque", assetId = 3711336972, bodyTypes = MASC },
+	{ id = "Wizard", name = "Longa", assetId = 461493477, bodyTypes = MASC },
+} :: { StyleOption }
 
-CharacterOptions.Headwear = {
-	NONE,
-	{ id = "MysteryHood", name = "Capuz medieval", assetId = 617605556 },
-	{ id = "DruidHood", name = "Capuz de druida", assetId = 54925475 },
-} :: { AssetOption }
+-- Clothing is drawn with body colors for now (classic blocky look).
+CharacterOptions.Shirts = {
+	{ id = "Tunic", name = "Túnica", sleeves = true },
+	{ id = "Vest", name = "Colete", sleeves = false },
+} :: { StyleOption }
 
-CharacterOptions.Capes = {
-	NONE,
-	{ id = "BlackIron", name = "Ferro negro", assetId = 2163546691 },
-	{ id = "Sinister", name = "Sinistra", assetId = 1772350677 },
-	{ id = "Midnight", name = "Meia-noite", assetId = 878915975 },
-	{ id = "Violet", name = "Violeta", assetId = 346678359 },
-} :: { AssetOption }
+CharacterOptions.Pants = {
+	{ id = "Trousers", name = "Calças" },
+} :: { StyleOption }
 
--- Classic blocky clothing: the tunic colors torso and arms, trousers color the legs.
-CharacterOptions.TunicColors = {
-	{ id = "Linen", name = "Linho", color = Color3.fromRGB(196, 178, 140) },
-	{ id = "Leather", name = "Couro", color = Color3.fromRGB(105, 72, 45) },
-	{ id = "Forest", name = "Floresta", color = Color3.fromRGB(52, 74, 46) },
-	{ id = "Wine", name = "Vinho", color = Color3.fromRGB(105, 32, 36) },
-	{ id = "Navy", name = "Anil", color = Color3.fromRGB(38, 48, 78) },
-	{ id = "Ash", name = "Cinza", color = Color3.fromRGB(88, 88, 92) },
-	{ id = "Black", name = "Negro", color = Color3.fromRGB(28, 26, 28) },
+CharacterOptions.HairColors = {
+	{ id = "Black", color = Color3.fromRGB(30, 26, 24) },
+	{ id = "DarkBrown", color = Color3.fromRGB(62, 42, 30) },
+	{ id = "Brown", color = Color3.fromRGB(105, 72, 45) },
+	{ id = "Auburn", color = Color3.fromRGB(128, 58, 34) },
+	{ id = "Red", color = Color3.fromRGB(168, 72, 38) },
+	{ id = "Blond", color = Color3.fromRGB(205, 170, 110) },
+	{ id = "Ash", color = Color3.fromRGB(170, 160, 140) },
+	{ id = "Gray", color = Color3.fromRGB(130, 128, 125) },
+	{ id = "White", color = Color3.fromRGB(225, 222, 215) },
 } :: { ColorOption }
 
-CharacterOptions.TrousersColors = {
-	{ id = "Leather", name = "Couro", color = Color3.fromRGB(80, 56, 38) },
-	{ id = "Linen", name = "Linho", color = Color3.fromRGB(170, 152, 118) },
-	{ id = "Ash", name = "Cinza", color = Color3.fromRGB(70, 70, 74) },
-	{ id = "Forest", name = "Floresta", color = Color3.fromRGB(42, 58, 38) },
-	{ id = "Black", name = "Negro", color = Color3.fromRGB(24, 22, 24) },
+CharacterOptions.ClothColors = {
+	{ id = "Linen", color = Color3.fromRGB(196, 178, 140) },
+	{ id = "Sand", color = Color3.fromRGB(160, 138, 100) },
+	{ id = "Leather", color = Color3.fromRGB(105, 72, 45) },
+	{ id = "DarkLeather", color = Color3.fromRGB(70, 48, 32) },
+	{ id = "Forest", color = Color3.fromRGB(52, 74, 46) },
+	{ id = "Moss", color = Color3.fromRGB(88, 96, 60) },
+	{ id = "Wine", color = Color3.fromRGB(105, 32, 36) },
+	{ id = "Rust", color = Color3.fromRGB(130, 66, 40) },
+	{ id = "Navy", color = Color3.fromRGB(38, 48, 78) },
+	{ id = "Slate", color = Color3.fromRGB(60, 66, 74) },
+	{ id = "Ash", color = Color3.fromRGB(88, 88, 92) },
+	{ id = "Black", color = Color3.fromRGB(28, 26, 28) },
 } :: { ColorOption }
 
--- Menu order and how each Appearance field maps to its option list.
--- `perRace` fields read their list from the selected race.
-export type Category = {
+-- Menu layout. `side` is which panel the row lives in.
+-- kind: "style" = arrows through a StyleOption list (optionally with a color swatch),
+--       "color" = a swatch only, "slider" = 0..1 value, "body" = arrows through BodyTypes.
+export type Row = {
 	field: string,
 	label: string,
-	kind: "color" | "asset" | "race",
+	side: "left" | "right",
+	kind: "style" | "color" | "slider" | "body",
 	options: { any }?,
-	perRace: string?,
+	colorField: string?,
+	colors: { ColorOption }?,
+	perRace: boolean?, -- colors come from the race's skin tones
 }
 
-CharacterOptions.Categories = {
-	{ field = "race", label = "Raça", kind = "race" },
-	{ field = "skinTone", label = "Pele", kind = "color", perRace = "skinTones" },
-	{ field = "face", label = "Rosto", kind = "asset", options = CharacterOptions.Faces },
-	{ field = "hair", label = "Cabelo", kind = "asset", options = CharacterOptions.Hair },
-	{ field = "beard", label = "Barba", kind = "asset", options = CharacterOptions.Beards },
-	{ field = "headwear", label = "Cabeça", kind = "asset", options = CharacterOptions.Headwear },
-	{ field = "tunic", label = "Túnica", kind = "color", options = CharacterOptions.TunicColors },
-	{ field = "trousers", label = "Calças", kind = "color", options = CharacterOptions.TrousersColors },
-	{ field = "cape", label = "Capa", kind = "asset", options = CharacterOptions.Capes },
-} :: { Category }
-
-function CharacterOptions.GetRace(id: string): Race
-	for _, race in CharacterOptions.Races do
-		if race.id == id then
-			return race
-		end
-	end
-	return CharacterOptions.Races[1]
-end
-
--- The option list for a category, given the current appearance (for per-race lists).
-function CharacterOptions.GetOptions(category: Category, appearance: Appearance): { any }
-	if category.kind == "race" then
-		return CharacterOptions.Races
-	elseif category.perRace then
-		return (CharacterOptions.GetRace(appearance.race) :: any)[category.perRace]
-	end
-	return category.options :: { any }
-end
+CharacterOptions.Rows = {
+	{ field = "bodyType", label = "Corpo", side = "left", kind = "body" },
+	{ field = "height", label = "Altura", side = "left", kind = "slider" },
+	{ field = "skinTone", label = "Pele", side = "left", kind = "color", perRace = true },
+	{ field = "face", label = "Rosto", side = "left", kind = "style", options = CharacterOptions.Faces },
+	{
+		field = "hair",
+		label = "Cabelo",
+		side = "right",
+		kind = "style",
+		options = CharacterOptions.Hair,
+		colorField = "hairColor",
+		colors = CharacterOptions.HairColors,
+	},
+	{ field = "beard", label = "Barba", side = "right", kind = "style", options = CharacterOptions.Beards },
+	{
+		field = "shirt",
+		label = "Camisa",
+		side = "right",
+		kind = "style",
+		options = CharacterOptions.Shirts,
+		colorField = "shirtColor",
+		colors = CharacterOptions.ClothColors,
+	},
+	{
+		field = "pants",
+		label = "Calças",
+		side = "right",
+		kind = "style",
+		options = CharacterOptions.Pants,
+		colorField = "pantsColor",
+		colors = CharacterOptions.ClothColors,
+	},
+} :: { Row }
 
 function CharacterOptions.Find(options: { any }, id: string): any?
 	for _, option in options do
@@ -161,39 +190,93 @@ function CharacterOptions.Find(options: { any }, id: string): any?
 	return nil
 end
 
+function CharacterOptions.GetRace(id: string): Race
+	return CharacterOptions.Find(CharacterOptions.Races, id) or CharacterOptions.Races[1]
+end
+
+local function availableFor(option: StyleOption, bodyType: string): boolean
+	return option.bodyTypes == nil or table.find(option.bodyTypes, bodyType) ~= nil
+end
+
+-- Style options a row offers for the current appearance (filters by body type).
+function CharacterOptions.GetStyles(row: Row, appearance: Appearance): { any }
+	if row.kind == "body" then
+		return CharacterOptions.BodyTypes
+	end
+	local result = {}
+	for _, option in row.options :: { StyleOption } do
+		if availableFor(option, appearance.bodyType) then
+			table.insert(result, option)
+		end
+	end
+	return result
+end
+
+-- Color list for a row (its own swatch, or the race's skin tones).
+function CharacterOptions.GetColors(row: Row, appearance: Appearance): { ColorOption }
+	if row.perRace then
+		return CharacterOptions.GetRace(appearance.race).skinTones
+	end
+	return row.colors :: { ColorOption }
+end
+
+function CharacterOptions.ScaleFor(height: number): number
+	return CharacterOptions.MinScale + (CharacterOptions.MaxScale - CharacterOptions.MinScale) * height
+end
+
 function CharacterOptions.Default(): Appearance
-	local race = CharacterOptions.Races[1]
 	return {
-		race = race.id,
-		skinTone = race.skinTones[2].id,
-		face = CharacterOptions.Faces[1].id,
+		race = "Human",
+		bodyType = "Masculine",
+		height = 0.5,
+		skinTone = "Fair",
+		face = "Stare",
 		hair = "BrownSwept",
-		beard = NONE.id,
-		headwear = NONE.id,
-		cape = NONE.id,
-		tunic = CharacterOptions.TunicColors[1].id,
-		trousers = CharacterOptions.TrousersColors[1].id,
+		hairColor = "DarkBrown",
+		beard = "None",
+		shirt = "Tunic",
+		shirtColor = "Linen",
+		pants = "Trousers",
+		pantsColor = "DarkLeather",
 	}
 end
 
--- Returns a clean Appearance from untrusted input (client requests, old saves):
--- unknown or missing values fall back to the default for that field.
+-- Returns a clean Appearance from untrusted input (client requests, old saves).
+-- Unknown values, or styles not available for the chosen body type, fall back to a valid one.
 function CharacterOptions.Sanitize(input: any): Appearance
 	local result = CharacterOptions.Default()
 	if type(input) ~= "table" then
 		return result
 	end
-	-- Race first, since other lists can depend on it.
-	for _, category in CharacterOptions.Categories do
-		local value = input[category.field]
-		if type(value) == "string" then
-			local options = CharacterOptions.GetOptions(category, result)
-			if CharacterOptions.Find(options, value) then
-				(result :: any)[category.field] = value
-				if category.kind == "race" then
-					-- The default skin tone must belong to the chosen race.
-					result.skinTone = CharacterOptions.GetRace(value).skinTones[1].id
-				end
+
+	if type(input.race) == "string" and CharacterOptions.Find(CharacterOptions.Races, input.race) then
+		result.race = input.race
+	end
+	if type(input.bodyType) == "string" and CharacterOptions.Find(CharacterOptions.BodyTypes, input.bodyType) then
+		result.bodyType = input.bodyType
+	end
+	if type(input.height) == "number" and input.height == input.height then -- not NaN
+		result.height = math.clamp(input.height, 0, 1)
+	end
+
+	for _, row in CharacterOptions.Rows do
+		if row.kind == "style" then
+			local styles = CharacterOptions.GetStyles(row, result)
+			local value = input[row.field]
+			if type(value) == "string" and CharacterOptions.Find(styles, value) then
+				(result :: any)[row.field] = value
+			elseif not CharacterOptions.Find(styles, (result :: any)[row.field]) then
+				(result :: any)[row.field] = styles[1].id
+			end
+		end
+		if row.kind == "color" or row.colorField then
+			local field = row.colorField or row.field
+			local colors = CharacterOptions.GetColors(row, result)
+			local value = input[field]
+			if type(value) == "string" and CharacterOptions.Find(colors, value) then
+				(result :: any)[field] = value
+			elseif not CharacterOptions.Find(colors, (result :: any)[field]) then
+				(result :: any)[field] = colors[1].id
 			end
 		end
 	end

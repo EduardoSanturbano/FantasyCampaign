@@ -1,15 +1,19 @@
 --!strict
--- Character creation screen: a menu on the left and the player's own character on the
--- right, previewed live (the server applies each change to the character).
+-- Character creation screen: body options on the left, looks on the right and the
+-- player's own character in the middle, previewed live (the server restyles it).
+-- Drag anywhere outside the panels to turn the character. No instructional text.
 -- Shown on first join until the player confirms; the server saves the result.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+local UserInputService = game:GetService("UserInputService")
 
 local CharacterOptions = require(ReplicatedStorage.Shared.CharacterOptions)
 
 type Appearance = CharacterOptions.Appearance
+type Row = CharacterOptions.Row
 
 local player = Players.LocalPlayer
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -25,14 +29,16 @@ local THEME = {
 	gold = Color3.fromRGB(186, 150, 92),
 	text = Color3.fromRGB(226, 214, 192),
 	muted = Color3.fromRGB(150, 138, 120),
-	titleFont = Font.fromEnum(Enum.Font.Fantasy),
-	bodyFont = Font.fromEnum(Enum.Font.Garamond),
+	titleFont = Font.fromEnum(Enum.Font.GrenzeGotisch),
+	bodyFont = Font.fromEnum(Enum.Font.Fondamento),
+	arrowFont = Font.fromEnum(Enum.Font.Merriweather), -- Fondamento's ‹ › are too small
 }
 
-local CAMERA_DISTANCE = 9
-local CAMERA_HEIGHT = 1
-local SCREEN_SHIFT = 2.2 -- studs the character is pushed to the right of the screen center
-local ROTATE_SPEED = math.rad(90) -- per second while a rotate button is held
+local PANEL_WIDTH = 290
+local ROW_HEIGHT = 58
+local CAMERA_DISTANCE = 10
+local CAMERA_HEIGHT = 0.5
+local DRAG_SENSITIVITY = 0.01 -- radians per pixel
 
 local CharacterCreator = {}
 
@@ -42,12 +48,13 @@ local function corner(parent: Instance, radius: number)
 	c.Parent = parent
 end
 
-local function stroke(parent: Instance, color: Color3, thickness: number)
+local function stroke(parent: Instance, color: Color3, thickness: number): UIStroke
 	local s = Instance.new("UIStroke")
 	s.Color = color
 	s.Thickness = thickness
 	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	s.Parent = parent
+	return s
 end
 
 local function label(text: string, font: Font, size: number, color: Color3): TextLabel
@@ -65,8 +72,8 @@ local function button(text: string): TextButton
 	b.AutoButtonColor = false
 	b.BackgroundColor3 = THEME.button
 	b.Text = text
-	b.FontFace = THEME.titleFont
-	b.TextSize = 22
+	b.FontFace = THEME.bodyFont
+	b.TextSize = 24
 	b.TextColor3 = THEME.gold
 	corner(b, 4)
 	b.MouseEnter:Connect(function()
@@ -78,9 +85,62 @@ local function button(text: string): TextButton
 	return b
 end
 
+local function vertical(parent: Instance, padding: number): UIListLayout
+	local layout = Instance.new("UIListLayout")
+	layout.Padding = UDim.new(0, padding)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = parent
+	return layout
+end
+
+local function makePanel(gui: ScreenGui, side: "left" | "right"): Frame
+	local panel = Instance.new("Frame")
+	panel.Name = if side == "left" then "LeftPanel" else "RightPanel"
+	panel.AnchorPoint = Vector2.new(if side == "left" then 0 else 1, 0.5)
+	panel.Position = UDim2.new(if side == "left" then 0 else 1, if side == "left" then 24 else -24, 0.5, 0)
+	panel.Size = UDim2.new(0, PANEL_WIDTH, 0, 0)
+	panel.AutomaticSize = Enum.AutomaticSize.Y
+	panel.Active = true -- clicks on the panel must not turn the character
+	panel.BackgroundColor3 = THEME.panel
+	panel.BackgroundTransparency = 0.08
+	corner(panel, 6)
+	stroke(panel, THEME.gold, 1.5)
+
+	local padding = Instance.new("UIPadding")
+	for _, edge in { "PaddingTop", "PaddingBottom", "PaddingLeft", "PaddingRight" } do
+		(padding :: any)[edge] = UDim.new(0, 14)
+	end
+	padding.Parent = panel
+	vertical(panel, 8)
+	panel.Parent = gui
+	return panel
+end
+
+-- Hides Roblox's chat, player list and backpack while the creator is open.
+local function setCoreGuiVisible(visible: boolean)
+	pcall(StarterGui.SetCoreGuiEnabled, StarterGui, Enum.CoreGuiType.All, visible)
+end
+
 function CharacterCreator.Open(initial: Appearance)
 	local appearance: Appearance = CharacterOptions.Sanitize(initial)
-	local rowUpdaters: { () -> () } = {}
+	local refreshers: { () -> () } = {}
+	local openPalette: Frame? = nil
+
+	local function refreshAll()
+		for _, refresh in refreshers do
+			refresh()
+		end
+	end
+
+	local function update(field: string, value: any)
+		local updated = table.clone(appearance) :: any
+		updated[field] = value
+		appearance = CharacterOptions.Sanitize(updated)
+		refreshAll()
+		previewRemote:FireServer(appearance)
+	end
+
+	setCoreGuiVisible(false)
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "CharacterCreator"
@@ -88,199 +148,364 @@ function CharacterCreator.Open(initial: Appearance)
 	gui.IgnoreGuiInset = true
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
-	local panel = Instance.new("Frame")
-	panel.Name = "Panel"
-	panel.AnchorPoint = Vector2.new(0, 0.5)
-	panel.Position = UDim2.new(0, 24, 0.5, 0)
-	panel.Size = UDim2.new(0.4, 0, 1, -48)
-	panel.BackgroundColor3 = THEME.panel
-	panel.BackgroundTransparency = 0.08
-	corner(panel, 6)
-	stroke(panel, THEME.gold, 1.5)
-	panel.Parent = gui
+	local panels = {
+		left = makePanel(gui, "left"),
+		right = makePanel(gui, "right"),
+	}
 
-	local sizeLimit = Instance.new("UISizeConstraint")
-	sizeLimit.MaxSize = Vector2.new(380, 720)
-	sizeLimit.MinSize = Vector2.new(260, 0)
-	sizeLimit.Parent = panel
+	-- A swatch grid that opens under a row; only one is open at a time.
+	local function makePalette(parent: Frame, order: number, getColors: () -> { any }, getSelected: () -> string, onPick: (string) -> ()): Frame
+		local palette = Instance.new("Frame")
+		palette.Name = "Palette"
+		palette.LayoutOrder = order
+		palette.Visible = false
+		palette.BackgroundTransparency = 1
+		palette.Size = UDim2.new(1, 0, 0, 0)
+		palette.AutomaticSize = Enum.AutomaticSize.Y
+		palette.Parent = parent
 
-	local padding = Instance.new("UIPadding")
-	padding.PaddingTop = UDim.new(0, 18)
-	padding.PaddingBottom = UDim.new(0, 18)
-	padding.PaddingLeft = UDim.new(0, 18)
-	padding.PaddingRight = UDim.new(0, 18)
-	padding.Parent = panel
+		local grid = Instance.new("UIGridLayout")
+		grid.CellSize = UDim2.new(0, 30, 0, 30)
+		grid.CellPadding = UDim2.new(0, 6, 0, 6)
+		grid.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		grid.SortOrder = Enum.SortOrder.LayoutOrder
+		grid.Parent = palette
 
-	local title = label("Criação de Personagem", THEME.titleFont, 30, THEME.gold)
-	title.Size = UDim2.new(1, 0, 0, 36)
-	title.TextScaled = true
-	title.Parent = panel
-
-	local list = Instance.new("ScrollingFrame")
-	list.Name = "Options"
-	list.Position = UDim2.new(0, 0, 0, 52)
-	list.Size = UDim2.new(1, 0, 1, -52 - 108)
-	list.BackgroundTransparency = 1
-	list.BorderSizePixel = 0
-	list.ScrollBarThickness = 4
-	list.ScrollBarImageColor3 = THEME.gold
-	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	list.CanvasSize = UDim2.new()
-	list.Parent = panel
-
-	local layout = Instance.new("UIListLayout")
-	layout.Padding = UDim.new(0, 8)
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Parent = list
-
-	local function sendPreview()
-		previewRemote:FireServer(appearance)
-	end
-
-	for index, category in CharacterOptions.Categories do
-		local row = Instance.new("Frame")
-		row.Name = category.field
-		row.LayoutOrder = index
-		row.Size = UDim2.new(1, -8, 0, 56)
-		row.BackgroundColor3 = THEME.row
-		corner(row, 4)
-		row.Parent = list
-
-		local name = label(category.label, THEME.bodyFont, 15, THEME.muted)
-		name.Position = UDim2.new(0, 10, 0, 4)
-		name.Size = UDim2.new(1, -20, 0, 16)
-		name.TextXAlignment = Enum.TextXAlignment.Left
-		name.Parent = row
-
-		local prev = button("‹")
-		prev.Name = "Previous"
-		prev.Position = UDim2.new(0, 8, 0, 22)
-		prev.Size = UDim2.new(0, 30, 0, 28)
-		prev.Parent = row
-
-		local nextButton = button("›")
-		nextButton.Name = "Next"
-		nextButton.AnchorPoint = Vector2.new(1, 0)
-		nextButton.Position = UDim2.new(1, -8, 0, 22)
-		nextButton.Size = UDim2.new(0, 30, 0, 28)
-		nextButton.Parent = row
-
-		local value = label("", THEME.bodyFont, 20, THEME.text)
-		value.Position = UDim2.new(0, 44, 0, 22)
-		value.Size = UDim2.new(1, -88, 0, 28)
-		value.Parent = row
-
-		local swatch: Frame? = nil
-		if category.kind == "color" then
-			local s = Instance.new("Frame")
-			s.AnchorPoint = Vector2.new(1, 0.5)
-			s.Position = UDim2.new(1, -46, 0, 36)
-			s.Size = UDim2.new(0, 18, 0, 18)
-			corner(s, 3)
-			stroke(s, THEME.gold, 1)
-			s.Parent = row
-			swatch = s
-		end
-
-		local function refresh()
-			local options = CharacterOptions.GetOptions(category, appearance)
-			local current = CharacterOptions.Find(options, (appearance :: any)[category.field]) or options[1]
-			value.Text = current.name
-			if swatch then
-				swatch.BackgroundColor3 = current.color
-			end
-		end
-		table.insert(rowUpdaters, refresh)
-
-		local function step(direction: number)
-			local options = CharacterOptions.GetOptions(category, appearance)
-			local currentIndex = 1
-			for i, option in options do
-				if option.id == (appearance :: any)[category.field] then
-					currentIndex = i
-					break
+		local function rebuild()
+			for _, child in palette:GetChildren() do
+				if child:IsA("GuiButton") then
+					child:Destroy()
 				end
 			end
-			local newIndex = (currentIndex - 1 + direction) % #options + 1
-			local updated = table.clone(appearance) :: any
-			updated[category.field] = options[newIndex].id
-			appearance = CharacterOptions.Sanitize(updated)
-			for _, update in rowUpdaters do
-				update()
+			for i, option in getColors() do
+				local swatch = Instance.new("TextButton")
+				swatch.Name = option.id
+				swatch.LayoutOrder = i
+				swatch.Text = ""
+				swatch.AutoButtonColor = false
+				swatch.BackgroundColor3 = option.color
+				corner(swatch, 4)
+				local selected = option.id == getSelected()
+				stroke(swatch, if selected then THEME.gold else THEME.row, if selected then 2.5 else 1)
+				swatch.Activated:Connect(function()
+					onPick(option.id)
+				end)
+				swatch.Parent = palette
 			end
-			sendPreview()
 		end
-
-		prev.Activated:Connect(function()
-			step(-1)
+		table.insert(refreshers, function()
+			if palette.Visible then
+				rebuild()
+			end
 		end)
-		nextButton.Activated:Connect(function()
-			step(1)
+		palette:GetPropertyChangedSignal("Visible"):Connect(function()
+			if palette.Visible then
+				rebuild()
+			end
 		end)
-		refresh()
+		return palette
 	end
 
-	-- Bottom bar: rotate the view and confirm.
-	local rotateLeft = button("‹ Girar")
-	rotateLeft.AnchorPoint = Vector2.new(0, 1)
-	rotateLeft.Position = UDim2.new(0, 0, 1, -56)
-	rotateLeft.Size = UDim2.new(0.5, -4, 0, 40)
-	rotateLeft.Parent = panel
+	local function togglePalette(palette: Frame)
+		local opening = openPalette ~= palette
+		if openPalette then
+			openPalette.Visible = false
+			openPalette = nil
+		end
+		if opening then
+			palette.Visible = true
+			openPalette = palette
+		end
+	end
 
-	local rotateRight = button("Girar ›")
-	rotateRight.AnchorPoint = Vector2.new(1, 1)
-	rotateRight.Position = UDim2.new(1, 0, 1, -56)
-	rotateRight.Size = UDim2.new(0.5, -4, 0, 40)
-	rotateRight.Parent = panel
+	for index, row in CharacterOptions.Rows do
+		local parent = panels[row.side]
+		local order = index * 2
+
+		local frame = Instance.new("Frame")
+		frame.Name = row.field
+		frame.LayoutOrder = order
+		frame.Size = UDim2.new(1, 0, 0, ROW_HEIGHT)
+		frame.BackgroundColor3 = THEME.row
+		corner(frame, 4)
+		frame.Parent = parent
+
+		local name = label(row.label, THEME.titleFont, 18, THEME.muted)
+		name.Position = UDim2.new(0, 10, 0, 3)
+		name.Size = UDim2.new(1, -20, 0, 18)
+		name.TextXAlignment = Enum.TextXAlignment.Left
+		name.Parent = frame
+
+		if row.kind == "style" or row.kind == "body" then
+			local hasColor = row.colorField ~= nil
+			local rightInset = if hasColor then 44 else 8
+
+			local prev = button("‹")
+			prev.FontFace = THEME.arrowFont
+			prev.Name = "Previous"
+			prev.Position = UDim2.new(0, 8, 0, 24)
+			prev.Size = UDim2.new(0, 28, 0, 28)
+			prev.Parent = frame
+
+			local nextButton = button("›")
+			nextButton.FontFace = THEME.arrowFont
+			nextButton.Name = "Next"
+			nextButton.AnchorPoint = Vector2.new(1, 0)
+			nextButton.Position = UDim2.new(1, -rightInset, 0, 24)
+			nextButton.Size = UDim2.new(0, 28, 0, 28)
+			nextButton.Parent = frame
+
+			local value = label("", THEME.bodyFont, 19, THEME.text)
+			value.Position = UDim2.new(0, 40, 0, 24)
+			value.Size = UDim2.new(1, -(40 + rightInset + 32), 0, 28)
+			value.TextTruncate = Enum.TextTruncate.AtEnd
+			value.Parent = frame
+
+			local swatch: TextButton? = nil
+			if hasColor then
+				local colorField = row.colorField :: string
+				local s = Instance.new("TextButton")
+				s.Name = "Color"
+				s.Text = ""
+				s.AutoButtonColor = false
+				s.AnchorPoint = Vector2.new(1, 0)
+				s.Position = UDim2.new(1, -8, 0, 24)
+				s.Size = UDim2.new(0, 28, 0, 28)
+				corner(s, 4)
+				stroke(s, THEME.gold, 1.5)
+				s.Parent = frame
+				swatch = s
+
+				local palette = makePalette(parent, order + 1, function()
+					return CharacterOptions.GetColors(row, appearance)
+				end, function()
+					return (appearance :: any)[colorField]
+				end, function(id)
+					update(colorField, id)
+				end)
+				s.Activated:Connect(function()
+					togglePalette(palette)
+				end)
+			end
+
+			local function step(direction: number)
+				local styles = CharacterOptions.GetStyles(row, appearance)
+				local current = 1
+				for i, option in styles do
+					if option.id == (appearance :: any)[row.field] then
+						current = i
+						break
+					end
+				end
+				update(row.field, styles[(current - 1 + direction) % #styles + 1].id)
+			end
+			prev.Activated:Connect(function()
+				step(-1)
+			end)
+			nextButton.Activated:Connect(function()
+				step(1)
+			end)
+
+			table.insert(refreshers, function()
+				local styles = CharacterOptions.GetStyles(row, appearance)
+				local current = CharacterOptions.Find(styles, (appearance :: any)[row.field]) or styles[1]
+				value.Text = current.name
+				-- A row with a single style and no color has nothing to choose (e.g. beard on
+				-- the feminine body), so it is hidden.
+				frame.Visible = #styles > 1 or hasColor
+				prev.Visible = #styles > 1
+				nextButton.Visible = #styles > 1
+				if swatch then
+					local colors = CharacterOptions.GetColors(row, appearance)
+					local color = CharacterOptions.Find(colors, (appearance :: any)[row.colorField :: string]) or colors[1]
+					swatch.BackgroundColor3 = color.color
+				end
+			end)
+		elseif row.kind == "color" then
+			-- Few enough options to show every swatch inline.
+			local strip = Instance.new("Frame")
+			strip.Name = "Swatches"
+			strip.BackgroundTransparency = 1
+			strip.Position = UDim2.new(0, 8, 0, 24)
+			strip.Size = UDim2.new(1, -16, 0, 28)
+			strip.Parent = frame
+			local layout = Instance.new("UIListLayout")
+			layout.FillDirection = Enum.FillDirection.Horizontal
+			layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+			layout.Padding = UDim.new(0, 8)
+			layout.SortOrder = Enum.SortOrder.LayoutOrder
+			layout.Parent = strip
+
+			local function rebuild()
+				for _, child in strip:GetChildren() do
+					if child:IsA("GuiButton") then
+						child:Destroy()
+					end
+				end
+				for i, option in CharacterOptions.GetColors(row, appearance) do
+					local s = Instance.new("TextButton")
+					s.Name = option.id
+					s.LayoutOrder = i
+					s.Text = ""
+					s.AutoButtonColor = false
+					s.Size = UDim2.new(0, 28, 0, 28)
+					s.BackgroundColor3 = option.color
+					corner(s, 4)
+					local selected = option.id == (appearance :: any)[row.field]
+					stroke(s, if selected then THEME.gold else THEME.row, if selected then 2.5 else 1)
+					s.Activated:Connect(function()
+						update(row.field, option.id)
+					end)
+					s.Parent = strip
+				end
+			end
+			table.insert(refreshers, rebuild)
+		elseif row.kind == "slider" then
+			local track = Instance.new("TextButton")
+			track.Name = "Track"
+			track.Text = ""
+			track.AutoButtonColor = false
+			track.BackgroundColor3 = THEME.button
+			track.Position = UDim2.new(0, 18, 0, 35)
+			track.Size = UDim2.new(1, -36, 0, 6)
+			corner(track, 3)
+			track.Parent = frame
+
+			local fill = Instance.new("Frame")
+			fill.BackgroundColor3 = THEME.gold
+			fill.BorderSizePixel = 0
+			corner(fill, 3)
+			fill.Parent = track
+
+			local knob = Instance.new("Frame")
+			knob.AnchorPoint = Vector2.new(0.5, 0.5)
+			knob.Size = UDim2.new(0, 16, 0, 16)
+			knob.BackgroundColor3 = THEME.text
+			corner(knob, 8)
+			stroke(knob, THEME.gold, 1.5)
+			knob.Parent = track
+
+			local dragging = false
+			local lastSent = 0
+			local function setFromX(x: number, final: boolean)
+				local t = math.clamp((x - track.AbsolutePosition.X) / track.AbsoluteSize.X, 0, 1)
+				appearance.height = t
+				refreshAll()
+				-- Rescaling is visible, so send at most ~10 updates per second while dragging.
+				if final or os.clock() - lastSent > 0.1 then
+					lastSent = os.clock()
+					previewRemote:FireServer(appearance)
+				end
+			end
+			track.InputBegan:Connect(function(input)
+				if
+					input.UserInputType == Enum.UserInputType.MouseButton1
+					or input.UserInputType == Enum.UserInputType.Touch
+				then
+					dragging = true
+					setFromX(input.Position.X, false)
+				end
+			end)
+			UserInputService.InputChanged:Connect(function(input)
+				if
+					dragging
+					and (
+						input.UserInputType == Enum.UserInputType.MouseMovement
+						or input.UserInputType == Enum.UserInputType.Touch
+					)
+				then
+					setFromX(input.Position.X, false)
+				end
+			end)
+			UserInputService.InputEnded:Connect(function(input)
+				if
+					dragging
+					and (
+						input.UserInputType == Enum.UserInputType.MouseButton1
+						or input.UserInputType == Enum.UserInputType.Touch
+					)
+				then
+					dragging = false
+					setFromX(input.Position.X, true)
+				end
+			end)
+
+			table.insert(refreshers, function()
+				fill.Size = UDim2.new(appearance.height, 0, 1, 0)
+				knob.Position = UDim2.new(appearance.height, 0, 0.5, 0)
+			end)
+		end
+	end
 
 	local confirm = button("Confirmar")
 	confirm.Name = "Confirm"
-	confirm.AnchorPoint = Vector2.new(0, 1)
-	confirm.Position = UDim2.new(0, 0, 1, 0)
-	confirm.Size = UDim2.new(1, 0, 0, 46)
-	confirm.TextSize = 26
+	confirm.AnchorPoint = Vector2.new(0.5, 1)
+	confirm.Position = UDim2.new(0.5, 0, 1, -28)
+	confirm.Size = UDim2.new(0, 220, 0, 48)
+	confirm.FontFace = THEME.titleFont
+	confirm.TextSize = 28
 	stroke(confirm, THEME.gold, 1.5)
-	confirm.Parent = panel
+	confirm.Parent = gui
 
-	-- Camera: orbit in front of the character, shifted so the panel doesn't cover it.
+	refreshAll()
+
+	-- Camera: orbit in front of the character; drag outside the panels to turn it.
 	local camera = workspace.CurrentCamera
 	camera.CameraType = Enum.CameraType.Scriptable
 	local yaw = 0
-	local rotating = 0
+	local dragInput: InputObject? = nil
+	local lastX = 0
 
-	local function holdToRotate(b: TextButton, direction: number)
-		b.InputBegan:Connect(function(input)
+	local connections: { RBXScriptConnection } = {}
+	table.insert(
+		connections,
+		UserInputService.InputBegan:Connect(function(input, processed)
+			if processed then
+				return
+			end
 			if
 				input.UserInputType == Enum.UserInputType.MouseButton1
 				or input.UserInputType == Enum.UserInputType.Touch
 			then
-				rotating = direction
+				dragInput = input
+				lastX = input.Position.X
 			end
 		end)
-		b.InputEnded:Connect(function(input)
-			if
-				input.UserInputType == Enum.UserInputType.MouseButton1
-				or input.UserInputType == Enum.UserInputType.Touch
-			then
-				rotating = 0
+	)
+	table.insert(
+		connections,
+		UserInputService.InputChanged:Connect(function(input)
+			if not dragInput then
+				return
+			end
+			local isMouse = input.UserInputType == Enum.UserInputType.MouseMovement
+				and dragInput.UserInputType == Enum.UserInputType.MouseButton1
+			if isMouse or input == dragInput then
+				yaw -= (input.Position.X - lastX) * DRAG_SENSITIVITY
+				lastX = input.Position.X
 			end
 		end)
-	end
-	holdToRotate(rotateLeft, -1)
-	holdToRotate(rotateRight, 1)
-
-	local cameraConnection = RunService.RenderStepped:Connect(function(dt)
-		yaw += rotating * ROTATE_SPEED * dt
-		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if not root then
-			return
-		end
-		local flat = root.CFrame * CFrame.Angles(0, yaw, 0)
-		local focus = root.Position + Vector3.new(0, CAMERA_HEIGHT, 0)
-		local cameraPosition = focus + flat.LookVector * CAMERA_DISTANCE
-		local facing = CFrame.lookAt(cameraPosition, focus)
-		camera.CFrame = CFrame.lookAt(cameraPosition, focus - facing.RightVector * SCREEN_SHIFT)
-	end)
+	)
+	table.insert(
+		connections,
+		UserInputService.InputEnded:Connect(function(input)
+			if input == dragInput or input.UserInputType == Enum.UserInputType.MouseButton1 then
+				dragInput = nil
+			end
+		end)
+	)
+	table.insert(
+		connections,
+		RunService.RenderStepped:Connect(function()
+			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if not root then
+				return
+			end
+			local turned = root.CFrame * CFrame.Angles(0, yaw, 0)
+			local focus = root.Position + Vector3.new(0, CAMERA_HEIGHT, 0)
+			camera.CFrame = CFrame.lookAt(focus + turned.LookVector * CAMERA_DISTANCE, focus)
+		end)
+	)
 
 	local busy = false
 	confirm.Activated:Connect(function()
@@ -291,8 +516,11 @@ function CharacterCreator.Open(initial: Appearance)
 		confirm.Text = "..."
 		local ok, accepted = pcall(confirmRemote.InvokeServer, confirmRemote, appearance)
 		if ok and accepted then
-			cameraConnection:Disconnect()
+			for _, connection in connections do
+				connection:Disconnect()
+			end
 			camera.CameraType = Enum.CameraType.Custom
+			setCoreGuiVisible(true)
 			gui:Destroy()
 		else
 			confirm.Text = "Confirmar"
@@ -301,7 +529,7 @@ function CharacterCreator.Open(initial: Appearance)
 	end)
 
 	gui.Parent = player:WaitForChild("PlayerGui")
-	sendPreview()
+	previewRemote:FireServer(appearance)
 end
 
 function CharacterCreator.Start()
