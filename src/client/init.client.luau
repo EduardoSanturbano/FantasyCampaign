@@ -1,1 +1,1 @@
-﻿-- Client entry point.
+-- Client entry point.
