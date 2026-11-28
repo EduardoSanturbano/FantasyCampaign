@@ -377,24 +377,38 @@ function CharacterCreator.Open(initial: Appearance)
 			corner(fill, 3)
 			fill.Parent = track
 
+			-- One notch per height step.
+			local steps = #CharacterOptions.Heights
+			local function fraction(level: number): number
+				return (level - 1) / (steps - 1)
+			end
+			for level = 1, steps do
+				local notch = Instance.new("Frame")
+				notch.Name = "Notch"
+				notch.AnchorPoint = Vector2.new(0.5, 0.5)
+				notch.Position = UDim2.new(fraction(level), 0, 0.5, 0)
+				notch.Size = UDim2.new(0, 4, 0, 12)
+				notch.BackgroundColor3 = THEME.muted
+				notch.BorderSizePixel = 0
+				notch.Parent = track
+			end
+
 			local knob = Instance.new("Frame")
 			knob.AnchorPoint = Vector2.new(0.5, 0.5)
 			knob.Size = UDim2.new(0, 16, 0, 16)
 			knob.BackgroundColor3 = THEME.text
+			knob.ZIndex = 2
 			corner(knob, 8)
 			stroke(knob, THEME.gold, 1.5)
 			knob.Parent = track
 
 			local dragging = false
-			local lastSent = 0
-			local function setFromX(x: number, final: boolean)
+			-- Snaps to the nearest step and only sends when the step changes.
+			local function setFromX(x: number, _final: boolean)
 				local t = math.clamp((x - track.AbsolutePosition.X) / track.AbsoluteSize.X, 0, 1)
-				appearance.height = t
-				refreshAll()
-				-- Rescaling is visible, so send at most ~10 updates per second while dragging.
-				if final or os.clock() - lastSent > 0.1 then
-					lastSent = os.clock()
-					previewRemote:FireServer(appearance)
+				local level = math.round(t * (steps - 1)) + 1
+				if level ~= appearance.heightLevel then
+					update("heightLevel", level)
 				end
 			end
 			track.InputBegan:Connect(function(input)
@@ -431,8 +445,9 @@ function CharacterCreator.Open(initial: Appearance)
 			end)
 
 			table.insert(refreshers, function()
-				fill.Size = UDim2.new(appearance.height, 0, 1, 0)
-				knob.Position = UDim2.new(appearance.height, 0, 0.5, 0)
+				local t = fraction(appearance.heightLevel)
+				fill.Size = UDim2.new(t, 0, 1, 0)
+				knob.Position = UDim2.new(t, 0, 0.5, 0)
 			end)
 		end
 	end

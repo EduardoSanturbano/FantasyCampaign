@@ -25,7 +25,7 @@ export type Race = { id: string, name: string, skinTones: { ColorOption } }
 export type Appearance = {
 	race: string,
 	bodyType: string,
-	height: number, -- 0..1 along the height slider
+	heightLevel: number, -- index into CharacterOptions.Heights
 	skinTone: string,
 	face: string,
 	hair: string,
@@ -39,9 +39,9 @@ export type Appearance = {
 
 local CharacterOptions = {}
 
--- Uniform character scale at the ends of the height slider.
-CharacterOptions.MinScale = 0.9
-CharacterOptions.MaxScale = 1.1
+-- Uniform character scale for each step of the height slider; the middle one is default.
+CharacterOptions.Heights = { 0.92, 0.96, 1, 1.04, 1.08 }
+CharacterOptions.DefaultHeight = 3
 
 CharacterOptions.Races = {
 	{
@@ -58,11 +58,11 @@ CharacterOptions.Races = {
 	},
 } :: { Race }
 
--- torsoAssetId 0 keeps the classic block torso. The feminine torso is Roblox's classic
--- "Woman" package torso, a placeholder until the Blender body exists.
+-- Both body types share the same classic block body. Gender shows only through faces,
+-- hair and clothing: each style can be limited to body types with `bodyTypes`.
 CharacterOptions.BodyTypes = {
 	{ id = "Masculine", name = "Masculino", torsoAssetId = 0 },
-	{ id = "Feminine", name = "Feminino", torsoAssetId = 86499666 },
+	{ id = "Feminine", name = "Feminino", torsoAssetId = 0 },
 } :: { BodyType }
 
 CharacterOptions.Faces = {
@@ -105,14 +105,21 @@ CharacterOptions.Pants = {
 	{ id = "Trousers", name = "Calças" },
 } :: { StyleOption }
 
+-- Natural hair colors, darkest to lightest. Unusual colors (e.g. for elves or magical
+-- races) can later be added with a race restriction.
 CharacterOptions.HairColors = {
-	{ id = "Black", color = Color3.fromRGB(30, 26, 24) },
+	{ id = "Black", color = Color3.fromRGB(22, 20, 20) },
+	{ id = "SoftBlack", color = Color3.fromRGB(40, 33, 30) },
 	{ id = "DarkBrown", color = Color3.fromRGB(62, 42, 30) },
-	{ id = "Brown", color = Color3.fromRGB(105, 72, 45) },
-	{ id = "Auburn", color = Color3.fromRGB(128, 58, 34) },
-	{ id = "Red", color = Color3.fromRGB(168, 72, 38) },
+	{ id = "Chestnut", color = Color3.fromRGB(88, 54, 34) },
+	{ id = "Brown", color = Color3.fromRGB(110, 76, 48) },
+	{ id = "LightBrown", color = Color3.fromRGB(140, 104, 70) },
+	{ id = "Auburn", color = Color3.fromRGB(122, 52, 32) },
+	{ id = "Copper", color = Color3.fromRGB(160, 78, 40) },
+	{ id = "Red", color = Color3.fromRGB(184, 92, 52) },
+	{ id = "Strawberry", color = Color3.fromRGB(196, 136, 96) },
 	{ id = "Blond", color = Color3.fromRGB(205, 170, 110) },
-	{ id = "Ash", color = Color3.fromRGB(170, 160, 140) },
+	{ id = "Ash", color = Color3.fromRGB(176, 164, 140) },
 	{ id = "Gray", color = Color3.fromRGB(130, 128, 125) },
 	{ id = "White", color = Color3.fromRGB(225, 222, 215) },
 } :: { ColorOption }
@@ -220,15 +227,15 @@ function CharacterOptions.GetColors(row: Row, appearance: Appearance): { ColorOp
 	return row.colors :: { ColorOption }
 end
 
-function CharacterOptions.ScaleFor(height: number): number
-	return CharacterOptions.MinScale + (CharacterOptions.MaxScale - CharacterOptions.MinScale) * height
+function CharacterOptions.ScaleFor(heightLevel: number): number
+	return CharacterOptions.Heights[heightLevel] or 1
 end
 
 function CharacterOptions.Default(): Appearance
 	return {
 		race = "Human",
 		bodyType = "Masculine",
-		height = 0.5,
+		heightLevel = CharacterOptions.DefaultHeight,
 		skinTone = "Fair",
 		face = "Stare",
 		hair = "BrownSwept",
@@ -255,8 +262,8 @@ function CharacterOptions.Sanitize(input: any): Appearance
 	if type(input.bodyType) == "string" and CharacterOptions.Find(CharacterOptions.BodyTypes, input.bodyType) then
 		result.bodyType = input.bodyType
 	end
-	if type(input.height) == "number" and input.height == input.height then -- not NaN
-		result.height = math.clamp(input.height, 0, 1)
+	if type(input.heightLevel) == "number" and CharacterOptions.Heights[input.heightLevel] then
+		result.heightLevel = input.heightLevel
 	end
 
 	for _, row in CharacterOptions.Rows do

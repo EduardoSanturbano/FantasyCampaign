@@ -1,15 +1,20 @@
 --!strict
 -- Owns each player's character: spawns it from the player's saved appearance (never from
 -- their Roblox avatar) and runs the server side of the character creator.
--- The rig type (R6) comes from Avatar Settings; the classic blocky body comes from leaving
--- body part ids at 0 in the HumanoidDescription (except the body type's torso).
--- Hair color and height can't be expressed in a HumanoidDescription and are applied after.
+--
+-- The rig type (R6) comes from Avatar Settings. The HumanoidDescription only carries the
+-- face, torso and body colors (body part ids stay 0 for the classic block body). Hair,
+-- beard and height are handled here, and a change only touches what it affects, so the
+-- character doesn't flicker while the player edits it.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local StarterPlayer = game:GetService("StarterPlayer")
 
 local CharacterOptions = require(ReplicatedStorage.Shared.CharacterOptions)
 local AppearanceStore = require(script.Parent.AppearanceStore)
+local AccessoryLibrary = require(script.Parent.AccessoryLibrary)
 
 type Appearance = CharacterOptions.Appearance
 
@@ -18,59 +23,76 @@ type State = {
 	creating: boolean, -- true while the player is in the character creator
 	canSave: boolean, -- false if loading failed, so we never overwrite data we couldn't read
 	applying: boolean,
-	pendingPreview: Appearance?,
+	pending: Appearance?,
 }
 
+local LOOK_ATTRIBUTE = "LookAccessory"
+
 local states: { [Player]: State } = {}
+-- What is currently applied to each character, to apply only the differences.
+local appliedLooks: { [Model]: Appearance } = setmetatable({}, { __mode = "k" }) :: any
 
 local CharacterService = {}
-
-local function assetString(options: { CharacterOptions.StyleOption }, id: string): string
-	local option = CharacterOptions.Find(options, id)
-	if option and option.assetId and option.assetId ~= 0 then
-		return tostring(option.assetId)
-	end
-	return ""
-end
 
 local function colorOf(options: { CharacterOptions.ColorOption }, id: string): Color3
 	local option = CharacterOptions.Find(options, id) or options[1]
 	return option.color
 end
 
-function CharacterService.BuildDescription(appearance: Appearance): HumanoidDescription
-	local race = CharacterOptions.GetRace(appearance.race)
-	local skin = colorOf(race.skinTones, appearance.skinTone)
+local function assetIdOf(options: { CharacterOptions.StyleOption }, id: string): number
+	local option = CharacterOptions.Find(options, id)
+	return if option and option.assetId then option.assetId else 0
+end
+
+type BodyColors = { head: Color3, torso: Color3, arms: Color3, legs: Color3 }
+
+local function bodyColorsOf(appearance: Appearance): BodyColors
+	local skin = colorOf(CharacterOptions.GetRace(appearance.race).skinTones, appearance.skinTone)
 	local shirtColor = colorOf(CharacterOptions.ClothColors, appearance.shirtColor)
-	local pantsColor = colorOf(CharacterOptions.ClothColors, appearance.pantsColor)
 	local shirt = CharacterOptions.Find(CharacterOptions.Shirts, appearance.shirt) or CharacterOptions.Shirts[1]
-	local armColor = if shirt.sleeves then shirtColor else skin
+	return {
+		head = skin,
+		torso = shirtColor,
+		arms = if shirt.sleeves then shirtColor else skin,
+		legs = colorOf(CharacterOptions.ClothColors, appearance.pantsColor),
+	}
+end
+
+function CharacterService.BuildDescription(appearance: Appearance): HumanoidDescription
+	local colors = bodyColorsOf(appearance)
 	local bodyType = CharacterOptions.Find(CharacterOptions.BodyTypes, appearance.bodyType)
 		or CharacterOptions.BodyTypes[1]
+	local face = CharacterOptions.Find(CharacterOptions.Faces, appearance.face) or CharacterOptions.Faces[1]
 
-	-- A fresh description: other body parts, clothing templates and animations stay at 0.
 	local description = Instance.new("HumanoidDescription")
 	description.Torso = bodyType.torsoAssetId
-	description.HeadColor = skin
-	description.TorsoColor = shirtColor
-	description.LeftArmColor = armColor
-	description.RightArmColor = armColor
-	description.LeftLegColor = pantsColor
-	description.RightLegColor = pantsColor
-
-	local face = CharacterOptions.Find(CharacterOptions.Faces, appearance.face) or CharacterOptions.Faces[1]
 	description.Face = face.assetId or 0
-	description.HairAccessory = assetString(CharacterOptions.Hair, appearance.hair)
-	description.FaceAccessory = assetString(CharacterOptions.Beards, appearance.beard)
+	description.HeadColor = colors.head
+	description.TorsoColor = colors.torso
+	description.LeftArmColor = colors.arms
+	description.RightArmColor = colors.arms
+	description.LeftLegColor = colors.legs
+	description.RightLegColor = colors.legs
 	return description
 end
 
--- Hair and beard take the chosen hair color as a flat color (texture removed), which is
--- also how the custom Blender hair will be colored.
-local function tintAccessory(accessory: Accessory, color: Color3)
-	if accessory.AccessoryType ~= Enum.AccessoryType.Hair and accessory.AccessoryType ~= Enum.AccessoryType.Face then
-		return
+-- Recolors the body directly, without rebuilding anything.
+local function paintBody(character: Model, appearance: Appearance)
+	local colors = bodyColorsOf(appearance)
+	local bodyColors = character:FindFirstChildOfClass("BodyColors")
+	if bodyColors then
+		bodyColors.HeadColor3 = colors.head
+		bodyColors.TorsoColor3 = colors.torso
+		bodyColors.LeftArmColor3 = colors.arms
+		bodyColors.RightArmColor3 = colors.arms
+		bodyColors.LeftLegColor3 = colors.legs
+		bodyColors.RightLegColor3 = colors.legs
 	end
+end
+
+-- Hair and beard take the hair color as a flat color (texture removed), which is also
+-- how the custom Blender hair will be colored.
+local function tint(accessory: Accessory, color: Color3)
 	local handle = accessory:FindFirstChild("Handle")
 	if handle and handle:IsA("BasePart") then
 		handle.Color = color
@@ -83,39 +105,113 @@ local function tintAccessory(accessory: Accessory, color: Color3)
 	end
 end
 
+local function lookAccessories(character: Model): { Accessory }
+	local result = {}
+	for _, child in character:GetChildren() do
+		if child:IsA("Accessory") and child:GetAttribute(LOOK_ATTRIBUTE) then
+			table.insert(result, child)
+		end
+	end
+	return result
+end
+
+local function rebuildAccessories(character: Model, humanoid: Humanoid, appearance: Appearance)
+	for _, accessory in lookAccessories(character) do
+		accessory:Destroy()
+	end
+	local scale = CharacterOptions.ScaleFor(appearance.heightLevel)
+	local color = colorOf(CharacterOptions.HairColors, appearance.hairColor)
+	for _, assetId in
+		{
+			assetIdOf(CharacterOptions.Hair, appearance.hair),
+			assetIdOf(CharacterOptions.Beards, appearance.beard),
+		}
+	do
+		if assetId ~= 0 then
+			local accessory = AccessoryLibrary.Create(assetId, scale)
+			if accessory then
+				accessory:SetAttribute(LOOK_ATTRIBUTE, true)
+				tint(accessory, color)
+				humanoid:AddAccessory(accessory)
+			end
+		end
+	end
+end
+
 -- Keeps the character in place while the creator is open.
 local function setMovementLocked(humanoid: Humanoid, locked: boolean)
-	local StarterPlayer = game:GetService("StarterPlayer")
 	humanoid.WalkSpeed = if locked then 0 else StarterPlayer.CharacterWalkSpeed
 	humanoid.JumpPower = if locked then 0 else StarterPlayer.CharacterJumpPower
 	humanoid.JumpHeight = if locked then 0 else StarterPlayer.CharacterJumpHeight
 end
 
-local function expectedAccessoryCount(appearance: Appearance): number
-	local count = 0
-	if assetString(CharacterOptions.Hair, appearance.hair) ~= "" then
-		count += 1
-	end
-	if assetString(CharacterOptions.Beards, appearance.beard) ~= "" then
-		count += 1
-	end
-	return count
-end
-
--- Applies what the HumanoidDescription can't: hair color and height.
-local function finishLook(character: Model, appearance: Appearance, locked: boolean)
-	local hairColor = colorOf(CharacterOptions.HairColors, appearance.hairColor)
-	for _, child in character:GetChildren() do
-		if child:IsA("Accessory") then
-			tintAccessory(child, hairColor)
+-- Brings the character from its applied look to `appearance`, touching only what changed.
+local function applyLook(character: Model, humanoid: Humanoid, appearance: Appearance, locked: boolean)
+	local previous = appliedLooks[character]
+	local function changed(...: string): boolean
+		if not previous then
+			return true
 		end
+		for _, field in { ... } do
+			if (previous :: any)[field] ~= (appearance :: any)[field] then
+				return true
+			end
+		end
+		return false
 	end
-	character:ScaleTo(CharacterOptions.ScaleFor(appearance.height))
-	-- ScaleTo also scales walk speed and jump; height must not change movement.
-	local humanoid = character:FindFirstChildOfClass("Humanoid")
-	if humanoid then
+
+	local rebuiltBody = false
+	if changed("bodyType", "face") then
+		local ok, err = pcall(humanoid.ApplyDescription, humanoid, CharacterService.BuildDescription(appearance))
+		if not ok then
+			warn(`[CharacterService] ApplyDescription failed: {err}`)
+		end
+		rebuiltBody = true
+	elseif changed("skinTone", "shirt", "shirtColor", "pantsColor") then
+		paintBody(character, appearance)
+	end
+
+	if changed("heightLevel") then
+		-- Existing accessories scale along with the body.
+		character:ScaleTo(CharacterOptions.ScaleFor(appearance.heightLevel))
+		-- ScaleTo also scales walk speed and jump; height must not change movement.
 		setMovementLocked(humanoid, locked)
 	end
+
+	if rebuiltBody or changed("hair", "beard") or #lookAccessories(character) == 0 then
+		rebuildAccessories(character, humanoid, appearance)
+	elseif changed("hairColor") then
+		local color = colorOf(CharacterOptions.HairColors, appearance.hairColor)
+		for _, accessory in lookAccessories(character) do
+			tint(accessory, color)
+		end
+	end
+
+	appliedLooks[character] = table.clone(appearance)
+end
+
+-- Applies the newest requested look. Requests can arrive faster than a rebuild finishes,
+-- so only the most recent one is applied.
+local function processPending(player: Player, state: State)
+	if state.applying then
+		return
+	end
+	state.applying = true
+	while state.pending do
+		local appearance = state.pending :: Appearance
+		state.pending = nil
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if character and humanoid and humanoid.Health > 0 then
+			applyLook(character, humanoid, appearance, state.creating)
+		end
+	end
+	state.applying = false
+end
+
+local function requestLook(player: Player, state: State, appearance: Appearance)
+	state.pending = appearance
+	task.spawn(processPending, player, state)
 end
 
 function CharacterService.Spawn(player: Player)
@@ -126,41 +222,6 @@ function CharacterService.Spawn(player: Player)
 	player:LoadCharacterWithHumanoidDescription(CharacterService.BuildDescription(state.appearance))
 end
 
--- Applies the latest preview to the live character. Clicks can arrive faster than
--- ApplyDescription finishes, so only the most recent request is applied.
-local function applyPreview(player: Player, state: State)
-	if state.applying then
-		return
-	end
-	state.applying = true
-	while state.pendingPreview do
-		local appearance = state.pendingPreview :: Appearance
-		state.pendingPreview = nil
-		local character = player.Character
-		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		if character and humanoid then
-			-- Accessories attach at the current scale, so rebuild at scale 1 then rescale.
-			character:ScaleTo(1)
-			local ok, err = pcall(humanoid.ApplyDescription, humanoid, CharacterService.BuildDescription(appearance))
-			if not ok then
-				warn(`[CharacterService] ApplyDescription failed for {player.Name}: {err}`)
-			end
-			finishLook(character, appearance, state.creating)
-		end
-	end
-	state.applying = false
-end
-
-local function countAccessories(character: Model): number
-	local count = 0
-	for _, child in character:GetChildren() do
-		if child:IsA("Accessory") then
-			count += 1
-		end
-	end
-	return count
-end
-
 local function onCharacterAdded(player: Player, character: Model)
 	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
 	local state = states[player]
@@ -168,18 +229,15 @@ local function onCharacterAdded(player: Player, character: Model)
 		return
 	end
 	setMovementLocked(humanoid, state.creating)
-	task.spawn(function()
-		-- Accessories arrive after the character; color and scale must wait for them.
-		local expected = expectedAccessoryCount(state.appearance)
-		local deadline = os.clock() + 10
-		while countAccessories(character) < expected and os.clock() < deadline do
-			task.wait(0.1)
-		end
-		-- Skip if a preview is already restyling this character.
-		if player.Character == character and not state.applying then
-			finishLook(character, state.appearance, state.creating)
-		end
-	end)
+	-- The spawn description already has the face, torso and colors at scale 1; mark them as
+	-- applied so only height and accessories are added.
+	local base = table.clone(state.appearance)
+	base.heightLevel = -1 -- always run ScaleTo on a fresh character
+	base.hair = ""
+	base.beard = ""
+	appliedLooks[character] = base
+	requestLook(player, state, state.pending or state.appearance)
+
 	humanoid.Died:Once(function()
 		task.wait(Players.RespawnTime)
 		-- Only respawn if this is still the player's current character.
@@ -196,11 +254,11 @@ local function onPlayerAdded(player: Player)
 	end
 	states[player] = {
 		appearance = saved or CharacterOptions.Default(),
-		-- In Studio the creator always opens (prefilled with the saved look) for testing.
-		creating = saved == nil or game:GetService("RunService"):IsStudio(),
+		-- In Studio the creator always opens, starting from the default look, for testing.
+		creating = saved == nil or RunService:IsStudio(),
 		canSave = loaded,
 		applying = false,
-		pendingPreview = nil,
+		pending = nil,
 	}
 	player.CharacterAdded:Connect(function(character)
 		onCharacterAdded(player, character)
@@ -234,7 +292,9 @@ local function createRemotes()
 		if not state then
 			return nil
 		end
-		return { appearance = state.appearance, creating = state.creating }
+		-- New characters always start from the default look.
+		local start = if RunService:IsStudio() then CharacterOptions.Default() else state.appearance
+		return { appearance = start, creating = state.creating }
 	end
 
 	preview.OnServerEvent:Connect(function(player, input)
@@ -242,8 +302,7 @@ local function createRemotes()
 		if not state or not state.creating then
 			return
 		end
-		state.pendingPreview = CharacterOptions.Sanitize(input)
-		task.spawn(applyPreview, player, state)
+		requestLook(player, state, CharacterOptions.Sanitize(input))
 	end)
 
 	confirm.OnServerInvoke = function(player, input)
@@ -259,8 +318,7 @@ local function createRemotes()
 		else
 			warn(`[CharacterService] Not saving {player.Name}'s appearance: their data failed to load.`)
 		end
-		state.pendingPreview = appearance
-		task.spawn(applyPreview, player, state)
+		requestLook(player, state, appearance)
 		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 		if humanoid then
 			setMovementLocked(humanoid, false)
