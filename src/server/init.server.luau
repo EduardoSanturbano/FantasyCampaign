@@ -1,1 +1,3 @@
-print("Hello world, from server!")
+local CharacterService = require(script.CharacterService)
+
+CharacterService.Start()
