@@ -35,6 +35,13 @@ local THEME = {
 }
 
 local PANEL_WIDTH = 290
+-- Layout is designed for a 620px-tall screen and scaled to the actual height.
+local DESIGN_HEIGHT = 620
+local MIN_UI_SCALE = 0.85
+local MAX_UI_SCALE = 1.8
+-- Distance from the screen center to each panel, as a fraction of screen height
+-- (the character's on-screen width also follows the screen height).
+local PANEL_GAP = 0.27
 local ROW_HEIGHT = 58
 local CAMERA_DISTANCE = 10
 local CAMERA_HEIGHT = 0.5
@@ -96,8 +103,8 @@ end
 local function makePanel(gui: ScreenGui, side: "left" | "right"): Frame
 	local panel = Instance.new("Frame")
 	panel.Name = if side == "left" then "LeftPanel" else "RightPanel"
-	panel.AnchorPoint = Vector2.new(if side == "left" then 0 else 1, 0.5)
-	panel.Position = UDim2.new(if side == "left" then 0 else 1, if side == "left" then 24 else -24, 0.5, 0)
+	-- Anchored on the edge that faces the character; layout() places and scales it.
+	panel.AnchorPoint = Vector2.new(if side == "left" then 1 else 0, 0.5)
 	panel.Size = UDim2.new(0, PANEL_WIDTH, 0, 0)
 	panel.AutomaticSize = Enum.AutomaticSize.Y
 	panel.Active = true -- clicks on the panel must not turn the character
@@ -462,6 +469,30 @@ function CharacterCreator.Open(initial: Appearance)
 	stroke(confirm, THEME.gold, 1.5)
 	confirm.Parent = gui
 
+	-- Scale the UI with the screen and keep the panels close to the character.
+	local uiScales: { UIScale } = {}
+	for _, target in { panels.left, panels.right, confirm } :: { GuiObject } do
+		local uiScale = Instance.new("UIScale")
+		uiScale.Parent = target
+		table.insert(uiScales, uiScale)
+	end
+	local function layout()
+		local viewport = workspace.CurrentCamera.ViewportSize
+		local gap = viewport.Y * PANEL_GAP
+		local scale = math.clamp(viewport.Y / DESIGN_HEIGHT, MIN_UI_SCALE, MAX_UI_SCALE)
+		-- On narrow screens, shrink so the panels stay inside the screen.
+		local room = viewport.X / 2 - gap - 16
+		scale = math.min(scale, room / PANEL_WIDTH)
+		for _, uiScale in uiScales do
+			uiScale.Scale = scale
+		end
+		panels.left.Position = UDim2.new(0.5, -gap, 0.5, 0)
+		panels.right.Position = UDim2.new(0.5, gap, 0.5, 0)
+		confirm.Position = UDim2.new(0.5, 0, 1, -28 * scale)
+	end
+	layout()
+	local layoutConnection = workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
+
 	refreshAll()
 
 	-- Camera: orbit in front of the character; drag outside the panels to turn it.
@@ -534,6 +565,7 @@ function CharacterCreator.Open(initial: Appearance)
 			for _, connection in connections do
 				connection:Disconnect()
 			end
+			layoutConnection:Disconnect()
 			camera.CameraType = Enum.CameraType.Custom
 			setCoreGuiVisible(true)
 			gui:Destroy()
