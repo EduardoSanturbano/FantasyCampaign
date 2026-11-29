@@ -40,9 +40,10 @@ for i, z in enumerate((-0.38, -0.74)):
     plate(f"F1_Torso_Strap{i}", col, "Torso", (2.22, 1.22, 0.07), offset=(0, 0, z), mat=leather, slot="tertiary")
     plate(f"F1_Torso_StrapBuckle{i}", col, "Torso", (0.12, 0.05, 0.12), offset=(0.62, -0.63, z), mat=linen, slot="secondary")
 
-# --- Long olive skirt: squared A-line with soft drapes, open so the legs move inside ------
-cloth("F1_Torso_Skirt", col, "Torso", (2.9, 1.86), (2.2, 1.2), 1.72, offset=(0, 0, -1.86), mat=olive, slot="primary",
-      folds=[("v", 0.05, 1.5, -0.86, 0.86), ("h", 0.012, 1.0, -0.86, 0.0)], cuts=12, open_top=True, open_bottom=True)
+# --- Olive skirt, split for mobility: only a short flare hangs from the waist; the long part
+#     is one panel per leg (below), so it swings with each leg instead of blocking it.
+cloth("F1_Torso_SkirtFlare", col, "Torso", (2.42, 1.38), (2.2, 1.2), 0.36, offset=(0, 0, -1.2), mat=olive, slot="primary",
+      folds=[("v", 0.03, 3.0, -0.18, 0.18)], cuts=8, open_top=True, open_bottom=True)
 cloth("F1_Torso_SkirtWaist", col, "Torso", (2.22, 1.22), (2.22, 1.22), 0.16, offset=(0, 0, -1.02), mat=olive, slot="primary",
       folds=[("v", 0.01, 5.0, -0.08, 0.08)], cuts=4)
 
@@ -63,7 +64,11 @@ for part in ("Left Leg", "Right Leg"):
     tag = "L" if part.startswith("Left") else "R"
     cloth(f"F1_{tag}Leg_Stocking", col, part, (1.04, 1.04), (1.04, 1.04), 1.3, offset=(0, 0, 0.32), mat=olive, slot="primary",
           folds=[], noise_amp=0.004, cuts=4)
-    cloth(f"F1_{tag}Leg_Boot", col, part, (1.12, 1.24), (1.12, 1.12), 0.7, offset=(0, -0.05, -0.63), mat=leather, slot="tertiary",
+    out = -1 if tag == "L" else 1
+    # skirt panel: flush with the leg's inner side at the top, flaring outward to mid-shin
+    cloth(f"F1_{tag}Leg_SkirtPanel", col, part, (1.3, 1.36), (1.12, 1.16), 1.45, offset=(out * 0.06, 0, 0.275), mat=olive, slot="primary",
+          folds=[("v", 0.04, 1.5, -0.72, 0.72), ("h", 0.01, 1.0, -0.72, 0.0)], cuts=10, open_top=True, open_bottom=True)
+    cloth(f"F1_{tag}Leg_Boot",col, part, (1.12, 1.24), (1.12, 1.12), 0.7, offset=(0, -0.05, -0.63), mat=leather, slot="tertiary",
           folds=[("h", 0.012, 3.0, -0.3, 0.1)], cuts=5)
     plate(f"F1_{tag}Leg_BootCuff", col, part, (1.18, 1.18, 0.1), offset=(0, 0, -0.29), mat=leather, slot="tertiary")
     plate(f"F1_{tag}Leg_Sole", col, part, (1.14, 1.28, 0.1), offset=(0, -0.06, -0.99), mat=leather, slot="tertiary")

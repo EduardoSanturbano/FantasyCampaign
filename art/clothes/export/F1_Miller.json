@@ -18,7 +18,7 @@
   "slot": "primary",
   "fabric": "wool",
   "color": "#5e6248",
-  "tris": 4838
+  "tris": 2982
  },
  "F1_Miller__LeftArm__Linen": {
   "part": "Left Arm",
@@ -53,7 +53,7 @@
   "slot": "primary",
   "fabric": "wool",
   "color": "#5e6248",
-  "tris": 588
+  "tris": 3852
  },
  "F1_Miller__LeftLeg__Leather": {
   "part": "Left Leg",
@@ -67,7 +67,7 @@
   "slot": "primary",
   "fabric": "wool",
   "color": "#5e6248",
-  "tris": 588
+  "tris": 3852
  },
  "F1_Miller__RightLeg__Leather": {
   "part": "Right Leg",
