@@ -161,6 +161,13 @@ study `art/hair/wavy/W1_back_lock.py`)
   0.008 per row). The two locks of a pair cross slightly at the line (apex shared, no hole). Widths go
   down from the middle (~0.42 to ~0.26). The V root **opens quickly** (`0.3 + 0.7 smooth(t/0.12)`): a
   root that stays thin for long leaves the scalp showing between the chevrons.
+- **Only the centre lock is a peanut. The other locks are STRAIGHT**: uniform width along the whole
+  lock (each its own width: thick in the middle, thinner outward), still with the wave that gains
+  space, and shortening only at the tip (`straight_profile`: root opening 10%, full width, taper in
+  the last ~16%). Repeating the peanut makes the locks slide into each other.
+- **The whole hair is glued together and separates only where the tips shorten.** The S sits at the
+  same heights for every lock (`S_TOP 3.8`, `S_LEN 1.75`, about the centre lock's waist down), so the
+  locks wave in step as one mass; only the tips (taper + flick) come apart.
 - **Space gained must be visible from above**: the S moves the lower part outward AND back (behind
   the arm) and keeps it (`gain - back swing + tip flick`, wave ~0.34 on the pairs, 0.38 on the centre
   lock's depth S), so from the top you see the lower hair further out than the upper hair.
@@ -171,7 +178,8 @@ study `art/hair/wavy/W1_back_lock.py`)
   U / half moon from above); (3) a straight segment ACROSS the head (still read as a half moon). The
   line runs front to back. Read the user's sketches literally and check the top view against them.
   Then the roots were all at the same depth, jammed inside each other with no size order, and the
-  S gained too little space (invisible from above).
+  S gained too little space (invisible from above). Then every lock was a copy of the centre
+  peanut, each with its own S: they slid into each other and looked loose (the user's "estranheza").
 
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over
 the arms); side locks of different lengths; the 3-piece asymmetric fringe last (it even changes the lock).

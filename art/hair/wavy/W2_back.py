@@ -9,6 +9,10 @@ Following the user's 4-view analysis (notes.md, style B) and the sketches:
   (the user's sketch on the reference top view): the centre lock's V on top, then each pair forms a
   bigger V around the previous one, one layer below it and further forward; widths go down from the
   middle (size hierarchy).
+- Only the CENTRE lock is a peanut. The others are STRAIGHT: uniform width (thick in the middle,
+  thinner outward), shortening only at the tip. Repeated peanuts slide into each other.
+- The whole hair is glued together and only separates where the tips shorten: the S sits at the
+  same heights for every lock, so they wave in step.
 - Each lock keeps the approved movement: waist at half, the S from the waist; the S GAINS space
   outward and back and keeps it (from above the lower part is visibly further out), tip flicks out.
 - [Back] tips at different heights (irregular, not mirrored).
@@ -26,18 +30,22 @@ def smooth(k):
     return k * k * (3 - 2 * k)
 
 
-def peanut(t):
-    """The approved peanut (waist at half, rounded tip), but the V root opens quickly: a pointed
-    root that stays thin for long leaves the scalp showing between the chevrons."""
-    root = 0.3 + 0.7 * smooth(t / 0.12)
-    tip = math.sin(math.pi * t) ** 0.55 if t > 0.5 else 1.0
-    return root * tip * (1 - 0.34 * math.exp(-((t - 0.5) / 0.11) ** 2))
+S_TOP, S_LEN = 3.8, 1.75   # the S lives at the same HEIGHTS for every lock (about the centre lock's
+                           # waist downward), so the whole hair moves together, glued
+
+
+def straight_profile(t):
+    """The other locks are NOT peanuts (repeated peanuts slide into each other): uniform width,
+    the root opening quickly at the line, shortening only at the tip, where the locks separate."""
+    root = 0.3 + 0.7 * smooth(t / 0.1)
+    tip = 1.0 if t < 0.84 else math.cos(math.pi / 2 * (t - 0.84) / 0.16) ** 0.8
+    return root * tip
 
 
 def line_lock(name, row, phi, width, tip_z, tone, wave=0.34):
     """Row 0 wraps the centre lock's root, row 1 wraps row 0, ...: nested chevrons on the centre
-    line, each pair a V with its apex on the line, one layer BELOW the previous (no lock inside
-    another), bigger and further forward."""
+    line, each pair a V with its apex on the line, one layer BELOW the previous, bigger and further
+    forward. Straight lock of uniform width (thick in the middle), glued to its neighbours."""
     gap = max(0.118 - 0.008 * row, wing_gap(width, WAVY_FOLD) + 0.012) + (0.004 if phi > 180 else 0.0)
     side = 1 if math.sin(math.radians(phi)) > 0 else -1
     root = round_out(Vector((-side * 0.03, CENTRE_Y - ROW_STEP * (row + 1), 5.4)), gap)
@@ -49,31 +57,21 @@ def line_lock(name, row, phi, width, tip_z, tone, wave=0.34):
     # the space is gained outward AND back (behind the arm), so from above the lower part shows
     out_dir = Vector((leave.x * 0.55, max(leave.y, 0.0) + 0.35, 0)).normalized()
 
-    def path(f, pinch):
+    def path(f):
         x = leave.x * (1.0 + 0.12 * math.sin(math.pi * f) - 0.15 * f)
         y = leave.y + (y_end - leave.y) * math.sin(math.pi / 2 * f)
-        p = Vector((x, y, leave.z + (tip_z - leave.z) * f))
-        if f > pinch:
-            k = (f - pinch) / (1 - pinch)
-            gain = 1.5 * smooth(k / 0.5)                                  # move out and KEEP it
+        z = leave.z + (tip_z - leave.z) * f
+        p = Vector((x, y, z))
+        k = (S_TOP - z) / S_LEN                      # shared heights: every lock waves in step
+        if k > 0:
+            gain = 1.5 * smooth(k / 0.5)                                       # move out and KEEP it
             back = 0.5 * math.sin(math.pi * min(max((k - 0.45) / 0.55, 0.0), 1.0))  # the S swing
-            flick = max(0.0, (k - 0.85) / 0.15) ** 2                       # tip turns out at the end
+            flick = max(0.0, (f - 0.88) / 0.12) ** 2                           # own tip turns out
             p += out_dir * wave * (gain - back + 0.5 * flick)
         return p
 
-    def build(pinch):
-        return head + [path(i / 16, pinch) for i in range(1, 17)]
-
-    def lengths(pts):
-        h = sum((b - a).length for a, b in zip(head, head[1:]))
-        fl = sum((b - a).length for a, b in zip(pts[len(head) - 1:], pts[len(head):]))
-        return h, fl
-
-    pts = build(0.5)
-    for _ in range(2):  # waist (and the start of the S) at exactly half of the whole lock
-        h, fl = lengths(pts)
-        pts = build((0.5 * (h + fl) - h) / fl)
-    strand(name, col, MAT, pts, width, thick=0.022, fold=WAVY_FOLD, width_profile=peanut,
+    pts = head + [path(i / 20) for i in range(1, 21)]
+    strand(name, col, MAT, pts, width, thick=0.022, fold=WAVY_FOLD, width_profile=straight_profile,
            segs=120, tone=tone)
 
 
