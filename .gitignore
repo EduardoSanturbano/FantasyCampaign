@@ -10,3 +10,7 @@ sourcemap.json
 
 # Blender backups
 *.blend1
+
+# hair kit outputs (generated)
+.claude/skills/roblox-anime-hair/examples/out/
+.claude/skills/roblox-anime-hair/kit/textures/
