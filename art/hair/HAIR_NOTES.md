@@ -60,8 +60,11 @@ Build both sides mirrored (left = right). It keeps the design readable while we 
 
 ## Long hair (back)
 - Back locks are wider and leave points close together at the crown; each follows the head to
-  the nape, then goes **straight in its own direction**. **Curvature only at the tips**; the movement
-  comes from the direction each lock travels (they fan slightly). No S anywhere.
+  the nape, then falls in **one soft convex arc**: the natural curve of hair, swelling slightly
+  outward around the shoulders and closing gently toward the end (an elongated oval silhouette).
+  No S anywhere. **The narrowing (taper) stays at the tips.** (An earlier "curvature only at the
+  tips" made the fall rigidly straight; the user corrected it: the whole lock curves, only the
+  *width reduction* lives at the tips.)
 - Hair at the sides may **pass into the arm**; routing it around the shoulder distorts the hairstyle
   and leaves gaps.
 - **Plan the whole head together**: every lock (fringe, side, back) leaves one shared root at the top.

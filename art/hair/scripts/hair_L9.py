@@ -1,8 +1,8 @@
 """Study L9: the long part of the hair, on the L8 front (calm fringe + wavy side locks, kept as is).
 
 Back locks: wider, leaving points close together at the crown. Each follows the head down to the
-nape, then goes STRAIGHT in its own direction; only the tip curves (no S anywhere). The movement
-comes from the direction each lock travels: they fan slightly outward. Long: past the waist.
+nape, then falls in one soft convex arc (the natural curve of hair: swelling slightly, then
+closing toward the end); no S anywhere. The width only drops at the tips. Long: past the waist.
 Every lock (fringe, side, back) leaves one shared root at the top of the head, so the top reads as
 one whole instead of parts built separately.
 Hair over the ears falls outward in its own direction, even into the arm; bending it around the
@@ -18,19 +18,26 @@ HANG_Y = 0.7   # behind the torso (back face at y 0.5)
 
 
 VOLUME = 0.1   # extra lift over the head: the hair's silhouette is a round dome, not hugging the skull
+BULGE, CLOSE = 0.16, 0.2   # the fall swells outward then closes gently (one convex arc)
 
 
-def straight_lock(name, phi, tip_z, width, gap, tip_curl, tone, spread=1.08, behind=True, leave_theta=90):
+def straight_lock(name, phi, tip_z, width, gap, tip_curl, tone, spread=1.0, behind=True, leave_theta=90):
     """From the shared root at the top, over the head with growing volume to the leave point,
     then a straight line in its own direction (near vertical, behind the back), keeping its full
     width almost to the end; only the tip curves."""
     head = [head_point(th, phi, gap + VOLUME * min(1.0, th / 60)) for th in (0.5, 22, 42, 62, 78, leave_theta)]
     leave = head[-1]
-    tip = Vector((leave.x * spread, max(leave.y, HANG_Y) if behind else leave.y + 0.05, tip_z))
-    d = tip - leave
+    y_end = max(leave.y, HANG_Y) if behind else leave.y + 0.05
     pts = list(head)
-    for f in (0.3, 0.6, 0.85):             # collinear points keep the long part straight
-        pts.append(leave + d * f)
+    # the natural curve of the hair: one soft convex arc (no S). It swells a little outward in the
+    # first half and closes gently toward the end, like an elongated oval; width only drops at the tip.
+    def arc(f):
+        x = leave.x * (spread + BULGE * math.sin(math.pi * f) - CLOSE * f)
+        y = leave.y + (y_end - leave.y) * math.sin(math.pi / 2 * f)
+        return Vector((x, y, leave.z + (tip_z - leave.z) * f))
+    for f in (0.2, 0.4, 0.6, 0.8):
+        pts.append(arc(f))
+    tip = arc(1.0)
     end = tip.copy()
     end.x += tip_curl                      # only the tip bends
     end.z += 0.04
@@ -53,7 +60,7 @@ for s in (-1, 1):
     side = "L" if s < 0 else "R"
     for k, (phi, tz, w, tone) in enumerate(SIDES):
         straight_lock(f"H_L9_Ear{side}{k}", s * phi, tz, w, GAP + 0.012 * (k % 3), -s * 0.03, tone,
-                      spread=1.12, behind=False)
+                      spread=1.06, behind=False)
 # one short lock over the shared root closes the slit between the fringe roots and the back roots
 strand("H_L9_RootCover", col, mat, [head_point(0.5, 180, GAP + 0.03), head_point(6, 0, GAP + 0.035),
                                     head_point(16, 0, GAP + 0.03)],
