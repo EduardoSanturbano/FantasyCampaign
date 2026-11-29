@@ -154,15 +154,24 @@ study `art/hair/wavy/W1_back_lock.py`)
   further back). **The other locks come out of a LINE: the CENTRE line of the head, running front to
   back down the middle** (seen from above, like a part; the user drew it over our top view: "ISSO é
   uma linha"). Each lock starts at its own point on that line and goes sideways and down over the
-  dome to its position: locks falling to the sides root further forward on the line, locks near the
-  middle of the back further back (`W2_back.py`: LINE_FRONT -0.28 .. LINE_BACK 0.34, by angle).
-  Root edge flat on the line (`line_root_profile`), then the approved peanut. Thick near the middle
-  (~0.42) to thin at the edges (~0.26); each keeps the approved movement (waist at half, S from the
-  waist away from the body, tip flick). Tips at different heights, not mirrored.
+  dome to its position.
+- **Root hierarchy = nested chevrons** (the user's sketch over the reference top view): the centre
+  lock's V on top; pair 1 forms a bigger V around it, one layer below and a step further forward on
+  the line; pair 2 wraps pair 1; and so on (`W2_back.py`: CENTRE_Y 0.3, ROW_STEP 0.11, gap 0.118 -
+  0.008 per row). The two locks of a pair cross slightly at the line (apex shared, no hole). Widths go
+  down from the middle (~0.42 to ~0.26). The V root **opens quickly** (`0.3 + 0.7 smooth(t/0.12)`): a
+  root that stays thin for long leaves the scalp showing between the chevrons.
+- **Space gained must be visible from above**: the S moves the lower part outward AND back (behind
+  the arm) and keeps it (`gain - back swing + tip flick`, wave ~0.34 on the pairs, 0.38 on the centre
+  lock's depth S), so from the top you see the lower hair further out than the upper hair.
+- Each keeps the approved movement (waist at half, S from the waist, tip flick). Tips at different
+  heights, not mirrored.
 - Path (misread three times before getting it): (1) part line, but every lock fanned from the back end
   and the centre lock was treated like the others; (2) an arc around the head at a constant angle (a
   U / half moon from above); (3) a straight segment ACROSS the head (still read as a half moon). The
   line runs front to back. Read the user's sketches literally and check the top view against them.
+  Then the roots were all at the same depth, jammed inside each other with no size order, and the
+  S gained too little space (invisible from above).
 
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over
 the arms); side locks of different lengths; the 3-piece asymmetric fringe last (it even changes the lock).
