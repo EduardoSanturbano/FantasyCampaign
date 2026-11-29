@@ -249,6 +249,9 @@ outward and uneven, not mirrored (a lock ending below its neighbour would lose i
   locks, the 5th about half of the first (0.32, 0.26, 0.22, 0.19, 0.16), so the line of roots ends
   further back. Smooth the joint where each lock leaves the head over more points (blend `f/0.3`,
   relax the last 5 head points, 60 passes).
+- **Smoothing must stay on the dome.** Plain smoothing cuts the corner where a lock wraps over the
+  round head: that stretch sank under the scalp and the sides of the head looked bare. Alternate
+  short smoothing with pushing points back out onto the hair dome (`relax_on_dome`).
 
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over
 the arms); side locks of different lengths; the 3-piece asymmetric fringe last (it even changes the lock).

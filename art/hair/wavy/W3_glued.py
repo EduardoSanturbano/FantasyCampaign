@@ -60,6 +60,23 @@ def relax(pts, keep_head, passes=12):
     return pts
 
 
+def relax_on_dome(pts, keep_head, gap, passes=60):
+    """Smooth the path but never let it sink into the head: plain smoothing cuts the corner where a
+    lock wraps over the round head, and that stretch ended up under the scalp (bare sides of the
+    head). Alternate short smoothing with pushing points back out onto the hair dome."""
+    def outside(p):
+        if p.z < 3.9:
+            return p
+        r = Vector((HAIR_DOME_R.x + gap * 0.3, HAIR_DOME_R.y + gap * 0.3, HAIR_DOME_R.z + gap * 0.3))
+        d = p - HAIR_DOME_C
+        k = (d.x / r.x) ** 2 + (d.y / r.y) ** 2 + (d.z / r.z) ** 2
+        return round_out(p, gap) if k < 1 else p
+    for _ in range(passes // 5):
+        pts = relax(pts, keep_head, passes=5)
+        pts = [outside(p) for p in pts]
+    return pts
+
+
 class Edge:
     """The outer edge of an existing lock on one side, height by height (measured from its mesh):
     the edge point and the direction its cross-section continues outward."""
@@ -151,7 +168,7 @@ def glued_lock(name, y_root, phi_dir, width, tip_z, tone, edge, widen=1.15, gap_
         sheet_out = Vector((-dr.y * side, dr.x * side, 0.0))
         radial = Vector((q.x, q.y, 0.0)).normalized()
         outs.append(radial.lerp(sheet_out, smooth(f / 0.3)).normalized())
-    pts = relax(head + fall, len(head) - 5, passes=60)   # the joint where it leaves the head too
+    pts = relax_on_dome(head + fall, len(head) - 5, gap)   # the joint where it leaves the head too
     ms = [1.0] * len(head) + mult
     for _ in range(12):                                   # the width moves smoothly too
         ms = ms[:len(head)] + [(ms[i - 1] + 2 * ms[i] + ms[i + 1]) / 4
@@ -218,7 +235,7 @@ def front_lock(name, y_root, phi_dir, width, tip_z, tone, edge, gap_extra=0.0, s
         front = Vector((side * (abs(leave.x) * 0.92 + 0.04 * math.sin(math.pi * f)), -0.8))
         q = glued.lerp(front, smooth((split_z - z) / 0.32))   # leaves it only at the shoulder
         fall.append(Vector((q.x, q.y, z)))
-    pts = relax(head + fall, len(head) - 5, passes=60)
+    pts = relax_on_dome(head + fall, len(head) - 5, gap)
 
     def profile(t):   # full width at the cut, then narrows gradually to a point (side-lock shape)
         return 1.0 if t < 0.4 else math.cos(math.pi / 2 * (t - 0.4) / 0.6) ** 0.9
