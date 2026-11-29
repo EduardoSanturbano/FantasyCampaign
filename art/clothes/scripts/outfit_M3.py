@@ -52,6 +52,6 @@ for part in ("Left Leg", "Right Leg"):
           folds=[("h", 0.014, 3.0, -0.4, 0.1)], cuts=6)
     plate(f"M3_{tag}Leg_BootStrap", col, part, (1.18, 1.18, 0.1), offset=(0, 0, -0.18), mat=leather, slot="fixed")
     plate(f"M3_{tag}Leg_BootBuckle", col, part, (0.12, 0.05, 0.14), offset=(0.3, -0.61, -0.18), mat=patch, slot="fixed")
-    plate(f"M3_{tag}Leg_Sole", col, part, (1.14, 1.3, 0.07), offset=(0, -0.06, -0.965), mat=leather, slot="fixed")
+    plate(f"M3_{tag}Leg_Sole", col, part, (1.14, 1.3, 0.1), offset=(0, -0.06, -0.99), mat=leather, slot="fixed")
 plate("M3_RLeg_KneePatch", col, "Right Leg", (0.5, 0.04, 0.42), offset=(0.04, -0.57, 0.38), mat=knee, slot="secondary", rot=(0, 4, 0))
 print(len(col.objects), "pieces")

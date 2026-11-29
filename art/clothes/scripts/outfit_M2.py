@@ -55,5 +55,5 @@ for part in ("Left Leg", "Right Leg"):
         plate(f"M2_{tag}Leg_Wrap{i}", col, part, (1.15, 1.15, 0.12), offset=(0, 0, -0.66 + i * 0.16), mat=wrap, slot="tertiary", rot=(0, tilt, 0))
     cloth(f"M2_{tag}Leg_Boot", col, part, (1.12, 1.24), (1.12, 1.14), 0.32, offset=(0, -0.05, -0.84), mat=boot, slot="fixed",
           folds=[("h", 0.012, 4.0, -0.16, 0.16)], cuts=4)
-    plate(f"M2_{tag}Leg_Sole", col, part, (1.14, 1.28, 0.06), offset=(0, -0.06, -0.97), mat=boot, slot="fixed")
+    plate(f"M2_{tag}Leg_Sole", col, part, (1.14, 1.28, 0.1), offset=(0, -0.06, -0.99), mat=boot, slot="fixed")
 print(len(col.objects), "pieces")

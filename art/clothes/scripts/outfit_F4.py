@@ -82,6 +82,6 @@ for part in ("Left Leg", "Right Leg"):
           folds=[("h", 0.014, 2.4, -0.5, 0.0)], cuts=6)
     cloth(f"F4_{tag}Leg_Boot", col, part, (1.12, 1.24), (1.12, 1.12), 0.92, offset=(0, -0.05, -0.53), mat=charcoal, slot="fixed",
           folds=[("h", 0.012, 3.0, -0.4, 0.1)], cuts=6)
-    plate(f"F4_{tag}Leg_Sole", col, part, (1.14, 1.3, 0.06), offset=(0, -0.06, -0.97), mat=charcoal, slot="fixed")
+    plate(f"F4_{tag}Leg_Sole", col, part, (1.14, 1.3, 0.1), offset=(0, -0.06, -0.99), mat=charcoal, slot="fixed")
     fur_ring(f"F4_{tag}Leg_Fur", part, 0, 0.0, 0.58, 0.6, 18, 0.26, "boot" + tag, tilt=14)
 print(len(col.objects), "pieces")

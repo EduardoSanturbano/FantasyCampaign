@@ -66,5 +66,5 @@ for part in ("Left Leg", "Right Leg"):
     cloth(f"F1_{tag}Leg_Boot", col, part, (1.12, 1.24), (1.12, 1.12), 0.7, offset=(0, -0.05, -0.63), mat=leather, slot="tertiary",
           folds=[("h", 0.012, 3.0, -0.3, 0.1)], cuts=5)
     plate(f"F1_{tag}Leg_BootCuff", col, part, (1.18, 1.18, 0.1), offset=(0, 0, -0.29), mat=leather, slot="tertiary")
-    plate(f"F1_{tag}Leg_Sole", col, part, (1.14, 1.28, 0.06), offset=(0, -0.06, -0.97), mat=leather, slot="tertiary")
+    plate(f"F1_{tag}Leg_Sole", col, part, (1.14, 1.28, 0.1), offset=(0, -0.06, -0.99), mat=leather, slot="tertiary")
 print(len(col.objects), "pieces")

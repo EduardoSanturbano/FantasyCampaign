@@ -70,5 +70,5 @@ for part in ("Left Leg", "Right Leg"):
           folds=[("v", 0.03, 3.0, -0.11, 0.11)], cuts=4)
     cloth(f"F3_{tag}Leg_Boot", col, part, (1.12, 1.24), (1.13, 1.13), 0.88, offset=(0, -0.05, -0.55), mat=dark, slot="tertiary",
           folds=[("h", 0.014, 3.0, -0.4, 0.1)], cuts=6)
-    plate(f"F3_{tag}Leg_Sole", col, part, (1.14, 1.3, 0.06), offset=(0, -0.06, -0.97), mat=dark, slot="tertiary")
+    plate(f"F3_{tag}Leg_Sole", col, part, (1.14, 1.3, 0.1), offset=(0, -0.06, -0.99), mat=dark, slot="tertiary")
 print(len(col.objects), "pieces")

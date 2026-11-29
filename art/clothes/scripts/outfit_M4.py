@@ -70,5 +70,5 @@ for part in ("Left Leg", "Right Leg"):
         plate(f"M4_{tag}Leg_Strap{i}", col, part, (1.15, 1.15, 0.06), offset=(0, 0, -0.42 + i * 0.16), mat=brown, slot="fixed", rot=(0, (6 if i % 2 else -6) * s, 0))
     cloth(f"M4_{tag}Leg_Boot", col, part, (1.12, 1.24), (1.12, 1.14), 0.48, offset=(0, -0.05, -0.76), mat=brown, slot="fixed",
           folds=[("h", 0.012, 4.0, -0.24, 0.24)], cuts=5)
-    plate(f"M4_{tag}Leg_Sole", col, part, (1.14, 1.28, 0.06), offset=(0, -0.06, -0.97), mat=brown, slot="fixed")
+    plate(f"M4_{tag}Leg_Sole", col, part, (1.14, 1.28, 0.1), offset=(0, -0.06, -0.99), mat=brown, slot="fixed")
 print(len(col.objects), "pieces")
