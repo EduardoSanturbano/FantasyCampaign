@@ -176,9 +176,13 @@ TONES = 4  # columns in hair_strands.png (see make_hair_texture.py)
 
 
 def strand(name, col, mat, pts, width, *, thick=0.03, cup=0.3, swell=1.2, peak=0.25, taper_from=0.35,
-           taper_pow=1.15, segs=12, across=5, out_hint=None, curl=0.0, tone=2):
+           taper_pow=1.15, segs=12, across=5, out_hint=None, curl=0.0, tone=2, root_round=0.0, lean=0.0):
     """A cupped ribbon following pts (root -> tip): convex side faces outward from the head,
-    widest near `peak`, tapering from `taper_from` to a needle tip. curl bends the tip outward."""
+    widest near `peak`, tapering from `taper_from` to a needle tip. curl bends the tip outward.
+    root_round: fraction of the length over which the root opens from a point in a round arc
+    (the outline leaves a point and comes back to it; no square cut at the top).
+    lean: shifts the ribbon sideways off its spine mid-length, so the two edges curve differently
+    (never one straight edge)."""
     path = _catmull(pts, segs)
     bm = bmesh.new()
     rings = []
@@ -201,8 +205,13 @@ def strand(name, col, mat, pts, width, *, thick=0.03, cup=0.3, swell=1.2, peak=0
         if t > taper_from:
             k = (t - taper_from) / (1 - taper_from)
             grow *= (1 - k) ** taper_pow
+        if root_round > 0:
+            r = min(t / root_round, 1.0)
+            grow *= max(0.08, (1 - (1 - r) ** 2) ** 0.5)
         w = width * grow / 2
         th = thick * (0.4 + 0.6 * min(grow, 1.0))
+        if lean:
+            p = p + side * (width / 2 * lean * math.sin(math.pi * t))
         outer, inner = [], []
         for a in range(across):
             x = -1 + 2 * a / (across - 1)
