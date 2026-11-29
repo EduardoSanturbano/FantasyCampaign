@@ -23,6 +23,37 @@ MAT = hair_material(f"{prefix}_Hair", PREVIEW["Chestnut"], texture)
 exec((here / "scripts" / f"{script}.py").read_text(encoding="utf-8"))
 
 dummy = "R6_Dummy_F" if body == "F" else "R6_Dummy"
+
+
+def round_head():
+    """The Roblox R6 head is rounded (a puffy cylinder), not a cube: previewing on it shows the
+    real silhouette and makes misplaced locks stand out."""
+    import bmesh
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=24, radius=1.0)
+    for v in bm.verts:
+        x, y, z = v.co
+        r = (x * x + y * y) ** 0.5
+        zz = math.copysign(abs(z) ** 0.45, z)        # flatter top and bottom
+        rr = r ** 0.6 if r > 0 else 0                  # fuller sides (rounded-square profile)
+        k = rr / r if r > 1e-6 else 0
+        v.co = (x * k * 0.6, y * k * 0.6, zz * 0.6)
+    me = bpy.data.meshes.new("RoundHead")
+    bm.to_mesh(me)
+    bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
+    for name in ("Dummy_Head_F", "Dummy_Head"):
+        ob = bpy.data.objects.get(name)
+        if ob:
+            mats = list(ob.data.materials)
+            ob.data = me.copy()
+            for m in mats:
+                ob.data.materials.append(m)
+            ob.location = (0, 0, 4.6)
+
+
+round_head()
 for layer in bpy.context.view_layer.layer_collection.children:
     layer.exclude = layer.name not in (prefix, dummy)
 

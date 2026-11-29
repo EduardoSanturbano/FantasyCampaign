@@ -92,23 +92,37 @@ def combed_sheet(name, s):
 for s in (-1, 1):
     combed_sheet(f"H_P1_Top{'L' if s < 0 else 'R'}", s)
 
-# --- Bangs: pointed, the centre one dropping between the eyes ---------------------------------
-BANGS = [(-34, 4.98, 0.26), (-22, 4.9, 0.28), (-10, 4.86, 0.26), (0, 4.74, 0.22), (10, 4.86, 0.26), (22, 4.9, 0.28), (34, 4.98, 0.26)]
-for i, (deg, tip_z, w) in enumerate(BANGS):
-    phi = D(deg)
-    p0, p1, p2 = dome_point(0.35, phi, -0.03), dome_point(0.8, phi, 0.05), dome_point(1.12, phi, 0.07)
-    tip = Vector((p2.x * 0.92, p2.y - 0.03, tip_z))
-    strand(f"H_P1_Bang{i}", col, mat, [p0, p1, p2, tip], w, thick=0.03, cup=0.4, peak=0.3, taper_from=0.4,
-           segs=10, curl=0.06, tone=rnd.randint(2, 3))
+def face_y(x, gap=0.08):
+    """y of the front of the (rounded) head at height ~4.8, plus a gap so locks float over it."""
+    k = min(abs(x) / 0.74, 0.99)
+    return -0.62 * (1 - k ** 3) ** (1 / 3) - gap
 
-# --- Long side locks framing the face, down to the chin, tips turning in ------------------------
+
+# --- Bangs: down to the eyes, sweeping sideways away from a part just right of centre -------------
+PART_DEG = 4
+BANGS = [(-42, 0.24), (-32, 0.28), (-21, 0.3), (-10, 0.28), (0, 0.24), (10, 0.28), (21, 0.3), (32, 0.28), (42, 0.24)]
+for i, (deg, w) in enumerate(BANGS):
+    away = 1 if deg >= PART_DEG else -1
+    d = abs(deg - PART_DEG) / 46                     # 0 at the part .. 1 at the temple
+    tip_z = 4.6 + 0.2 * d + rnd.uniform(-0.03, 0.03)  # centre ones drop between the eyes
+    sweep = away * (0.05 + 0.26 * d)                 # outer locks sweep toward the temples
+    phi = D(deg)
+    p0, p1, p2 = dome_point(0.32, phi, -0.03), dome_point(0.78, phi, 0.05), dome_point(1.1, phi, 0.07)
+    mid_x = p2.x + sweep * 0.35
+    mid = Vector((mid_x, face_y(mid_x), (p2.z + tip_z) / 2 + 0.04))
+    tip_x = p2.x + sweep
+    tip = Vector((tip_x, face_y(tip_x, 0.06), tip_z))
+    strand(f"H_P1_Bang{i}", col, mat, [p0, p1, p2, mid, tip], w, thick=0.03, cup=0.4, peak=0.3,
+           taper_from=0.45, segs=12, curl=0.05, tone=rnd.randint(2, 3))
+
+# --- Side locks: from the bang line at the temples, hanging beside the cheeks past the chin ---------
 for s in (-1, 1):
-    for k, (deg, tip_z, w) in enumerate(((52, 4.12, 0.3), (64, 4.3, 0.26))):
-        pts = [dome_point(0.75, D(s * deg), -0.02), dome_point(1.3, D(s * deg), 0.05),
-               Vector((s * 0.74, -0.6 + 0.08 * k, 4.6)), Vector((s * 0.7, -0.64 + 0.08 * k, 4.3)),
-               Vector((s * 0.62, -0.68 + 0.08 * k, tip_z))]
+    for k, (deg, x, tip_z, w) in enumerate(((50, 0.6, 3.7, 0.3), (60, 0.7, 3.95, 0.26))):
+        pts = [dome_point(0.42, D(s * deg), -0.02), dome_point(1.05, D(s * (deg + 4)), 0.08),
+               Vector((s * x, -0.44 + 0.06 * k, 4.62)), Vector((s * (x - 0.02), -0.5 + 0.06 * k, 4.2)),
+               Vector((s * (x - 0.04), -0.66 + 0.04 * k, tip_z))]
         strand(f"H_P1_Side{'L' if s < 0 else 'R'}{k}", col, mat, pts, w, thick=0.03, cup=0.38, peak=0.3,
-               taper_from=0.5, segs=12, out_hint=(s * 0.6, -1, 0), tone=(2, 1)[k])
+               taper_from=0.5, segs=14, out_hint=(s * 0.35, -1, 0), tone=(2, 1)[k])
 
 # --- Nape: short locks tucked in under the tail roots ----------------------------------------------
 for i in range(9):
