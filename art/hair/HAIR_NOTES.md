@@ -13,6 +13,9 @@ Read before modeling any hair.
   fading out; a last "closing hook" (leftover of the S idea) makes the tip look crooked.
 - Side locks: a parenthesis-shaped crescent; even width, both edges curving the same way, the tip
   curling inward toward the face at the bottom. Not a V with one straight edge.
+  They sit at the **front corners of the face** (~42 deg from centre), not on the sides of the head
+  (`hair_L8.py`). The arc must be generous: a lock that comes forward toward the camera looks, in
+  perspective, like it opens outward even when it comes back in slightly.
 - **Cross-section is a V-folded plank (chevron), not a round tube** (`chevron=0.45`): even thickness,
   a crease down the middle, sharp edges along the length. Round/cupped smooth sections look like
   toothpaste or modelling clay. (Source: the user's reference video of a hair artist using a Bezier
