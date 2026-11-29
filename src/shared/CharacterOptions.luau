@@ -3,10 +3,11 @@
 -- character) and client (menus). Options are referenced by their string `id`, which is
 -- what gets saved, so ids must never be renamed once players have saved them.
 --
--- Hair, beards and faces are Roblox-made catalog items used as placeholders until the
--- custom Blender assets exist; swapping one is just changing its assetId here.
--- Hair/beard color is applied as a tint, so the final Blender hair should use light,
--- desaturated textures.
+-- Faces and facial hair are our own decals (art/faces/generate_faces.py). A face is three
+-- stacked images: base (eye whites), iris (white, tinted with the eye color) and ink.
+-- Facial hair is a white decal tinted with the hair color.
+-- Hair is still Roblox-made catalog items used as placeholders until the Blender hair
+-- exists; it is recolored flat with the hair color.
 
 export type ColorOption = { id: string, color: Color3 }
 
@@ -14,6 +15,8 @@ export type StyleOption = {
 	id: string,
 	name: string,
 	assetId: number?, -- catalog/accessory asset; nil or 0 = nothing
+	layers: { base: number, iris: number, ink: number }?, -- faces: decal image ids
+	image: number?, -- facial hair: decal image id (nil = none)
 	bodyTypes: { string }?, -- nil = available for every body type
 	sleeves: boolean?, -- shirts: whether the arms take the shirt color
 }
@@ -28,6 +31,7 @@ export type Appearance = {
 	heightLevel: number, -- index into CharacterOptions.Heights
 	skinTone: string,
 	face: string,
+	eyeColor: string,
 	hair: string,
 	hairColor: string,
 	beard: string,
@@ -65,15 +69,36 @@ CharacterOptions.BodyTypes = {
 	{ id = "Feminine", name = "Feminino", torsoAssetId = 0 },
 } :: { BodyType }
 
-CharacterOptions.Faces = {
-	{ id = "Stare", name = "Sério", assetId = 8560971 },
-	{ id = "Cool", name = "Sereno", assetId = 7074764 },
-	{ id = "Smile", name = "Sorriso", assetId = 144075659 },
-	{ id = "Freckles", name = "Sardas", assetId = 12145366 },
-} :: { StyleOption }
-
 local MASC = { "Masculine" }
 local FEM = { "Feminine" }
+
+local function face(id: string, name: string, bodyTypes: { string }, base: number, iris: number, ink: number): StyleOption
+	return { id = id, name = name, bodyTypes = bodyTypes, layers = { base = base, iris = iris, ink = ink } }
+end
+
+CharacterOptions.Faces = {
+	face("M_Stoic", "Estoico", MASC, 86110178391257, 133200199979012, 116460105675953),
+	face("M_Resolute", "Resoluto", MASC, 115476697670069, 121140959923603, 86531578629503),
+	face("M_Wanderer", "Andarilho", MASC, 115275557258533, 130995744909769, 126220386032586),
+	face("M_Youthful", "Jovem", MASC, 88852902117905, 72900987978396, 86278749529160),
+	face("M_Keen", "Afiado", MASC, 82293391899252, 96968430837781, 122826636170075),
+	face("M_Broad", "Largo", MASC, 93077591322638, 95952679402491, 116284768287606),
+	face("F_Serene", "Serena", FEM, 70820633428961, 108271871573765, 117166861654058),
+	face("F_Resolute", "Resoluta", FEM, 84980372382910, 119963179668329, 83742416324678),
+	face("F_Melancholic", "Melancólica", FEM, 104267265912393, 102238268465125, 113841849001847),
+	face("F_Bright", "Viva", FEM, 76196807896810, 89906099570049, 72776804039826),
+	face("F_Fox", "Raposa", FEM, 103231214734750, 85716570694327, 122892389062711),
+	face("F_Gentle", "Gentil", FEM, 138357619511661, 79190492162685, 82148040598992),
+} :: { StyleOption }
+
+-- Multiplied over the white iris layer (Decal.Color3).
+CharacterOptions.EyeColors = {
+	{ id = "Black", color = Color3.fromRGB(34, 28, 26) },
+	{ id = "Brown", color = Color3.fromRGB(96, 62, 38) },
+	{ id = "DeadBlue", color = Color3.fromRGB(120, 140, 156) },
+	{ id = "Pale", color = Color3.fromRGB(190, 184, 168) },
+	{ id = "Hazel", color = Color3.fromRGB(110, 112, 66) },
+} :: { ColorOption }
 
 -- Only classic rigid hair: newer catalog items (e.g. braids) don't attach to R6.
 -- The first style available for a body type is its fallback, so "None" goes last.
@@ -88,11 +113,13 @@ CharacterOptions.Hair = {
 	{ id = "None", name = "Careca", assetId = 0 },
 } :: { StyleOption }
 
+-- Facial hair decals, tinted with the hair color.
 CharacterOptions.Beards = {
-	{ id = "None", name = "Nenhuma", assetId = 0 },
-	{ id = "Short", name = "Cheia", assetId = 158066137, bodyTypes = MASC },
-	{ id = "Goatee", name = "Cavanhaque", assetId = 3711336972, bodyTypes = MASC },
-	{ id = "Wizard", name = "Longa", assetId = 461493477, bodyTypes = MASC },
+	{ id = "None", name = "Nenhuma" },
+	{ id = "Stubble", name = "Por fazer", image = 83355368429524, bodyTypes = MASC },
+	{ id = "Wanderer", name = "Andarilho", image = 136551537445251, bodyTypes = MASC },
+	{ id = "Goatee", name = "Cavanhaque", image = 135353297052435, bodyTypes = MASC },
+	{ id = "Moustache", name = "Bigode", image = 88168239962378, bodyTypes = MASC },
 } :: { StyleOption }
 
 -- Clothing is drawn with body colors for now (classic blocky look).
@@ -157,7 +184,15 @@ CharacterOptions.Rows = {
 	{ field = "bodyType", label = "Corpo", side = "left", kind = "body" },
 	{ field = "height", label = "Altura", side = "left", kind = "slider" },
 	{ field = "skinTone", label = "Pele", side = "left", kind = "color", perRace = true },
-	{ field = "face", label = "Rosto", side = "left", kind = "style", options = CharacterOptions.Faces },
+	{
+		field = "face",
+		label = "Rosto",
+		side = "left",
+		kind = "style",
+		options = CharacterOptions.Faces,
+		colorField = "eyeColor",
+		colors = CharacterOptions.EyeColors,
+	},
 	{
 		field = "hair",
 		label = "Cabelo",
@@ -237,7 +272,8 @@ function CharacterOptions.Default(): Appearance
 		bodyType = "Masculine",
 		heightLevel = CharacterOptions.DefaultHeight,
 		skinTone = "Fair",
-		face = "Stare",
+		face = "M_Stoic",
+		eyeColor = "Brown",
 		hair = "BrownSwept",
 		hairColor = "DarkBrown",
 		beard = "None",

@@ -3,8 +3,8 @@
 -- their Roblox avatar) and runs the server side of the character creator.
 --
 -- The rig type (R6) comes from Avatar Settings. The HumanoidDescription only carries the
--- face, torso and body colors (body part ids stay 0 for the classic block body). Hair,
--- beard and height are handled here, and a change only touches what it affects, so the
+-- torso and body colors (body part ids stay 0 for the classic block body). Face and facial
+-- hair decals, hair and height are handled here, and a change only touches what it affects, so the
 -- character doesn't flicker while the player edits it.
 
 local Players = game:GetService("Players")
@@ -62,11 +62,10 @@ function CharacterService.BuildDescription(appearance: Appearance): HumanoidDesc
 	local colors = bodyColorsOf(appearance)
 	local bodyType = CharacterOptions.Find(CharacterOptions.BodyTypes, appearance.bodyType)
 		or CharacterOptions.BodyTypes[1]
-	local face = CharacterOptions.Find(CharacterOptions.Faces, appearance.face) or CharacterOptions.Faces[1]
 
+	-- The face is drawn with our own decals (see applyFace), not a catalog face.
 	local description = Instance.new("HumanoidDescription")
 	description.Torso = bodyType.torsoAssetId
-	description.Face = face.assetId or 0
 	description.HeadColor = colors.head
 	description.TorsoColor = colors.torso
 	description.LeftArmColor = colors.arms
@@ -115,27 +114,65 @@ local function lookAccessories(character: Model): { Accessory }
 	return result
 end
 
-local function rebuildAccessories(character: Model, humanoid: Humanoid, appearance: Appearance)
+local function rebuildHair(character: Model, humanoid: Humanoid, appearance: Appearance)
 	for _, accessory in lookAccessories(character) do
 		accessory:Destroy()
 	end
-	local scale = CharacterOptions.ScaleFor(appearance.heightLevel)
-	local color = colorOf(CharacterOptions.HairColors, appearance.hairColor)
-	for _, assetId in
-		{
-			assetIdOf(CharacterOptions.Hair, appearance.hair),
-			assetIdOf(CharacterOptions.Beards, appearance.beard),
-		}
-	do
-		if assetId ~= 0 then
-			local accessory = AccessoryLibrary.Create(assetId, scale)
-			if accessory then
-				accessory:SetAttribute(LOOK_ATTRIBUTE, true)
-				tint(accessory, color)
-				humanoid:AddAccessory(accessory)
-			end
+	local assetId = assetIdOf(CharacterOptions.Hair, appearance.hair)
+	if assetId ~= 0 then
+		local accessory = AccessoryLibrary.Create(assetId, CharacterOptions.ScaleFor(appearance.heightLevel))
+		if accessory then
+			accessory:SetAttribute(LOOK_ATTRIBUTE, true)
+			tint(accessory, colorOf(CharacterOptions.HairColors, appearance.hairColor))
+			humanoid:AddAccessory(accessory)
 		end
 	end
+end
+
+-- Face layers stacked on the front of the head, bottom to top.
+local FACE_DECALS = { "FaceBase", "FaceIris", "FaceInk", "FacialHair" }
+
+local function faceDecal(head: BasePart, name: string, zIndex: number): Decal
+	local decal = head:FindFirstChild(name)
+	if not (decal and decal:IsA("Decal")) then
+		decal = Instance.new("Decal")
+		decal.Name = name
+		decal.Face = Enum.NormalId.Front
+		decal.ZIndex = zIndex
+		decal.Parent = head
+	end
+	return decal :: Decal
+end
+
+local function image(id: number?): string
+	return if id and id ~= 0 then `rbxassetid://{id}` else ""
+end
+
+-- Draws the face (three layers, iris tinted with the eye color) and the facial hair
+-- (tinted with the hair color) as decals on the head.
+local function applyFace(character: Model, appearance: Appearance)
+	local head = character:FindFirstChild("Head")
+	if not (head and head:IsA("BasePart")) then
+		return
+	end
+	-- Roblox's default face would show through our layers.
+	local default = head:FindFirstChild("face")
+	if default then
+		default:Destroy()
+	end
+	local face = CharacterOptions.Find(CharacterOptions.Faces, appearance.face) or CharacterOptions.Faces[1]
+	local beard = CharacterOptions.Find(CharacterOptions.Beards, appearance.beard)
+	local layers = face.layers
+	local decals = {}
+	for i, name in FACE_DECALS do
+		decals[name] = faceDecal(head, name, i)
+	end
+	decals.FaceBase.Texture = image(layers and layers.base)
+	decals.FaceIris.Texture = image(layers and layers.iris)
+	decals.FaceIris.Color3 = colorOf(CharacterOptions.EyeColors, appearance.eyeColor)
+	decals.FaceInk.Texture = image(layers and layers.ink)
+	decals.FacialHair.Texture = image(beard and beard.image)
+	decals.FacialHair.Color3 = colorOf(CharacterOptions.HairColors, appearance.hairColor)
 end
 
 -- Keeps the character in place while the creator is open.
@@ -160,15 +197,11 @@ local function applyLook(character: Model, humanoid: Humanoid, appearance: Appea
 		return false
 	end
 
-	local rebuiltBody = false
-	if changed("bodyType", "face") then
-		local ok, err = pcall(humanoid.ApplyDescription, humanoid, CharacterService.BuildDescription(appearance))
-		if not ok then
-			warn(`[CharacterService] ApplyDescription failed: {err}`)
-		end
-		rebuiltBody = true
-	elseif changed("skinTone", "shirt", "shirtColor", "pantsColor") then
+	if changed("skinTone", "shirt", "shirtColor", "pantsColor") then
 		paintBody(character, appearance)
+	end
+	if changed("face", "eyeColor", "beard", "hairColor") then
+		applyFace(character, appearance)
 	end
 
 	if changed("heightLevel") then
@@ -178,8 +211,8 @@ local function applyLook(character: Model, humanoid: Humanoid, appearance: Appea
 		setMovementLocked(humanoid, locked)
 	end
 
-	if rebuiltBody or changed("hair", "beard") or #lookAccessories(character) == 0 then
-		rebuildAccessories(character, humanoid, appearance)
+	if changed("hair") then
+		rebuildHair(character, humanoid, appearance)
 	elseif changed("hairColor") then
 		local color = colorOf(CharacterOptions.HairColors, appearance.hairColor)
 		for _, accessory in lookAccessories(character) do
@@ -229,11 +262,12 @@ local function onCharacterAdded(player: Player, character: Model)
 		return
 	end
 	setMovementLocked(humanoid, state.creating)
-	-- The spawn description already has the face, torso and colors at scale 1; mark them as
-	-- applied so only height and accessories are added.
+	-- The spawn description already has the torso and colors at scale 1; mark them as
+	-- applied so only height, face decals and hair are added.
 	local base = table.clone(state.appearance)
 	base.heightLevel = -1 -- always run ScaleTo on a fresh character
 	base.hair = ""
+	base.face = "" -- the spawned head still has Roblox's default face
 	base.beard = ""
 	appliedLooks[character] = base
 	requestLook(player, state, state.pending or state.appearance)
