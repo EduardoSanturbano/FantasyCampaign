@@ -58,6 +58,15 @@ Build both sides mirrored (left = right). It keeps the design readable while we 
 - Reference: `hair_L7.py` (7 per block, orderly, tips at eye level) was judged **100% right as a calm,
   serene masculine fringe**. Its height is the reference for that personality.
 
+## Long hair (back)
+- Back locks are wider and leave points close together at the crown; each follows the head to
+  the nape, then goes **straight in its own direction**. **Curvature only at the tips**; the movement
+  comes from the direction each lock travels (they fan slightly). No S anywhere.
+- Hair at the sides may **pass into the arm**; routing it around the shoulder distorts the hairstyle
+  and leaves gaps.
+- Cover the crown with short locks from its exact centre (converging roots leave a bare circle).
+- When the user only points out a mismatch, do not change approved parts on your own; ask first.
+
 ## Coherence
 - Every part of one hairstyle must share the same character: **straight vs wavy, calm vs messy**.
   Valid parts can clash: the calm straight L7 fringe and the wavy L8 side locks are each fine but
