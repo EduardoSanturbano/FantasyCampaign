@@ -64,7 +64,14 @@ Build both sides mirrored (left = right). It keeps the design readable while we 
   comes from the direction each lock travels (they fan slightly). No S anywhere.
 - Hair at the sides may **pass into the arm**; routing it around the shoulder distorts the hairstyle
   and leaves gaps.
-- Cover the crown with short locks from its exact centre (converging roots leave a bare circle).
+- **Plan the whole head together**: every lock (fringe, side, back) leaves one shared root at the top.
+  Building parts separately with their own roots made the top messy.
+- **Volume over the head** (lift ~0.1 above the skull from the crown down): the silhouette is a round
+  dome; then the hair falls near vertical. Locks hugging the skull then opening diagonally make a
+  curved, non-round silhouette.
+- **Keep full width almost to the end** (taper only in the last ~15%): narrowing early makes the
+  hair look thin and lose volume too soon.
+- Long straight feminine (Akame-style) goes past the waist, to the top of the thighs.
 - When the user only points out a mismatch, do not change approved parts on your own; ask first.
 
 ## Coherence
