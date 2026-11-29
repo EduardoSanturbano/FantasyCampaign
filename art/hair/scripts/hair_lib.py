@@ -67,7 +67,7 @@ def _catmull(pts, n):
 
 
 def lock(name, col, mat, pts, width, thick, *, swell=1.15, taper_from=0.6, tip=0.0, segs=14, sides=6,
-         out_hint=None, twist=0.0):
+         out_hint=None, twist=0.0, taper_pow=1.4, peak=0.3):
     """One strand clump.
     pts: path control points root -> tip. width/thick: at the root.
     swell: how much it widens around the middle. taper_from: t where it starts to taper to `tip`.
@@ -88,11 +88,11 @@ def lock(name, col, mat, pts, width, thick, *, swell=1.15, taper_from=0.6, tip=0
             a = twist * t
             side, out = side * math.cos(a) + out * math.sin(a), out * math.cos(a) - side * math.sin(a)
         # width profile: swell in the middle, taper to a point at the tip
-        grow = 1 + (swell - 1) * math.sin(math.pi * min(t / max(taper_from, 1e-3), 1) * 0.5)
+        grow = 1 + (swell - 1) * math.sin(math.pi * 0.5 * min(t / max(peak, 1e-3), 1))
         if t > taper_from:
             k = (t - taper_from) / (1 - taper_from)
-            grow *= (1 - k) ** 0.85 + tip * k
-        w, th = width * grow / 2, thick * max(grow, 0.25) / 2
+            grow *= (1 - k) ** taper_pow * (1 - tip) + tip
+        w, th = width * grow / 2, thick * (0.35 + 0.65 * min(grow, 1.0)) / 2
         ring = []
         for s in range(sides):
             a = 2 * math.pi * s / sides
@@ -120,14 +120,14 @@ def lock(name, col, mat, pts, width, thick, *, swell=1.15, taper_from=0.6, tip=0
     return ob
 
 
-def scalp(name, col, mat, *, size=(1.34, 1.36, 1.3), center_z=4.66, hairline_z=4.98, front_y=-0.22, side_low_z=4.2):
+def scalp(name, col, mat, *, size=(1.36, 1.4, 1.38), center_z=4.7, hairline_z=4.98, front_y=-0.22, side_low_z=4.2):
     """Rounded cap over the head; open over the face below the hairline and under the jaw."""
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
     bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=7, use_grid_fill=True)
-    for v in bm.verts:  # cube -> rounded box (squircle)
+    for v in bm.verts:  # cube -> dome (mostly spherical, a hint of the blocky head)
         d = v.co.copy()
-        v.co = d * 0.5 + d.normalized() * 0.5 * 0.62
+        v.co = d * 0.5 * 0.25 + d.normalized() * 0.5 * 0.9
     for v in bm.verts:
         v.co = Vector((v.co.x * size[0], v.co.y * size[1], v.co.z * size[2])) + Vector((0, 0, center_z))
     kill = []
