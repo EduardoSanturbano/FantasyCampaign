@@ -192,6 +192,7 @@ def strand(name, col, mat, pts, width, *, thick=0.03, cup=0.3, swell=1.2, peak=0
     path = _catmull(pts, segs)
     bm = bmesh.new()
     rings = []
+    prev_side = None
     for i, p in enumerate(path):
         t = i / segs
         tangent = (path[min(i + 1, segs)] - path[max(i - 1, 0)]).normalized()
@@ -205,6 +206,9 @@ def strand(name, col, mat, pts, width, *, thick=0.03, cup=0.3, swell=1.2, peak=0
             out = Vector((0, 1, 0))
         out = (out - tangent * out.dot(tangent)).normalized()
         side = tangent.cross(out).normalized()
+        if prev_side is not None and side.dot(prev_side) < 0:  # never flip between rings (twisted tips)
+            side = -side
+        prev_side = side
         if curl:
             p = p + out * curl * max(0.0, t - 0.6) ** 2
         grow = 1 + (swell - 1) * math.sin(math.pi * 0.5 * min(t / max(peak, 1e-3), 1))
@@ -222,7 +226,10 @@ def strand(name, col, mat, pts, width, *, thick=0.03, cup=0.3, swell=1.2, peak=0
         if chevron:
             crease = out * (chevron * w)
             outer = [p - side * w, p + crease, p + side * w]
-            inner = [p - side * (w * 0.9) - out * thick, p + crease - out * thick, p + side * (w * 0.9) - out * thick]
+            # thickness thins with the width and closes at the tip; a constant thickness left a
+            # backward "fin" at the end of every lock that looked folded wherever the tip hooks
+            th_c = thick * min(1.0, 2.5 * w / max(width / 2, 1e-6))
+            inner = [p - side * (w * 0.9) - out * th_c, p + crease - out * th_c, p + side * (w * 0.9) - out * th_c]
             rings.append([bm.verts.new(v) for v in outer + list(reversed(inner))])
             continue
         for a in range(across):

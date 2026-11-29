@@ -12,6 +12,9 @@ Read before modeling any hair.
   a crease down the middle, sharp edges along the length. Round/cupped smooth sections look like
   toothpaste or modelling clay. (Source: the user's reference video of a hair artist using a Bezier
   curve with a V bevel profile.)
+- The **thickness must taper with the width** and close at the tip. A constant thickness leaves a
+  backward "fin" at every tip that looks folded/deformed wherever the tip hooks.
+- The width direction must not flip between segments where a lock bends sharply (twisted tips).
 
 ## Building a part (e.g. a fringe)
 1. **Blocks first**: big masses that leave a shared root point (see `hair_L2.py`).
