@@ -155,12 +155,21 @@ study `art/hair/wavy/W1_back_lock.py`)
   back down the middle** (seen from above, like a part; the user drew it over our top view: "ISSO é
   uma linha"). Each lock starts at its own point on that line and goes sideways and down over the
   dome to its position.
-- **Root hierarchy = nested chevrons** (the user's sketch over the reference top view): the centre
-  lock's V on top; pair 1 forms a bigger V around it, one layer below and a step further forward on
-  the line; pair 2 wraps pair 1; and so on (`W2_back.py`: CENTRE_Y 0.3, ROW_STEP 0.11, gap 0.118 -
-  0.008 per row). The two locks of a pair cross slightly at the line (apex shared, no hole). Widths go
-  down from the middle (~0.42 to ~0.26). The V root **opens quickly** (`0.3 + 0.7 smooth(t/0.12)`): a
-  root that stays thin for long leaves the scalp showing between the chevrons.
+- **Seen from above the other locks are STRAIGHT, PARALLEL BANDS side by side** (the reference's
+  straight green lines): each pair starts on the line and goes sideways and a little back in a
+  straight line (plan path straight: `dome_z()` keeps it on the dome without bending it), all at the
+  same heading (`HEADING 116`). Uniform-width strips only tile when parallel: fanned rays opened
+  gaps toward the edge. Spacing along the line = width / sin(heading), a bit tighter (x0.88) because
+  the bands meet the head's edge at a slant and need more cover when they turn down. **No band
+  overlaps another**; each starts a little sunk (`-0.03` at the root: the small depression where it
+  begins), so the bands read as steps. The two locks of a pair start a touch past the line (they
+  cross, no notch at the apex). The root opens within ~0.08 (t is over the whole lock: a 10% ramp
+  was half the top of the head and made the bands look like lenses).
+- **Crown pair** (the bigger V around the centre lock's small one): straight locks from the crown,
+  beside the centre lock, heading back (`CROWN`: y 0.4, heading 142, width 0.42). Then the bands,
+  thickest next to the crown (0.28 down to 0.21).
+- **Check with a matte render** (`art/hair/wavy/check_views.py`: no gloss): reflections hid the band
+  edges and steps.
 - **Only the centre lock is a peanut. The other locks are STRAIGHT**: uniform width along the whole
   lock (each its own width: thick in the middle, thinner outward), still with the wave that gains
   space, and shortening only at the tip (`straight_profile`: root opening 10%, full width, taper in
@@ -180,6 +189,8 @@ study `art/hair/wavy/W1_back_lock.py`)
   Then the roots were all at the same depth, jammed inside each other with no size order, and the
   S gained too little space (invisible from above). Then every lock was a copy of the centre
   peanut, each with its own S: they slid into each other and looked loose (the user's "estranheza").
+  Then the roots still came out one inside the other on the line and the locks curved over the top
+  (radial paths over the dome); the user drew straight green lines over the reference.
 
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over
 the arms); side locks of different lengths; the 3-piece asymmetric fringe last (it even changes the lock).
