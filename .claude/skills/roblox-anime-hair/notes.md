@@ -225,6 +225,21 @@ lock's path (Laplacian, including the joint where it leaves the head) and its wi
 gray solid shading like Blender's viewport (`art/hair/wavy/check_solid.py`): textures hide wobbles, from 0.36 widening only to 1.15x. Over the head it keeps the W2 rules (root cut on the line,
 straight band, depression where it begins).
 
+**The whole back by gluing** (`W3_glued.py`, `PAIRS`): pairs outward, each glued to the previous
+pair's measured edge; widths 0.36 -> 0.22 (cap 0.8 of the neighbour, the neighbour's width taken as
+its widest so far going down, so its own tip does not squeeze the next lock); tips a little shorter
+outward and uneven, not mirrored (a lock ending below its neighbour would lose its edge).
+- **Keep the hang behind the body.** Each lock continues its neighbour's fold, which slopes slightly
+  inward: the curl adds up pair after pair until the outer locks enter the torso and the arms. Floor
+  below the head: `y >= 0.62 + half-width * |slant| + 0.04`, reached gradually from the head down to
+  the shoulder (an abrupt floor left bumps at the shoulders). Check with a vertex count inside the
+  torso/arm boxes (0 everywhere).
+- Tried: making each glued lock face away from the sheet (kit `out_hint` now takes a function) instead
+  of away from the head: it twisted the joints at the head and pulled the strips apart. Back to the
+  default facing.
+- Open: the two outer pairs leave the head at its sides and twist on the way behind the shoulders
+  (spikes from above, layered edges at the sides): that is the side / elbow area, next.
+
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over
 the arms); side locks of different lengths; the 3-piece asymmetric fringe last (it even changes the lock).
 

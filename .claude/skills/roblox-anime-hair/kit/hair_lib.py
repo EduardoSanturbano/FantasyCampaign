@@ -199,6 +199,8 @@ def strand(name, col, mat, pts, width, *, thick=0.03, cup=0.3, swell=1.2, peak=0
     (the outline leaves a point and comes back to it; no square cut at the top).
     width_profile: a function t (0 root .. 1 tip) -> width multiplier that replaces swell, taper,
     dip and root rounding entirely (e.g. a full-length peanut).
+    out_hint: the direction the lock's ridge faces (default: away from the head); a vector, or a
+    function (p, t) -> vector, e.g. to face away from a sheet the lock is glued into.
     taper_s: the narrowing follows an S (smoothstep) so the tip closes inside an S movement.
     dip: a small narrowing (depression) of the width around dip_at, e.g. where an S begins.
     root_v: the root opens in straight lines from the point (a V, like an arrow tip) instead of a
@@ -221,7 +223,9 @@ def strand(name, col, mat, pts, width, *, thick=0.03, cup=0.3, swell=1.2, peak=0
     for i, p in enumerate(path):
         t = i / segs
         tangent = (path[min(i + 1, segs)] - path[max(i - 1, 0)]).normalized()
-        if out_hint:
+        if callable(out_hint):   # per point: out_hint(p, t) -> the direction the lock faces
+            out = Vector(out_hint(p, t))
+        elif out_hint:
             out = Vector(out_hint)
         elif p.z > 4.3:
             out = p - DOME_C

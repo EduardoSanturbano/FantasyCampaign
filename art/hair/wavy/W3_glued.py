@@ -76,15 +76,21 @@ class Edge:
                 e = max(near, key=lambda v: side * v.x)            # outermost point on this side
                 mid = Vector((sum(v.x for v in near) / len(near), sum(v.y for v in near) / len(near)))
                 d = Vector((e.x, e.y)) - mid                        # the cross-section continues
+                wd = max((Vector((e.x - v.x, e.y - v.y)).length for v in near), default=0.0)
                 if d.length > 1e-4:
-                    self.rows.append((z, Vector((e.x, e.y)), d.normalized()))
+                    self.rows.append((z, Vector((e.x, e.y)), d.normalized(), wd))
             z -= 0.02
         # the raw measure jumps from vertex to vertex (the mesh is faceted): smooth it along the
         # height, or every lock glued to it inherits a trembling outline
         for _ in range(3):
             self.rows = [(z, smooth_list([r[1] for r in self.rows], i, 5),
-                          smooth_list([r[2] for r in self.rows], i, 5).normalized())
-                         for i, (z, _e, _d) in enumerate(self.rows)]
+                          smooth_list([r[2] for r in self.rows], i, 5).normalized(),
+                          smooth_list([r[3] for r in self.rows], i, 5))
+                         for i, (z, _e, _d, _w) in enumerate(self.rows)]
+        # the neighbour's width "so far" going down (its own tip shortening must not squeeze the
+        # lock glued to it)
+        run = 0.0
+        self.rows = [(z, e, d, (run := max(run, w))) for (z, e, d, w) in self.rows]
 
     def at(self, z):
         rows = self.rows
@@ -95,6 +101,14 @@ class Edge:
                 u = (a[0] - z) / (a[0] - b[0])
                 return a[1].lerp(b[1], u), a[2].lerp(b[2], u).normalized()
         return rows[-1][1], rows[-1][2]
+
+    def width(self, z):
+        rows = self.rows
+        for a, b in zip(rows, rows[1:]):
+            if b[0] <= z <= a[0]:
+                u = (a[0] - z) / (a[0] - b[0])
+                return a[3] + (b[3] - a[3]) * u
+        return rows[0][3] if z >= rows[0][0] else rows[-1][3]
 
 
 def glued_lock(name, y_root, phi_dir, width, tip_z, tone, edge, widen=1.15, gap_extra=0.0, cap=0.8):
@@ -112,21 +126,32 @@ def glued_lock(name, y_root, phi_dir, width, tip_z, tone, edge, widen=1.15, gap_
         g = gap - 0.03 * (1 - smooth(u / 0.25))
         head.append(Vector((x, y, dome_z(x, y, g) if i < 8 else leave.z)))
 
-    fall, mult = [], []
+    fall, mult, outs = [], [], []
     for i in range(1, 49):
         f = i / 48
         z = leave.z + (tip_z - leave.z) * f
         w = width * (1.0 + (widen - 1.0) * smooth((f - 0.1) / 0.75))  # widest before the tip
         e, dr = edge.at(z)
         # never wider than the lock it is glued to (the back lock stays the widest): at most `cap`
-        # of the neighbour's width at this height (the centre is symmetric: width = 2 |edge x|)
-        w = min(w, cap * 2 * abs(e.x))
+        # of the neighbour's width at this height
+        w = min(w, cap * edge.width(z))
         glued = e + dr * (w / 2 * 0.96)                     # inner edge on the neighbour's edge
         free = Vector((leave.x, leave.y)).lerp(glued, 0.0)
         q = free.lerp(glued, smooth(f / 0.18))              # glues right after leaving the head
+        # behind the body: each lock continues its neighbour's fold, which slopes a little inward, and
+        # that curl adds up pair after pair until the outer locks enter the torso and arms
+        # (the lock's own edges reach in by half its width along the slant it hangs at)
+        floor = (0.62 + w / 2 * abs(dr.y) + 0.04) * smooth((4.6 - z) / 0.6)   # gradual, by the shoulder
+        if q.y < floor + 0.06:                               # soft floor (no kink)
+            q.y = floor + 0.06 * math.exp((q.y - floor - 0.06) / 0.06) if q.y > floor - 1 else floor
         fall.append(Vector((q.x, q.y, z)))
         mult.append(w / width)
-    pts = relax(head + fall, len(head) - 3, passes=20)   # the joint where it leaves the head too
+        # faces away from the sheet it is glued into (perpendicular to the neighbour's section), not
+        # away from the head's centre: that mismatch twisted the outer locks edge-on
+        sheet_out = Vector((-dr.y * side, dr.x * side, 0.0))
+        radial = Vector((q.x, q.y, 0.0)).normalized()
+        outs.append(radial.lerp(sheet_out, smooth(f / 0.18)).normalized())
+    pts = relax(head + fall, len(head) - 3, passes=40)   # the joint where it leaves the head too
     ms = [1.0] * len(head) + mult
     for _ in range(12):                                   # the width moves smoothly too
         ms = ms[:len(head)] + [(ms[i - 1] + 2 * ms[i] + ms[i + 1]) / 4
@@ -135,6 +160,16 @@ def glued_lock(name, y_root, phi_dir, width, tip_z, tone, edge, widen=1.15, gap_
     for a, b in zip(pts, pts[1:]):
         ts.append(ts[-1] + (b - a).length)
     ts = [v / ts[-1] for v in ts]
+
+    t_fall = ts[len(head) - 1]
+
+    def facing(p, t):
+        if t <= t_fall or p.z > 4.3:
+            return p - Vector((0, 0, 4.3)) if p.z > 4.3 else Vector((p.x, p.y, 0))
+        for i in range(len(head), len(ts)):
+            if ts[i] >= t:
+                return outs[min(i - len(head), len(outs) - 1)]
+        return outs[-1]
 
     def profile(t):
         m = ms[-1]
@@ -157,6 +192,22 @@ wavy_back_lock(col, MAT, "W3_C", 180, 0.62, 1.95, 30, wave=0.38, tone=2)   # wid
 C = bpy.data.objects["W3_C"]
 bpy.context.view_layer.update()
 
-# 2. one lock on each side, glued to it
-glued_lock("W3_R0", 0.4, 142, 0.36, 2.18, 3, Edge(C, 1))
-glued_lock("W3_L0", 0.4, 360 - 142, 0.36, 2.08, 0, Edge(C, -1), gap_extra=0.003)
+# 2. then outward, two at a time (one each side), each glued to the previous pair.
+# Over the head: the crown pair heads back from the crown; the bands go sideways and a little back
+# from the centre line, parallel, side by side (W2 rules).
+# (root y on the line, heading, width, tone); widths go down outward
+PAIRS = [(0.40, 142, 0.36, 3), (0.22, 116, 0.30, 1), (None, 116, 0.27, 2), (None, 116, 0.24, 3),
+         (None, 116, 0.22, 1)]
+TIPS_R = [2.15, 2.32, 2.47, 2.63, 2.8]   # outer pairs a little shorter, uneven, not mirrored
+TIPS_L = [2.08, 2.26, 2.42, 2.57, 2.72]
+
+prev_r, prev_l, y = C, C, None
+for k, (yr, heading, w, tone) in enumerate(PAIRS):
+    if yr is None:   # bands side by side on top: spacing from the two half-widths across the band
+        yr = y - (PAIRS[k - 1][2] + w) / 2 * 0.88 / math.sin(math.radians(heading))
+    y = yr
+    er, el = Edge(prev_r, 1), Edge(prev_l, -1)
+    prev_r = glued_lock(f"W3_R{k}", yr, heading, w, TIPS_R[k], tone, er, gap_extra=0.006 * (k % 2))
+    prev_l = glued_lock(f"W3_L{k}", yr, 360 - heading, w, TIPS_L[k], (tone + 1) % 4, el,
+                        gap_extra=0.006 * (k % 2) + 0.003)
+    bpy.context.view_layer.update()
