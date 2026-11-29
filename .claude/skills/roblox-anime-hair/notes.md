@@ -218,7 +218,11 @@ the new lock continues the neighbour's cross-section); it joins right after leav
 (`smooth(f / 0.18)`), widens toward the tip (widest before the shortening) and only
 separates where the tips shorten. **The neighbours are never wider than the back lock**; the back
 lock is the widest (0.62 in W3): a glued lock is at most `cap` 0.8 of its neighbour's width at each
-height (so it also follows the back lock's peanut), from 0.36 widening only to 1.15x. Over the head it keeps the W2 rules (root cut on the line,
+height (so it also follows the back lock's peanut). **Smooth everything measured**: the raw edge jumps from vertex to
+vertex (the mesh is faceted) and a glued lock copied that as a trembling outline (the user saw it in
+Blender). Measure every 0.02, average the edge along the height (`smooth_list`, 3 passes), relax the
+lock's path (Laplacian, including the joint where it leaves the head) and its width table. Check in
+gray solid shading like Blender's viewport (`art/hair/wavy/check_solid.py`): textures hide wobbles, from 0.36 widening only to 1.15x. Over the head it keeps the W2 rules (root cut on the line,
 straight band, depression where it begins).
 
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over

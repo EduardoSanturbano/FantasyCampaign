@@ -42,6 +42,24 @@ def cut_at_line(ob, side):
     bm.free()
 
 
+def smooth_list(vals, i, k):
+    """Mean of vals[i-k .. i+k] (clipped at the ends)."""
+    lo, hi = max(0, i - k), min(len(vals), i + k + 1)
+    s = vals[lo] * 0
+    for v in vals[lo:hi]:
+        s = s + v
+    return s / (hi - lo)
+
+
+def relax(pts, keep_head, passes=12):
+    """Laplacian smoothing of a path, ends (and the head part) fixed: no trembling contour."""
+    pts = [p.copy() for p in pts]
+    for _ in range(passes):
+        pts = pts[:keep_head] + [(pts[i - 1] + pts[i] * 2 + pts[i + 1]) / 4
+                                 for i in range(keep_head, len(pts) - 1)] + pts[-1:]
+    return pts
+
+
 class Edge:
     """The outer edge of an existing lock on one side, height by height (measured from its mesh):
     the edge point and the direction its cross-section continues outward."""
@@ -60,7 +78,13 @@ class Edge:
                 d = Vector((e.x, e.y)) - mid                        # the cross-section continues
                 if d.length > 1e-4:
                     self.rows.append((z, Vector((e.x, e.y)), d.normalized()))
-            z -= 0.04
+            z -= 0.02
+        # the raw measure jumps from vertex to vertex (the mesh is faceted): smooth it along the
+        # height, or every lock glued to it inherits a trembling outline
+        for _ in range(3):
+            self.rows = [(z, smooth_list([r[1] for r in self.rows], i, 5),
+                          smooth_list([r[2] for r in self.rows], i, 5).normalized())
+                         for i, (z, _e, _d) in enumerate(self.rows)]
 
     def at(self, z):
         rows = self.rows
@@ -89,8 +113,8 @@ def glued_lock(name, y_root, phi_dir, width, tip_z, tone, edge, widen=1.15, gap_
         head.append(Vector((x, y, dome_z(x, y, g) if i < 8 else leave.z)))
 
     fall, mult = [], []
-    for i in range(1, 25):
-        f = i / 24
+    for i in range(1, 49):
+        f = i / 48
         z = leave.z + (tip_z - leave.z) * f
         w = width * (1.0 + (widen - 1.0) * smooth((f - 0.1) / 0.75))  # widest before the tip
         e, dr = edge.at(z)
@@ -102,8 +126,11 @@ def glued_lock(name, y_root, phi_dir, width, tip_z, tone, edge, widen=1.15, gap_
         q = free.lerp(glued, smooth(f / 0.18))              # glues right after leaving the head
         fall.append(Vector((q.x, q.y, z)))
         mult.append(w / width)
-    pts = head + fall
+    pts = relax(head + fall, len(head) - 3, passes=20)   # the joint where it leaves the head too
     ms = [1.0] * len(head) + mult
+    for _ in range(12):                                   # the width moves smoothly too
+        ms = ms[:len(head)] + [(ms[i - 1] + 2 * ms[i] + ms[i + 1]) / 4
+                               for i in range(len(head), len(ms) - 1)] + ms[-1:]
     ts = [0.0]
     for a, b in zip(pts, pts[1:]):
         ts.append(ts[-1] + (b - a).length)
