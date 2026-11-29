@@ -27,27 +27,32 @@ def wavy_back_lock(name, phi, width, tip_z, root_theta, *, wave=0.26, tone=2):
         k = min(max(k, 0.0), 1.0)
         return k * k * (3 - 2 * k)
 
+    PINCH = 0.5   # fraction of the fall where the peanut narrows; the S begins here
+
     def path(f):
         x = leave.x * (1.0 + 0.12 * math.sin(math.pi * f) - 0.15 * f)
         y = leave.y + (y_end - leave.y) * math.sin(math.pi / 2 * f)
-        # the S SHIFTS the hair and keeps the space gained (a smooth step, not a wave that returns),
-        # after a small opposite dip where it begins
-        step = smooth((f - 0.5) / 0.5) - 0.25 * math.exp(-((f - 0.53) / 0.05) ** 2)
-        if on_axis:
-            y += wave * 1.2 * step          # the centre lock moves in depth, staying symmetric
-        else:
-            x += toward_centre * wave * step
+        if f > PINCH:
+            k = (f - PINCH) / (1 - PINCH)
+            s = math.sin(math.pi * min(k / 0.9, 1.0))        # out, then back in (the S, seen from the side)
+            flick = max(0.0, (k - 0.85) / 0.15) ** 2          # the tip turns outward at the very end
+            if on_axis:
+                y += wave * (0.9 * s + 0.6 * flick)
+            else:
+                x += toward_centre * wave * s * 0.8
+                y += wave * 0.4 * flick
         return Vector((x, y, leave.z + (tip_z - leave.z) * f))
 
-    pts = head + [path(i / 12) for i in range(1, 13)]
-    # where the S begins along the whole lock (head part + fall), so the narrowing and the dip sit
-    # inside the S: the tip closes within the movement instead of stretching out after it
+    pts = head + [path(i / 14) for i in range(1, 15)]
+    # the pinch position along the whole lock (head part + fall)
     head_len = sum((b - a).length for a, b in zip(head, head[1:]))
     fall_len = sum((b - a).length for a, b in zip(pts[len(head) - 1:], pts[len(head):]))
-    s_start = (head_len + fall_len * 0.5) / (head_len + fall_len)
+    pinch_t = (head_len + fall_len * PINCH) / (head_len + fall_len)
+    # width: a peanut (wide, a waist at the pinch, wide again); the narrowing is separate and only
+    # at the very end (curvature and shortening are different things)
     strand(name, col, MAT, pts, width, thick=0.022, fold=WAVY_FOLD, swell=1.0, peak=0.05,
-           taper_from=s_start, taper_s=True, dip=0.12, dip_at=s_start + 0.02,
-           segs=96, root_round=0.12, root_v=True, tone=tone)
+           taper_from=0.88, taper_pow=1.0, dip=0.32, dip_at=pinch_t,
+           segs=110, root_round=0.12, root_v=True, tone=tone)
 
 
 wavy_back_lock("W1_Thick", 180, 0.5, 2.0, 30, tone=2)   # centre: thick, rooted further back

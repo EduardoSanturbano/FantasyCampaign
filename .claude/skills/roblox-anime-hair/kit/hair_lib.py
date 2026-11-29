@@ -107,7 +107,7 @@ def lock(name, col, mat, pts, width, thick, *, swell=1.15, taper_from=0.6, tip=0
             k = (t - taper_from) / (1 - taper_from)
             grow *= (1 - k * k * (3 - 2 * k)) if taper_s else (1 - k) ** taper_pow
         if dip:
-            grow *= 1 - dip * math.exp(-((t - dip_at) / 0.04) ** 2) * (1 - tip) + tip
+            grow *= 1 - dip * math.exp(-((t - dip_at) / 0.07) ** 2) * (1 - tip) + tip
         w, th = width * grow / 2, thick * (0.35 + 0.65 * min(grow, 1.0)) / 2
         ring = []
         for s in range(sides):
@@ -241,7 +241,7 @@ def strand(name, col, mat, pts, width, *, thick=0.03, cup=0.3, swell=1.2, peak=0
             k = (t - taper_from) / (1 - taper_from)
             grow *= (1 - k * k * (3 - 2 * k)) if taper_s else (1 - k) ** taper_pow
         if dip:
-            grow *= 1 - dip * math.exp(-((t - dip_at) / 0.04) ** 2)
+            grow *= 1 - dip * math.exp(-((t - dip_at) / 0.07) ** 2)
         if edge_wave and t > edge_wave_from:
             k = (t - edge_wave_from) / (1 - edge_wave_from)
             grow *= 1 + edge_wave * math.sin(2 * math.pi * edge_waves * k)

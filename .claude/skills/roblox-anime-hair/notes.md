@@ -103,7 +103,12 @@ Not yet practised; these contradict some "straight style" rules on purpose, beca
   in a **V** (`root_v=True`: straight sides from the point, like an arrow tip), not a rounded U.
 - The depth wave must be **big enough to push out past the head's outline**, so the S reads from the
   top too (the reference shows stacked V bands from above).
-- **The wavy S is a SHIFT that keeps the space gained**, not a wave that swells and returns: a smooth
+- **Curvature/waves and shortening (taper) are different things**: keep the taper only at the very
+  end (~last 12%) even on wavy locks.
+- Wavy back lock from the back = **a peanut**: wide, a waist (pinch), wide again, then the tip. **The
+  S begins at the waist.** Seen from the side, from the waist the lock goes out, comes back in, and
+  the tip flicks outward at the very end (`W1_back_lock.py`: `dip` at the pinch, path `s` + `flick`).
+- (Earlier attempt, superseded for the centre lock:) **the wavy S as a SHIFT that keeps the space gained**, not a wave that swells and returns: a smooth
   step sideways (or in depth), after a small opposite dip where it begins, with the width barely
   changing. The narrowing starts where the S starts and follows an S profile (`taper_s=True`, `dip`),
   so the **tip closes inside the S** instead of stretching out after it.
