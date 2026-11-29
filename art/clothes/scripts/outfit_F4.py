@@ -13,14 +13,13 @@ linen = fabric("F4_Linen", (180, 170, 146), "linen")     # shirt, apron, lower s
 leather = fabric("F4_Leather", (66, 50, 42), "leather")  # belt, bands, boots
 dark = fabric("F4_Dark", (72, 66, 62), "wool")           # trousers
 
-# --- Linen shirt under the kirtle (shows at the neck) ---------------------------------------
-cloth("F4_Torso_Shirt", col, "Torso", (2.04, 1.04), (2.04, 1.04), 2.0, mat=linen, slot="secondary",
+# --- Linen shirt under the kirtle (shows at the neckline). Every torso piece rises past the torso's
+#     top face: a piece flush with it lets skin flicker through at the shoulders and back.
+cloth("F4_Torso_Shirt", col, "Torso", (2.04, 1.04), (2.04, 1.04), 2.06, mat=linen, slot="secondary",
       folds=[], noise_amp=0.004, cuts=6)
-cloth("F4_Torso_Collar", col, "Torso", (1.2, 1.1), (1.16, 1.06), 0.24, offset=(0, 0, 1.1), mat=linen, slot="secondary",
-      folds=[("v", 0.012, 5.0, -0.12, 0.12)], cuts=4, open_top=True)
 
 # --- Mulberry kirtle: fitted, square neckline, short flared hem at the hip ------------------
-kirtle = cloth("F4_Torso_Kirtle", col, "Torso", (2.14, 1.14), (2.12, 1.12), 2.0, offset=(0, 0, -0.02), mat=mulberry, slot="primary",
+kirtle = cloth("F4_Torso_Kirtle", col, "Torso", (2.14, 1.14), (2.12, 1.12), 2.08, offset=(0, 0, 0.0), mat=mulberry, slot="primary",
                folds=[("v", 0.016, 1.6, -1.0, 0.6), ("d", 0.012, 1.0, -0.4, 0.8)], cuts=12)
 bpy.ops.mesh.primitive_cube_add(location=(0, -0.62, 3.98))
 cutter = bpy.context.active_object; cutter.scale = (0.36, 0.2, 0.2)

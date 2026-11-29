@@ -30,6 +30,11 @@ reached the game.
 - Arm pieces: same rule at the shoulder (sleeves already rise above the arm).
 - The hands and the head are the only skin meant to show.
 
+**Automated:** `run_outfit.py` lifts any piece whose top ends within 0.03 of a body part's top face
+to +0.045 (prints `LIFTED`). `audit_limbs.py` checks every built outfit; run it before uploading:
+`blender -b casual_outfits.blend --python audit_limbs.py`, and all lines must say OK.
+Collars and anything near the head: keep them out of the face (they clip into it). When unsure, leave the collar out.
+
 ## Pipeline checks before upload
 
 1. `blender -b casual_outfits.blend --python run_outfit.py -- outfit_XX XX_Name`, then look at the sheet.

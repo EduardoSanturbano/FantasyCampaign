@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 import bpy
+from mathutils import Vector
 
 args = sys.argv[sys.argv.index("--") + 1:]
 outfit_text, prefix = args[0], args[1]
@@ -34,6 +35,27 @@ if prefix.startswith("F"):
     for ob in bpy.data.collections[prefix].objects:
         if ob.get("attach") == "Torso" and ob.type == "MESH":
             conform_to_hourglass(ob)
+
+# A piece whose top ends flush with (or just past) a body part's top face lets skin flicker
+# through, and mid-stride the leg's top face turns toward the camera. Lift those tops clear.
+LIMB_TOP_Z = {"Torso": 4.0, "Left Arm": 4.0, "Right Arm": 4.0, "Left Leg": 2.0, "Right Leg": 2.0}
+CLEARANCE = 0.045
+bpy.context.view_layer.update()
+lifted = []
+for ob in bpy.data.collections[prefix].objects:
+    part = ob.get("attach")
+    if ob.type != "MESH" or part not in LIMB_TOP_Z:
+        continue
+    mw = ob.matrix_world
+    top = max((mw @ v.co).z for v in ob.data.vertices)
+    gap = top - LIMB_TOP_Z[part]
+    if -0.03 <= gap < CLEARANCE:
+        local_up = mw.inverted().to_3x3() @ Vector((0, 0, CLEARANCE - gap))
+        for v in ob.data.vertices:
+            if (mw @ v.co).z >= top - 0.015:
+                v.co += local_up
+        lifted.append(f"{ob.name}({gap:+.3f})")
+print("LIFTED", lifted)
 
 # Only the outfit being built and its dummy are visible.
 for layer in bpy.context.view_layer.layer_collection.children:
