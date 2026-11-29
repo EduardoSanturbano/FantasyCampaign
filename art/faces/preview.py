@@ -88,13 +88,6 @@ def main():
          [[tile(skin, face_layers(n, (96, 62, 38))) for n in FACES] for skin in SKINS],
          ROOT / "preview.png")
 
-    striking = ["M_Fierce", "M_Mocking", "M_Cold", "M_Gloomy", "F_Warrior", "F_Mocking", "F_Sharp", "F_Cold"]
-    eyes = list(EYE_COLORS.values())
-    grid("Rostos marcantes", striking,
-         [[tile(skin, face_layers(n, eyes[(i + r) % len(eyes)])) for i, n in enumerate(striking)]
-          for r, skin in enumerate(SKINS[:2])],
-         ROOT / "striking.png")
-
     sample = ["M_Stoic", "M_Youthful", "F_Serene", "F_Bright"]
     grid("Cores dos olhos", list(EYE_COLORS),
          [[tile(SKINS[0], face_layers(n, color)) for color in EYE_COLORS.values()] for n in sample],

@@ -482,23 +482,6 @@ FACES = [
     Face("F_Fox", feminine=True, brow_y=198, brow_inner_drop=3, brow_arch=1.5, brow_outer_drop=-1, brow_len=0.95, eye_w=82, lid_up=10, lid_low=6, lid_tilt=7, iris_r=12, nose_style="short", mouth_w=42, mouth_drop=1, mouth_y=350, lip_full=1.0),
     # Gentle: soft hooded eyes slightly drooping, soft straight brows, freckles, full lips.
     Face("F_Gentle", feminine=True, brow_y=196, brow_inner_drop=2, brow_arch=3, brow_outer_drop=3, lid_up=13, lid_low=8, lid_tilt=-2, heavy_lid=0.35, iris_r=13.5, freckles=True, mouth_w=38, mouth_drop=0.5, mouth_y=350, lip_full=1.4),
-    # Striking faces: one dominant, exaggerated trait each.
-    # Fierce: brows crushed down onto narrow eyes, small irises, heavy lower lid.
-    Face("M_Fierce", brow_y=214, brow_inner_drop=17, brow_arch=0, brow_outer_drop=-5, brow_w=16, lid_up=7, lid_low=5, lid_tilt=4, iris_r=10, pupil_scale=0.35, lower_lid_bold=1.8, furrow=1, mouth_w=50, mouth_drop=6),
-    # Mocking: half-closed eyes, one brow up, crooked smirk.
-    Face("M_Mocking", brow_y=206, brow_inner_drop=4, brow_arch=2, brow_w=13, brow_raise_right=12, lid_up=10, lid_low=6, heavy_lid=0.8, iris_r=11.5, gaze=-4, mouth_w=44, mouth_drop=2, mouth_smirk=8),
-    # Cold: wide unblinking eyes with pinpoint pupils, flat brows, flat mouth.
-    Face("M_Cold", brow_y=198, brow_inner_drop=1, brow_arch=0, brow_outer_drop=1, brow_w=11, lid_up=13, lid_low=10, lid_tilt=0, iris_r=10, pupil_scale=0.2, lower_lid_bold=1.5, mouth_w=40, mouth_drop=0, lower_lip=False),
-    # Gloomy: shadowed hollow eyes under low straight brows.
-    Face("M_Gloomy", brow_y=212, brow_inner_drop=6, brow_arch=0, brow_w=15, lid_up=9, lid_low=7, lid_tilt=-2, heavy_lid=0.6, iris_r=11, eye_shadow=1, under_eye=0.8, gaze=2, mouth_w=42, mouth_drop=4),
-    # Warrior: low straight brows, hard steady eyes, set mouth.
-    Face("F_Warrior", feminine=True, brow_y=204, brow_inner_drop=8, brow_arch=0.5, brow_outer_drop=-1, brow_w=16, lid_up=10, lid_low=6, lid_tilt=3, iris_r=12, pupil_scale=0.38, lower_lid_bold=1.5, mouth_w=40, mouth_drop=2.5, mouth_y=350, lip_full=0.8),
-    # Mocking: sleepy lids, one brow up, sly half smile.
-    Face("F_Mocking", feminine=True, brow_y=196, brow_inner_drop=2, brow_arch=4, brow_raise_right=10, lid_up=13, lid_low=8, heavy_lid=0.75, lid_tilt=3, iris_r=13, gaze=-4, mouth_w=40, mouth_drop=1, mouth_y=350, mouth_smirk=6, lip_full=1.1),
-    # Sharp: steeply upturned narrow eyes, small irises, faint half smile.
-    Face("F_Sharp", feminine=True, brow_y=196, brow_inner_drop=5, brow_arch=2, brow_outer_drop=-6, brow_len=0.95, eye_w=82, lid_up=9, lid_low=5, lid_tilt=9, iris_r=11, pupil_scale=0.35, mouth_w=40, mouth_drop=1, mouth_y=350, mouth_smirk=3, lip_full=0.9),
-    # Cold: big empty eyes with pinpoint pupils, flat brows, still lips.
-    Face("F_Cold", feminine=True, brow_y=192, brow_inner_drop=1, brow_arch=1, brow_outer_drop=1, lid_up=16, lid_low=11, lid_tilt=1, iris_r=12, pupil_scale=0.2, lower_lid_bold=1.4, mouth_w=34, mouth_drop=0, mouth_y=350, lip_full=0.8),
 ]
 
 
