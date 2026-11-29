@@ -34,7 +34,7 @@ local THEME = {
 	arrowFont = Font.fromEnum(Enum.Font.Merriweather), -- Fondamento's ‹ › are too small
 }
 
-local PANEL_WIDTH = 290
+local PANEL_WIDTH = 310
 -- Layout is designed for a 620px-tall screen and scaled to the actual height.
 local DESIGN_HEIGHT = 620
 local MIN_UI_SCALE = 0.85
@@ -42,7 +42,10 @@ local MAX_UI_SCALE = 1.8
 -- Distance from the screen center to each panel, as a fraction of screen height
 -- (the character's on-screen width also follows the screen height).
 local PANEL_GAP = 0.5
-local ROW_HEIGHT = 58
+local ROW_HEIGHT = 84
+local LABEL_Y = 8 -- row label position
+local CONTROL_Y = 38 -- buttons/swatches position
+local CONTROL = 34 -- button/swatch size
 local CAMERA_DISTANCE = 10
 local CAMERA_HEIGHT = 0.5
 local DRAG_SENSITIVITY = 0.01 -- radians per pixel
@@ -115,10 +118,10 @@ local function makePanel(gui: ScreenGui, side: "left" | "right"): Frame
 
 	local padding = Instance.new("UIPadding")
 	for _, edge in { "PaddingTop", "PaddingBottom", "PaddingLeft", "PaddingRight" } do
-		(padding :: any)[edge] = UDim.new(0, 14)
+		(padding :: any)[edge] = UDim.new(0, 18)
 	end
 	padding.Parent = panel
-	vertical(panel, 8)
+	vertical(panel, 12)
 	panel.Parent = gui
 	return panel
 end
@@ -172,7 +175,7 @@ function CharacterCreator.Open(initial: Appearance)
 		palette.Parent = parent
 
 		local grid = Instance.new("UIGridLayout")
-		grid.CellSize = UDim2.new(0, 30, 0, 30)
+		grid.CellSize = UDim2.new(0, CONTROL, 0, CONTROL)
 		grid.CellPadding = UDim2.new(0, 6, 0, 6)
 		grid.HorizontalAlignment = Enum.HorizontalAlignment.Center
 		grid.SortOrder = Enum.SortOrder.LayoutOrder
@@ -237,34 +240,34 @@ function CharacterCreator.Open(initial: Appearance)
 		corner(frame, 4)
 		frame.Parent = parent
 
-		local name = label(row.label, THEME.titleFont, 18, THEME.muted)
-		name.Position = UDim2.new(0, 10, 0, 3)
-		name.Size = UDim2.new(1, -20, 0, 18)
+		local name = label(row.label, THEME.titleFont, 20, THEME.muted)
+		name.Position = UDim2.new(0, 12, 0, LABEL_Y)
+		name.Size = UDim2.new(1, -24, 0, 20)
 		name.TextXAlignment = Enum.TextXAlignment.Left
 		name.Parent = frame
 
 		if row.kind == "style" or row.kind == "body" then
 			local hasColor = row.colorField ~= nil
-			local rightInset = if hasColor then 44 else 8
+			local rightInset = if hasColor then 8 + CONTROL + 8 else 8
 
 			local prev = button("‹")
 			prev.FontFace = THEME.arrowFont
 			prev.Name = "Previous"
-			prev.Position = UDim2.new(0, 8, 0, 24)
-			prev.Size = UDim2.new(0, 28, 0, 28)
+			prev.Position = UDim2.new(0, 8, 0, CONTROL_Y)
+			prev.Size = UDim2.new(0, CONTROL, 0, CONTROL)
 			prev.Parent = frame
 
 			local nextButton = button("›")
 			nextButton.FontFace = THEME.arrowFont
 			nextButton.Name = "Next"
 			nextButton.AnchorPoint = Vector2.new(1, 0)
-			nextButton.Position = UDim2.new(1, -rightInset, 0, 24)
-			nextButton.Size = UDim2.new(0, 28, 0, 28)
+			nextButton.Position = UDim2.new(1, -rightInset, 0, CONTROL_Y)
+			nextButton.Size = UDim2.new(0, CONTROL, 0, CONTROL)
 			nextButton.Parent = frame
 
-			local value = label("", THEME.bodyFont, 19, THEME.text)
-			value.Position = UDim2.new(0, 40, 0, 24)
-			value.Size = UDim2.new(1, -(40 + rightInset + 32), 0, 28)
+			local value = label("", THEME.bodyFont, 21, THEME.text)
+			value.Position = UDim2.new(0, 8 + CONTROL + 4, 0, CONTROL_Y)
+			value.Size = UDim2.new(1, -(8 + CONTROL + 4 + rightInset + CONTROL + 4), 0, CONTROL)
 			value.TextTruncate = Enum.TextTruncate.AtEnd
 			value.Parent = frame
 
@@ -276,8 +279,8 @@ function CharacterCreator.Open(initial: Appearance)
 				s.Text = ""
 				s.AutoButtonColor = false
 				s.AnchorPoint = Vector2.new(1, 0)
-				s.Position = UDim2.new(1, -8, 0, 24)
-				s.Size = UDim2.new(0, 28, 0, 28)
+				s.Position = UDim2.new(1, -8, 0, CONTROL_Y)
+				s.Size = UDim2.new(0, CONTROL, 0, CONTROL)
 				corner(s, 4)
 				stroke(s, THEME.gold, 1.5)
 				s.Parent = frame
@@ -333,8 +336,8 @@ function CharacterCreator.Open(initial: Appearance)
 			local strip = Instance.new("Frame")
 			strip.Name = "Swatches"
 			strip.BackgroundTransparency = 1
-			strip.Position = UDim2.new(0, 8, 0, 24)
-			strip.Size = UDim2.new(1, -16, 0, 28)
+			strip.Position = UDim2.new(0, 8, 0, CONTROL_Y)
+			strip.Size = UDim2.new(1, -16, 0, CONTROL)
 			strip.Parent = frame
 			local layout = Instance.new("UIListLayout")
 			layout.FillDirection = Enum.FillDirection.Horizontal
@@ -355,7 +358,7 @@ function CharacterCreator.Open(initial: Appearance)
 					s.LayoutOrder = i
 					s.Text = ""
 					s.AutoButtonColor = false
-					s.Size = UDim2.new(0, 28, 0, 28)
+					s.Size = UDim2.new(0, CONTROL, 0, CONTROL)
 					s.BackgroundColor3 = option.color
 					corner(s, 4)
 					local selected = option.id == (appearance :: any)[row.field]
@@ -373,7 +376,7 @@ function CharacterCreator.Open(initial: Appearance)
 			track.Text = ""
 			track.AutoButtonColor = false
 			track.BackgroundColor3 = THEME.button
-			track.Position = UDim2.new(0, 18, 0, 35)
+			track.Position = UDim2.new(0, 18, 0, CONTROL_Y + CONTROL / 2 - 3)
 			track.Size = UDim2.new(1, -36, 0, 6)
 			corner(track, 3)
 			track.Parent = frame
