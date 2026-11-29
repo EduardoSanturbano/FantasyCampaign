@@ -25,9 +25,19 @@ for name in ("clothing_lib2", outfit_text):
 
 exec(bpy.data.texts[outfit_text].as_string())
 
-# Only the outfit being built and the dummy are visible.
+# Feminine outfits are fitted to the hourglass torso (Roblox Girl torso) and previewed on it.
+dummy = "R6_Dummy"
+if prefix.startswith("F"):
+    exec((scripts / "hourglass.py").read_text(encoding="utf-8"))
+    build_feminine_dummy()
+    dummy = "R6_Dummy_F"
+    for ob in bpy.data.collections[prefix].objects:
+        if ob.get("attach") == "Torso" and ob.type == "MESH":
+            conform_to_hourglass(ob)
+
+# Only the outfit being built and its dummy are visible.
 for layer in bpy.context.view_layer.layer_collection.children:
-    layer.exclude = layer.name not in (prefix, "R6_Dummy")
+    layer.exclude = layer.name not in (prefix, dummy)
 
 scene = bpy.context.scene
 cam = scene.camera

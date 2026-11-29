@@ -182,6 +182,24 @@ local function setMovementLocked(humanoid: Humanoid, locked: boolean)
 	humanoid.JumpHeight = if locked then 0 else StarterPlayer.CharacterJumpHeight
 end
 
+-- Swaps the torso shape for the body type directly (an R6 CharacterMesh), without rebuilding
+-- the character, so the creator doesn't flicker.
+local function setTorsoMesh(character: Model, appearance: Appearance)
+	for _, child in character:GetChildren() do
+		if child:IsA("CharacterMesh") and child.BodyPart == Enum.BodyPart.Torso then
+			child:Destroy()
+		end
+	end
+	local bodyType = CharacterOptions.Find(CharacterOptions.BodyTypes, appearance.bodyType)
+	if bodyType and bodyType.torsoMeshId ~= 0 then
+		local mesh = Instance.new("CharacterMesh")
+		mesh.Name = "BodyTypeTorso"
+		mesh.BodyPart = Enum.BodyPart.Torso
+		mesh.MeshId = bodyType.torsoMeshId
+		mesh.Parent = character
+	end
+end
+
 -- Brings the character from its applied look to `appearance`, touching only what changed.
 local function applyLook(character: Model, humanoid: Humanoid, appearance: Appearance, locked: boolean)
 	local previous = appliedLooks[character]
@@ -197,6 +215,9 @@ local function applyLook(character: Model, humanoid: Humanoid, appearance: Appea
 		return false
 	end
 
+	if changed("bodyType") then
+		setTorsoMesh(character, appearance)
+	end
 	if changed("skinTone", "shirt", "shirtColor", "pantsColor") then
 		paintBody(character, appearance)
 	end

@@ -21,7 +21,7 @@ export type StyleOption = {
 	sleeves: boolean?, -- shirts: whether the arms take the shirt color
 }
 
-export type BodyType = { id: string, name: string, torsoAssetId: number }
+export type BodyType = { id: string, name: string, torsoAssetId: number, torsoMeshId: number }
 
 export type Race = { id: string, name: string, skinTones: { ColorOption } }
 
@@ -62,11 +62,14 @@ CharacterOptions.Races = {
 	},
 } :: { Race }
 
--- Both body types share the same classic block body. Gender shows only through faces,
--- hair and clothing: each style can be limited to body types with `bodyTypes`.
+-- The masculine body is the classic block. The feminine body uses Roblox's R6 "Roblox Girl"
+-- torso (hourglass: full width at shoulders and hips, narrower waist), which still fits the
+-- block arms and legs. Feminine clothing is modeled on that torso (art/clothes/scripts/
+-- hourglass.py). torsoAssetId is the catalog body part (spawn); torsoMeshId its R6 mesh
+-- (applied live when the body type changes in the creator).
 CharacterOptions.BodyTypes = {
-	{ id = "Masculine", name = "Masculino", torsoAssetId = 0 },
-	{ id = "Feminine", name = "Feminino", torsoAssetId = 0 },
+	{ id = "Masculine", name = "Masculino", torsoAssetId = 0, torsoMeshId = 0 },
+	{ id = "Feminine", name = "Feminino", torsoAssetId = 48474356, torsoMeshId = 48112070 },
 } :: { BodyType }
 
 local MASC = { "Masculine" }
