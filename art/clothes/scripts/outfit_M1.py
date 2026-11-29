@@ -25,7 +25,7 @@ def cut(target, loc, size, rot):
 # Loose enough that fold troughs (folds + noise, ~0.045) never dip behind the body surface.
 shirt = cloth("M1_Torso_Shirt", col, "Torso", (2.14, 1.13), (2.16, 1.15), 2.02, mat=linen, slot="primary",
               folds=[("d", 0.03, 1.0, -0.2, 0.9), ("h", 0.03, 3.2, -1.0, -0.5), ("v", 0.015, 1.4, -1.0, 1.0)], cuts=12)
-cut(shirt, (0, -0.68, 4.02), (0.62, 0.3, 0.62), (0, 45, 0))     # V-neck down to z~3.58; shallow (back at y -0.53) so the torso never shows
+cut(shirt, (0, -0.62, 4.02), (0.62, 0.3, 0.62), (0, 45, 0))     # open V-neck down to z~3.58 (the chest shows inside, by design)
 # Collar flaps lying along each edge of the V, top tilted outward
 for s in (-1, 1):
     plate(f"M1_Torso_Collar{'L' if s < 0 else 'R'}", col, "Torso", (0.2, 0.045, 0.56), offset=(s * 0.25, -0.6, 0.78), mat=linen, slot="primary", rot=(0, s * 35, 0))

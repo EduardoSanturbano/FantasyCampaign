@@ -31,9 +31,8 @@ reached the game.
 - **Fold troughs must stay outside the body.** A piece's half-size minus its fold amplitudes and
   noise must still clear the body by ≥ 0.01, or skin pokes through as pale spots (M1's chest).
   The torso is 2 × 1, so body pieces need roughly ≥ 2.12 × 1.12 when they have 0.03 folds.
-- Necklines cut with a boolean must stay shallow: the cutter's back face has to end inside the
-  garment's front wall (in front of the body face), or the cut opens a hole onto the skin.
-  Don't patch a hole with a plate; it lands on top of the collar.
+- An open neckline (V or square) showing the chest is intended design; keep it open. Don't fill it
+  with fabric or cover it with a plate (that hides the collar). Only unintended spots are bugs.
 - The hands and the head are the only skin meant to show.
 
 **Automated:** `run_outfit.py` lifts any piece whose top ends within 0.03 of a body part's top face
