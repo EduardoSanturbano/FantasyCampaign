@@ -58,6 +58,11 @@ Build both sides mirrored (left = right). It keeps the design readable while we 
 - Reference: `hair_L7.py` (7 per block, orderly, tips at eye level) was judged **100% right as a calm,
   serene masculine fringe**. Its height is the reference for that personality.
 
+## Coherence
+- Every part of one hairstyle must share the same character: **straight vs wavy, calm vs messy**.
+  Valid parts can clash: the calm straight L7 fringe and the wavy L8 side locks are each fine but
+  do not go together. Decide the hairstyle's character first, then build every block in it.
+
 ## Surfaces
 - Where hair is combed flat (the top of the head into tail roots), use **one continuous grooved
   sheet**, not many locks converging on one point. Converging locks cross, look like shingles and
