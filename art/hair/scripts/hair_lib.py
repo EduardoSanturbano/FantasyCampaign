@@ -142,7 +142,7 @@ def scalp(name, col, mat, *, size=(1.36, 1.4, 1.38), center_z=4.7, hairline_z=4.
     for f in bm.faces:
         for loop in f.loops:
             co = loop.vert.co
-            loop[uv_layer].uv = ((math.atan2(co.x, co.y) / math.pi + 1) * 2, (5.35 - co.z) * 0.6)
+            loop[uv_layer].uv = (((math.atan2(co.x, co.y) / math.pi + 1) * 2 % 1) * 0.5 / TONES, (5.35 - co.z) * 0.6)
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
@@ -172,8 +172,11 @@ def dome_point(theta, phi, lift=0.0):
     return DOME_C + Vector((d.x * (DOME_R.x + lift), d.y * (DOME_R.y + lift), d.z * (DOME_R.z + lift)))
 
 
+TONES = 4  # columns in hair_strands.png (see make_hair_texture.py)
+
+
 def strand(name, col, mat, pts, width, *, thick=0.03, cup=0.3, swell=1.2, peak=0.25, taper_from=0.35,
-           taper_pow=1.15, segs=12, across=5, out_hint=None, curl=0.0):
+           taper_pow=1.15, segs=12, across=5, out_hint=None, curl=0.0, tone=2):
     """A cupped ribbon following pts (root -> tip): convex side faces outward from the head,
     widest near `peak`, tapering from `taper_from` to a needle tip. curl bends the tip outward."""
     path = _catmull(pts, segs)
@@ -213,7 +216,8 @@ def strand(name, col, mat, pts, width, *, thick=0.03, cup=0.3, swell=1.2, peak=0
         for s in range(n):
             s2 = (s + 1) % n
             f = bm.faces.new((rings[i][s], rings[i][s2], rings[i + 1][s2], rings[i + 1][s]))
-            for loop, uv in zip(f.loops, ((s / n, i / segs), ((s + 1) / n, i / segs), ((s + 1) / n, (i + 1) / segs), (s / n, (i + 1) / segs))):
+            u0, u1 = (tone + s / n) / TONES, (tone + (s + 1) / n) / TONES
+            for loop, uv in zip(f.loops, ((u0, i / segs), (u1, i / segs), (u1, (i + 1) / segs), (u0, (i + 1) / segs))):
                 loop[uv_layer].uv = uv
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
@@ -226,7 +230,7 @@ def strand(name, col, mat, pts, width, *, thick=0.03, cup=0.3, swell=1.2, peak=0
     return ob
 
 
-def fall_path(phi, *, theta0=0.18, leave=1.45, lift=0.0, tip_z=2.0, flare=1.15, back_y=0.66, front=False):
+def fall_path(phi, *, theta0=0.18, leave=1.45, lift=0.0, tip_z=2.0, flare=1.15, back_y=0.66, front=False, sway=0.0):
     """Path for a lock rooted near the crown that runs over the dome along `phi`, leaves the head
     at polar angle `leave`, then falls. Back and side locks route behind the shoulders (y >= back_y);
     front locks (front=True) fall in front of the chest instead."""
@@ -237,10 +241,14 @@ def fall_path(phi, *, theta0=0.18, leave=1.45, lift=0.0, tip_z=2.0, flare=1.15, 
         return pts
     x = p.x
     if front:
-        steps = [(x * 1.02, -0.84 - lift, max(tip_z, 4.0)), (x * 0.98, -0.86 - lift, tip_z)]
+        # a "C" around the cheek: bow outward, then come back in toward the chest
+        steps = [(x * 1.07, -0.82 - lift, max(tip_z + 0.7, 4.35)), (x * 1.03, -0.86 - lift, max(tip_z + 0.3, 3.9)),
+                 (x * 0.9, -0.88 - lift, tip_z)]
     else:
         y_shoulder = max(p.y, back_y + lift) if p.z > 4.0 else back_y + lift
-        steps = [(x * 1.05, y_shoulder, min(p.z - 0.45, 4.0)),
-                 (x * (1 + (flare - 1) * 0.5), back_y + 0.12 + lift, (min(p.z - 0.45, 4.0) + tip_z) / 2),
-                 (x * flare, back_y + 0.24 + lift, tip_z)]
+        z1 = min(p.z - 0.45, 4.0)
+        steps = [(x * 1.05, y_shoulder, z1),
+                 (x * (1 + (flare - 1) * 0.35) + sway, back_y + 0.1 + lift, z1 + (tip_z - z1) * 0.4),
+                 (x * (1 + (flare - 1) * 0.75) - sway, back_y + 0.2 + lift, z1 + (tip_z - z1) * 0.75),
+                 (x * flare + sway * 0.5, back_y + 0.26 + lift, tip_z)]
     return pts + [Vector(s) for s in steps if s[2] < p.z - 0.05]
