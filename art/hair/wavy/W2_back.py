@@ -3,10 +3,10 @@
 Following the user's 4-view analysis (notes.md, style B) and the sketches:
 - The CENTRE lock is completely different from the others: it is the approved W1 lock
   (kit wavy_back_lock: V root further back, full-length peanut, S in depth from the waist).
-- The OTHER locks come out of a LINE: a STRAIGHT segment across the top of the head (the purple
-  line in the user's sketch, from one side to the other, slightly behind the centre), not a point
-  and not an arc following the head's contour: each lock starts at its own place on that segment,
-  its root edge sitting on it (not pointed), and runs back and down at its own angle. Widths measured along the line: thick in the middle, thin at the edges.
+- The OTHER locks come out of a LINE: the CENTRE line of the head, running front to back down the
+  middle (seen from above, like a part; the user drew it over our top view). Each lock starts at its
+  own point on that line and goes sideways and down to its position: locks falling to the sides root
+  further forward, locks near the middle of the back further back. Widths measured along the line: thick in the middle, thin at the edges.
 - Each lock keeps the approved movement: waist at half, the S from the waist away from the body,
   the tip flicking out; taper only at the end.
 - [Back] tips at different heights (irregular, not mirrored).
@@ -15,8 +15,8 @@ Pending: elbow contour, side locks, fringe.
     blender -b --python ../../../.claude/skills/roblox-anime-hair/kit/run_hair.py -- W2_back.py W2 study
 """
 
-LINE_Y, LINE_HALF = 0.14, 0.52   # the root line: a STRAIGHT segment across the top of the head (seen
-                                 # from above), slightly behind the centre, from one side to the other
+LINE_FRONT, LINE_BACK = -0.28, 0.34   # the root line: the CENTRE line of the head, front to back (seen
+                                      # from above it runs down the middle, like a part); y range on it
 
 
 def smooth(k):
@@ -34,13 +34,16 @@ def line_root_profile(t):
 
 def line_lock(name, phi, width, tip_z, gap_extra, tone, wave=0.26):
     gap = wing_gap(width, WAVY_FOLD) + 0.02 + gap_extra
-    # root: its own point on the straight line (position along the line follows its angle around)
-    u = max(-1.0, min(1.0, (phi - 180) / 90))
-    root = round_out(Vector((-u * LINE_HALF, LINE_Y, 5.4)), gap)
-    # then over the dome, straight back and down at its own angle
+    # root: its own point on the centre line; locks that fall to the sides (phi ~90) root further
+    # forward on the line, locks near the middle of the back (phi ~170) further back
+    side = 1 if math.sin(math.radians(phi)) > 0 else -1
+    a = abs(((phi + 180) % 360) - 180)                    # 90 (side) .. 180 (back centre)
+    y_root = LINE_FRONT + (LINE_BACK - LINE_FRONT) * (a - 90) / 90
+    root = round_out(Vector((side * 0.015, y_root, 5.4)), gap)
+    # then sideways and down over the dome to its own angle
     over = [round_out(head_point(th, phi, gap + 0.1 * math.sin(math.pi * min(th, 90) / 120)), gap)
             for th in (55, 70, 82, 90)]
-    head = [root, root.lerp(over[0], 0.5)] + over
+    head = [root, round_out(root.lerp(over[0], 0.5), gap)] + over
     leave = head[-1]
     y_end = max(leave.y, HANG_Y)
     out_dir = Vector((leave.x, leave.y, 0)).normalized()   # away from the body

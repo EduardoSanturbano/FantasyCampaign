@@ -151,17 +151,18 @@ study `art/hair/wavy/W1_back_lock.py`)
 
 **The whole back** (study `art/hair/wavy/W2_back.py`)
 - **The centre lock is completely different from the others**: it is the approved lock above (V root
-  further back). **The other locks come out of a LINE: a STRAIGHT segment across the top of the head**
-  (seen from above; the purple line in the user's sketch, from one side to the other, slightly
-  behind the centre: `W2_back.py` LINE_Y 0.14, half-width 0.52). Not an arc following the head's
-  contour (that reads as a U, not a line): each lock starts at its own place on that segment with its root edge sitting on the line (not pointed),
-  and runs straight back and down at its own angle. Thick near the middle (~0.42) to thin at the
-  edges (~0.26); each keeps the approved movement (waist at half, S from the waist away from the
-  body, tip flick). Tips at different heights, not mirrored.
-- Path: the "line" was first misread as the front-to-back part line, then built as an arc at a
-  constant angle around the head (a U from above, "not a line"); it is a straight segment. Before that, it was misread as the front-to-back part line, with every lock fanning from
-  it and the centre lock treated like the others. The user's sketches show a crosswise line. Read
-  the user's sketches literally before building.
+  further back). **The other locks come out of a LINE: the CENTRE line of the head, running front to
+  back down the middle** (seen from above, like a part; the user drew it over our top view: "ISSO é
+  uma linha"). Each lock starts at its own point on that line and goes sideways and down over the
+  dome to its position: locks falling to the sides root further forward on the line, locks near the
+  middle of the back further back (`W2_back.py`: LINE_FRONT -0.28 .. LINE_BACK 0.34, by angle).
+  Root edge flat on the line (`line_root_profile`), then the approved peanut. Thick near the middle
+  (~0.42) to thin at the edges (~0.26); each keeps the approved movement (waist at half, S from the
+  waist away from the body, tip flick). Tips at different heights, not mirrored.
+- Path (misread three times before getting it): (1) part line, but every lock fanned from the back end
+  and the centre lock was treated like the others; (2) an arc around the head at a constant angle (a
+  U / half moon from above); (3) a straight segment ACROSS the head (still read as a half moon). The
+  line runs front to back. Read the user's sketches literally and check the top view against them.
 
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over
 the arms); side locks of different lengths; the 3-piece asymmetric fringe last (it even changes the lock).
