@@ -69,9 +69,13 @@ Build both sides mirrored (left = right). It keeps the design readable while we 
   and leaves gaps.
 - **Plan the whole head together**: every lock (fringe, side, back) leaves one shared root at the top.
   Building parts separately with their own roots made the top messy.
-- **Volume over the head** (lift ~0.1 above the skull from the crown down): the silhouette is a round
-  dome; then the hair falls near vertical. Locks hugging the skull then opening diagonally make a
-  curved, non-round silhouette.
+- **The hair's outer surface is a round dome, not the head's shape.** The Roblox head is a flat-topped
+  rounded square, so hair at a constant distance from it (even with extra volume) inherits a
+  **square** silhouette. Place the top and side locks exactly on an ellipsoid enclosing the head
+  (`hair_L9.py: round_out`, radii ~0.78/0.8/0.76 around z 4.6): round outline, more lift at the
+  corners, and it also closes gaps there.
+- Side locks of the front can be widened to cover the band between the fringe and the hair over
+  the ears (holes seen from the top).
 - **Keep full width almost to the end** (taper only in the last ~15%): narrowing early makes the
   hair look thin and lose volume too soon.
 - Long straight feminine (Akame-style) goes past the waist, to the top of the thighs.

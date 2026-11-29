@@ -33,6 +33,6 @@ def side_lock(name, s, phi_top, phi_corner, tip_z, bow, front_y, width, gap, ton
 
 for s in (-1, 1):
     side = "L" if s < 0 else "R"
-    side_lock(f"H_L8_Side{side}0", s, 26, 42, 3.72, 0.15, -0.66, 0.21, GAP + 0.03, 1)   # long, in front
-    side_lock(f"H_L8_Side{side}1", s, 32, 52, 3.98, 0.11, -0.6, 0.19, GAP + 0.015, 2)   # shorter, behind
+    side_lock(f"H_L8_Side{side}0", s, 26, 42, 3.72, 0.15, -0.66, 0.3, GAP + 0.03, 1)    # long, in front
+    side_lock(f"H_L8_Side{side}1", s, 32, 52, 3.98, 0.11, -0.6, 0.28, GAP + 0.015, 2)   # shorter, behind
 print("HAIR", len(col.objects), "objects")
