@@ -46,7 +46,7 @@ def hair_material(name, rgb, texture_path):
     mix.inputs["A"].default_value = (*lin, 1)
     nt.links.new(tex.outputs["Color"], mix.inputs["B"])
     nt.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Roughness"].default_value = 0.55
+    bsdf.inputs["Roughness"].default_value = 0.38
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     return mat
 
@@ -155,3 +155,92 @@ def scalp(name, col, mat, *, size=(1.36, 1.4, 1.38), center_z=4.7, hairline_z=4.
     s.offset = 1
     col.objects.link(ob)
     return ob
+
+
+# ---------------------------------------------------------------------------------------------
+# Shell strands (anime-style hair modeling): thin, cupped like a leaf, very sharp tips.
+# ---------------------------------------------------------------------------------------------
+DOME_C = Vector((0, 0, 4.68))
+DOME_R = Vector((0.78, 0.8, 0.76))  # puffier than the head: volume is the hair's identity
+
+
+def dome_point(theta, phi, lift=0.0):
+    """Point on the scalp dome. theta: 0 at the crown, ~1.57 at the equator. phi: 0 = front (-Y),
+    +90 deg = +X side, 180 deg = back. lift pushes it outward (layers)."""
+    s = math.sin(theta)
+    d = Vector((s * math.sin(phi), -s * math.cos(phi), math.cos(theta)))
+    return DOME_C + Vector((d.x * (DOME_R.x + lift), d.y * (DOME_R.y + lift), d.z * (DOME_R.z + lift)))
+
+
+def strand(name, col, mat, pts, width, *, thick=0.03, cup=0.3, swell=1.2, peak=0.25, taper_from=0.35,
+           taper_pow=1.15, segs=12, across=5, out_hint=None, curl=0.0):
+    """A cupped ribbon following pts (root -> tip): convex side faces outward from the head,
+    widest near `peak`, tapering from `taper_from` to a needle tip. curl bends the tip outward."""
+    path = _catmull(pts, segs)
+    bm = bmesh.new()
+    rings = []
+    for i, p in enumerate(path):
+        t = i / segs
+        tangent = (path[min(i + 1, segs)] - path[max(i - 1, 0)]).normalized()
+        if out_hint:
+            out = Vector(out_hint)
+        elif p.z > 4.3:
+            out = p - DOME_C
+        else:
+            out = Vector((p.x, p.y, 0))
+        if out.length < 1e-4:
+            out = Vector((0, 1, 0))
+        out = (out - tangent * out.dot(tangent)).normalized()
+        side = tangent.cross(out).normalized()
+        if curl:
+            p = p + out * curl * max(0.0, t - 0.6) ** 2
+        grow = 1 + (swell - 1) * math.sin(math.pi * 0.5 * min(t / max(peak, 1e-3), 1))
+        if t > taper_from:
+            k = (t - taper_from) / (1 - taper_from)
+            grow *= (1 - k) ** taper_pow
+        w = width * grow / 2
+        th = thick * (0.4 + 0.6 * min(grow, 1.0))
+        outer, inner = [], []
+        for a in range(across):
+            x = -1 + 2 * a / (across - 1)
+            bulge = cup * w * (1 - x * x)
+            outer.append(p + side * (x * w) + out * bulge)
+            inner.append(p + side * (x * w * 0.92) + out * (bulge - th))
+        rings.append([bm.verts.new(v) for v in outer + list(reversed(inner))])
+    n = across * 2
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+    for i in range(segs):
+        for s in range(n):
+            s2 = (s + 1) % n
+            f = bm.faces.new((rings[i][s], rings[i][s2], rings[i + 1][s2], rings[i + 1][s]))
+            for loop, uv in zip(f.loops, ((s / n, i / segs), ((s + 1) / n, i / segs), ((s + 1) / n, (i + 1) / segs), (s / n, (i + 1) / segs))):
+                loop[uv_layer].uv = uv
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    for poly in me.polygons:
+        poly.use_smooth = True
+    ob = bpy.data.objects.new(name, me)
+    ob.data.materials.append(mat)
+    col.objects.link(ob)
+    return ob
+
+
+def fall_path(phi, *, theta0=0.18, leave=1.45, lift=0.0, tip_z=2.0, flare=1.15, back_y=0.66, front=False):
+    """Path for a lock rooted near the crown that runs over the dome along `phi`, leaves the head
+    at polar angle `leave`, then falls. Back and side locks route behind the shoulders (y >= back_y);
+    front locks (front=True) fall in front of the chest instead."""
+    pts = [dome_point(theta0, phi, lift - 0.05), dome_point((theta0 + leave) * 0.5, phi, lift + 0.03),
+           dome_point(leave, phi, lift + 0.05)]
+    p = pts[-1]
+    if tip_z >= p.z - 0.05:
+        return pts
+    x = p.x
+    if front:
+        steps = [(x * 1.02, -0.84 - lift, max(tip_z, 4.0)), (x * 0.98, -0.86 - lift, tip_z)]
+    else:
+        y_shoulder = max(p.y, back_y + lift) if p.z > 4.0 else back_y + lift
+        steps = [(x * 1.05, y_shoulder, min(p.z - 0.45, 4.0)),
+                 (x * (1 + (flare - 1) * 0.5), back_y + 0.12 + lift, (min(p.z - 0.45, 4.0) + tip_z) / 2),
+                 (x * flare, back_y + 0.24 + lift, tip_z)]
+    return pts + [Vector(s) for s in steps if s[2] < p.z - 0.05]

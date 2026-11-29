@@ -10,7 +10,7 @@ from PIL import Image
 
 prefix = sys.argv[1]
 here = Path(__file__).parent
-rows = [["front", "three_quarter", "side", "back"], ["front_Black", "front_Blond", "front_Ash"]]
+rows = [["front", "three_quarter", "side", "back"], ["closeup", "front_Black", "front_Blond", "front_Ash"]]
 imgs = [[Image.open(here / f"_{prefix}_{n}.png") for n in row] for row in rows]
 w = max(sum(i.width for i in row) for row in imgs)
 h = sum(row[0].height for row in imgs)

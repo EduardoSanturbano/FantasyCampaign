@@ -32,8 +32,8 @@ cols = np.stack([np.roll(col, int(d)) for d in drift[:, 0]])
 
 base = 0.78 + cols
 root = 0.55 + 0.45 * np.clip(v / 0.22, 0, 1) ** 0.8           # darker at the roots
-sheen = 0.16 * np.exp(-((v - 0.2) / 0.06) ** 2)                 # soft highlight band near the crown
-tips = 0.06 * np.clip((v - 0.7) / 0.3, 0, 1)                    # slightly lighter, thinner tips
+sheen = 0.3 * np.exp(-((v - 0.18) / 0.05) ** 2) * (0.7 + 2.5 * np.clip(cols, 0, None))  # anime highlight band
+tips = 0.16 * np.clip((v - 0.55) / 0.45, 0, 1) ** 1.5         # tips fade lighter
 img = np.clip(base * root + sheen + tips, 0, 1)
 
 Image.fromarray((img * 255).astype(np.uint8), "L").convert("RGB").save(out / "hair_strands.png")

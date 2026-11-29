@@ -1,8 +1,7 @@
 """F1 "Lâmina": long, straight, heavy hair that widens into a triangle as it falls to the thighs.
-Thin pointed bangs, three tapering ribbons framing each side of the face, side volume over the
-ears, and a three-layer back mass of uneven locks over a continuous base sheet (no gaps).
-Never wider than the torso, so swinging arms stay clear; the bottom flares away from the legs.
-Every root starts buried inside the scalp dome so no lock end shows."""
+Built from ~80 thin cupped strands radiating from the crown (anime-style hair modeling):
+pointed bangs, face-framing locks, side locks routed behind the shoulders, three back layers
+(outer ones shorter so the long tips show), a few flyaway wisps and an ahoge."""
 
 import math
 import random
@@ -10,66 +9,56 @@ import random
 rnd = random.Random("F1")
 col = hair_collection("H_F1")
 mat = MAT  # set by run_hair.py
+D = math.radians
 
 scalp("H_F1_Scalp", col, mat)
 
-# --- Crown: flat locks lying on the dome, radiating back from under the bangs ---------------
-for i in range(10):
-    u = -1 + 2 * i / 9
-    lock(f"H_F1_Crown{i}", col, mat,
-         [(u * 0.24, -0.1, 5.38), (u * 0.42, 0.32, 5.3), (u * 0.6, 0.7, 4.95), (u * 0.72, 0.84, 4.35)],
-         0.3 + rnd.uniform(-0.04, 0.04), 0.05, swell=1.1, peak=0.4, taper_from=0.7, segs=12,
-         out_hint=(u * 0.3, 0.4, 1))
+# --- Crown cover: short strands lying on the dome so it never shows ---------------------------
+for i in range(12):
+    phi = D(i * 30 + rnd.uniform(-8, 8))
+    strand(f"H_F1_Top{i}", col, mat, fall_path(phi, theta0=0.04, leave=1.05, lift=0.02, tip_z=9),
+           rnd.uniform(0.32, 0.4), cup=0.25, peak=0.3, taper_from=0.55, segs=8)
 
-# --- Bangs: thin pointed locks of uneven width and length, a slight part left of center --------
-BANGS = [(-0.66, 4.98, 0.2), (-0.5, 4.88, 0.26), (-0.31, 4.84, 0.24), (-0.14, 4.92, 0.18), (0.02, 4.82, 0.26),
-         (0.2, 4.87, 0.22), (0.38, 4.84, 0.26), (0.55, 4.92, 0.2), (0.68, 5.0, 0.16)]
-for i, (x, tip_z, w) in enumerate(BANGS):
-    lean = 0.07 if x > -0.14 else -0.07  # locks fall away from the part
-    lock(f"H_F1_Bang{i}", col, mat,
-         [(x * 0.4, 0.05, 5.4), (x * 0.64, -0.5, 5.26), (x * 0.86 + lean * 0.5, -0.77, 5.0), (x * 0.9 + lean, -0.81, tip_z)],
-         w, 0.045, swell=1.15, peak=0.25, taper_from=0.35, taper_pow=1.1, segs=14, out_hint=(0, -1, 0.35))
+# --- Bangs: pointed, uneven, a slight part left of center ---------------------------------------
+for i in range(11):
+    phi = D(-36 + i * 7.2 + rnd.uniform(-2, 2))
+    tip_z = 4.84 + 0.1 * abs(math.degrees(phi)) / 36 + rnd.uniform(-0.03, 0.04)
+    lean = 0.06 if math.degrees(phi) > -5 else -0.06
+    p0, p1, p2 = dome_point(0.22, phi, -0.04), dome_point(0.7, phi, 0.05), dome_point(1.12, phi, 0.08)
+    tip = p2 + (p2 - p1).normalized() * 0.02
+    tip.z, tip.x, tip.y = tip_z, p2.x + lean, p2.y - 0.05
+    strand(f"H_F1_Bang{i}", col, mat, [p0, p1, p2, tip], rnd.uniform(0.2, 0.3),
+           cup=0.35, peak=0.3, taper_from=0.4, segs=8)
 
-# --- Face-framing ribbons: three per side, flat, tapering early, gentle S-curve ---------------
-FRAME = [  # (root, path..., width)
-    ([(0.38, -0.42, 5.22), (0.66, -0.73, 4.76), (0.71, -0.81, 4.2), (0.63, -0.83, 3.7), (0.67, -0.85, 3.08)], 0.25),
-    ([(0.48, -0.3, 5.16), (0.77, -0.6, 4.62), (0.81, -0.75, 4.02), (0.74, -0.79, 3.5)], 0.19),
-    ([(0.3, -0.5, 5.18), (0.56, -0.77, 4.82), (0.59, -0.83, 4.3), (0.53, -0.85, 3.84)], 0.14),
-]
+# --- Face-framing locks: in front of the shoulders down to the chest ---------------------------
 for s in (-1, 1):
-    tag = "L" if s < 0 else "R"
-    for k, (pts, w) in enumerate(FRAME):
-        lock(f"H_F1_Frame{tag}{k}", col, mat, [(s * x, y, z) for x, y, z in pts], w, 0.045,
-             swell=1.2, peak=0.15, taper_from=0.3, taper_pow=1.2, segs=18, out_hint=(s * 0.4, -1, 0))
-    # side volume over the ear, joining the back mass
-    lock(f"H_F1_Side{tag}", col, mat,
-         [(s * 0.45, 0.05, 5.22), (s * 0.88, 0.05, 4.7), (s * 0.92, 0.45, 4.1), (s * 0.93, 0.8, 3.4), (s * 0.96, 0.9, 2.4)],
-         0.4, 0.09, swell=1.25, peak=0.3, taper_from=0.55, segs=18, out_hint=(s, 0.3, 0))
+    for k, (deg, tip_z, w) in enumerate(((42, 3.05, 0.34), (52, 3.45, 0.3), (61, 3.8, 0.26))):
+        strand(f"H_F1_Frame{'L' if s < 0 else 'R'}{k}", col, mat,
+               fall_path(D(s * deg), leave=1.3, lift=0.02 * k, tip_z=tip_z + rnd.uniform(-0.1, 0.1), front=True),
+               w, cup=0.32, peak=0.3, taper_from=0.5, segs=12)
 
-# --- Base sheet: one continuous surface behind the locks, widening down the back --------------
-lock("H_F1_Sheet", col, mat,
-     [(0, 0.3, 5.05), (0, 0.8, 4.45), (0, 0.8, 3.9), (0, 0.9, 2.8), (0, 0.96, 2.0)],
-     1.55, 0.05, swell=1.3, peak=0.9, taper_from=0.97, tip=0.85, segs=16, sides=8, out_hint=(0, 1, 0))
+# --- Sides: over the ears, routed behind the shoulders --------------------------------------
+for s in (-1, 1):
+    for k in range(5):
+        deg = 68 + k * 10 + rnd.uniform(-3, 3)
+        strand(f"H_F1_Side{'L' if s < 0 else 'R'}{k}", col, mat,
+               fall_path(D(s * deg), leave=1.55, lift=0.03 + 0.02 * (k % 2), tip_z=rnd.uniform(2.5, 3.3), flare=1.2),
+               rnd.uniform(0.26, 0.34), cup=0.3, peak=0.25, taper_from=0.4, segs=12)
 
-
-# --- Back mass: three layers of uneven locks; outer layers shorter so the long ones show ------
-def back_layer(tag, count, y_off, length_bias):
+# --- Back: three layers; outer layers shorter so the long inner tips show (triangle silhouette)
+for layer, (count, lift, lo, hi) in enumerate(((14, 0.0, 1.6, 2.0), (12, 0.05, 1.9, 2.4), (10, 0.1, 2.3, 2.9))):
     for i in range(count):
-        u = -1 + 2 * i / (count - 1) + rnd.uniform(-0.04, 0.04)
-        a = math.radians(u * 86)
-        width = rnd.uniform(0.24, 0.44)
-        tip_z = 1.7 + 0.12 * abs(u) + length_bias + rnd.uniform(-0.22, 0.22)
-        pts = [(math.sin(a) * 0.42, math.cos(a) * 0.42, 5.08 - 0.1 * abs(u)),
-               (math.sin(a) * 0.84, math.cos(a) * 0.82 + 0.04 + y_off, 4.55),
-               (u * 0.84, 0.74 + y_off, 3.95),
-               (u * 0.94, 0.84 + y_off, 2.9),
-               (u * 1.0, 0.95 + y_off, tip_z)]
-        lock(f"H_F1_{tag}{i}", col, mat, pts, width, rnd.uniform(0.06, 0.09),
-             swell=1.3, peak=0.45, taper_from=0.62 + rnd.uniform(-0.06, 0.06), taper_pow=1.3,
-             segs=20, out_hint=(u * 0.4, 1, 0))
+        deg = 115 + (250 - 115) * i / (count - 1) + rnd.uniform(-4, 4)
+        strand(f"H_F1_Back{layer}_{i}", col, mat,
+               fall_path(D(deg), leave=1.6, lift=lift, tip_z=rnd.uniform(lo, hi), flare=1.28),
+               rnd.uniform(0.28, 0.4), cup=0.28, peak=0.3, taper_from=0.45 + rnd.uniform(-0.05, 0.05), segs=14)
 
-
-back_layer("BackA", 13, 0.0, 0.0)
-back_layer("BackB", 12, 0.06, 0.12)
-back_layer("BackC", 9, 0.12, 0.3)
+# --- Flyaway wisps and an ahoge -------------------------------------------------------------
+for i in range(4):
+    phi = D(rnd.choice((-1, 1)) * rnd.uniform(20, 60))
+    strand(f"H_F1_Wisp{i}", col, mat,
+           fall_path(phi, theta0=0.3, leave=rnd.uniform(0.9, 1.15), lift=0.1, tip_z=9),
+           0.16, cup=0.2, peak=0.3, taper_from=0.35, segs=8, curl=0.5)
+strand("H_F1_Ahoge", col, mat, [(0, 0.05, 5.42), (0.02, -0.04, 5.7), (0.08, -0.26, 5.8), (0.14, -0.42, 5.68), (0.12, -0.44, 5.56)],
+       0.09, cup=0.2, peak=0.2, taper_from=0.25, segs=10, out_hint=(0, 0, 1))
 print("HAIR", len(col.objects), "objects")
