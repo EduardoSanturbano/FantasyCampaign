@@ -1,18 +1,21 @@
-"""Wavy style, study W2: the whole back, built only from the APPROVED back lock (W1 centre lock):
-a peanut over the whole lock with the waist at exactly half, the S from the waist (out, back in,
-tip flicking out), taper only as the end of the peanut. The warped edge-lock variant is NOT used.
+"""Wavy style, study W2: the whole back.
 
-Checklist covered here (notes.md, style B):
-- [Top] roots along the PART LINE (not one point): each lock starts at its own place on the line
-  and fans over the dome to its position.
-- [Top] centre locks much thicker, thinning toward the edges.
-- [Back] tips end at different heights (irregular, and not mirrored: the style is asymmetric).
-- [Side] the S from the middle of each lock: it moves away from the body and back (for the centre
-  lock that is exactly the approved depth movement).
-Pending: elbow contour (checked in the render), side locks, fringe.
+Following the user's 4-view analysis (notes.md, style B) and the sketches:
+- The CENTRE lock is completely different from the others: it is the approved W1 lock
+  (kit wavy_back_lock: V root further back, full-length peanut, S in depth from the waist).
+- The OTHER locks come out of a LINE ACROSS the back of the head (the purple line in the user's
+  top-view sketch, running from one side to the other), not a point: each lock starts at its own
+  place on that line, its root edge sitting on the line (not pointed), and runs straight back and
+  down at its own angle. Widths measured along the line: thick in the middle, thin at the edges.
+- Each lock keeps the approved movement: waist at half, the S from the waist away from the body,
+  the tip flicking out; taper only at the end.
+- [Back] tips at different heights (irregular, not mirrored).
+Pending: elbow contour, side locks, fringe.
 
     blender -b --python ../../../.claude/skills/roblox-anime-hair/kit/run_hair.py -- W2_back.py W2 study
 """
+
+LINE_THETA = 28   # the crosswise root line, ~28 deg behind the top, around the back of the head
 
 
 def smooth(k):
@@ -20,21 +23,19 @@ def smooth(k):
     return k * k * (3 - 2 * k)
 
 
-def peanut(t):  # rounded root to tip, two lobes, waist at t = 0.5 (the approved profile)
-    return math.sin(math.pi * t) ** 0.55 * (1 - 0.34 * math.exp(-((t - 0.5) / 0.11) ** 2))
+def line_root_profile(t):
+    """The approved peanut (waist at half, rounded tip), but the root sits flat on the line
+    instead of opening from a point."""
+    root = 0.72 + 0.28 * smooth(t / 0.2)
+    tip = math.sin(math.pi * t) ** 0.55 if t > 0.5 else 1.0
+    return root * tip * (1 - 0.34 * math.exp(-((t - 0.5) / 0.11) ** 2))
 
 
-def line_lock(name, phi_target, width, tip_z, root_theta, gap_extra, tone, wave=0.26):
-    """The approved lock, rooted on the part line (x = 0, at root_theta behind the crown), fanning
-    over the dome to phi_target, then the fall with the S from the waist along its own outward
-    direction (away from the body)."""
+def line_lock(name, phi, width, tip_z, gap_extra, tone, wave=0.26):
     gap = wing_gap(width, WAVY_FOLD) + 0.02 + gap_extra
-    thetas = [root_theta + (90 - root_theta) * k for k in (0, 0.2, 0.4, 0.6, 0.78, 0.9, 1.0)]
-    head = []
-    for th in thetas:
-        f = smooth((th - root_theta) / (70 - root_theta))
-        phi = 180 + (phi_target - 180) * f           # from the line toward the lock's own direction
-        head.append(round_out(head_point(th, phi, gap + 0.1 * math.sin(math.pi * min(th, 90) / 120)), gap))
+    thetas = [LINE_THETA + (90 - LINE_THETA) * k for k in (0, 0.2, 0.4, 0.6, 0.78, 0.9, 1.0)]
+    head = [round_out(head_point(th, phi, gap + 0.1 * math.sin(math.pi * min(th, 90) / 120)), gap)
+            for th in thetas]
     leave = head[-1]
     y_end = max(leave.y, HANG_Y)
     out_dir = Vector((leave.x, leave.y, 0)).normalized()   # away from the body
@@ -59,20 +60,21 @@ def line_lock(name, phi_target, width, tip_z, root_theta, gap_extra, tone, wave=
         return h, fl
 
     pts = build(0.5)
-    for _ in range(2):  # the waist (and the start of the S) at exactly half of the whole lock
+    for _ in range(2):  # waist (and the start of the S) at exactly half of the whole lock
         h, fl = lengths(pts)
         pts = build((0.5 * (h + fl) - h) / fl)
-    strand(name, col, MAT, pts, width, thick=0.022, fold=WAVY_FOLD, width_profile=peanut, segs=120, tone=tone)
+    strand(name, col, MAT, pts, width, thick=0.022, fold=WAVY_FOLD, width_profile=line_root_profile,
+           segs=120, tone=tone)
 
 
-# centre (on the axis), then outward on each side: (target phi, width, root theta on the line, tone)
-SIDE = [(158, 0.44, 24, 3), (138, 0.38, 18, 1), (119, 0.33, 13, 2), (102, 0.29, 9, 3), (86, 0.26, 6, 1)]
-# tips at different heights, and different on each side (asymmetric)
-TIPS_R = [2.18, 2.02, 2.36, 2.2, 2.55]
+# the centre: the approved lock, unchanged
+wavy_back_lock(col, MAT, "W2_C", 180, 0.5, 1.95, 30, tone=2)
+
+# along the crosswise line, outward from the centre: (phi, width, tone); thick near the middle
+SIDE = [(160, 0.42, 3), (141, 0.36, 1), (123, 0.31, 2), (106, 0.28, 3), (90, 0.26, 1)]
+TIPS_R = [2.18, 2.02, 2.36, 2.2, 2.55]   # different heights, and different on each side
 TIPS_L = [2.08, 2.3, 2.12, 2.45, 2.38]
-
-line_lock("W2_C", 180, 0.5, 1.95, 30, 0.0, 2)
-for k, (phi, w, rt, tone) in enumerate(SIDE):
+for k, (phi, w, tone) in enumerate(SIDE):
     g = 0.014 * ((k + 1) % 3)
-    line_lock(f"W2_R{k}", phi, w, TIPS_R[k], rt, g, tone)
-    line_lock(f"W2_L{k}", -phi + 360, w, TIPS_L[k], rt, g + 0.007, (tone + 1) % 4)
+    line_lock(f"W2_R{k}", phi, w, TIPS_R[k], g, tone)
+    line_lock(f"W2_L{k}", 360 - phi, w, TIPS_L[k], g + 0.007, (tone + 1) % 4)

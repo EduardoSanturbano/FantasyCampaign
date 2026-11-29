@@ -149,9 +149,20 @@ study `art/hair/wavy/W1_back_lock.py`)
   fixing the middle fixed the rest.
 - Roots at the top centre and rounded (U): wrong; further back and V.
 
-**Still to do** (in this order): root line with several back locks (thicker in the middle, thinner
-at the edges); tips at different heights; contour of the elbow; side locks of different lengths;
-the 3-piece asymmetric fringe last (it even changes the lock).
+**The whole back** (study `art/hair/wavy/W2_back.py`)
+- **The centre lock is completely different from the others**: it is the approved lock above (V root
+  further back). **The other locks come out of a LINE ACROSS the back of the head** (the purple line
+  in the user's top-view sketch, running from one side to the other, ~28 deg behind the top): each
+  lock starts at its own place on that line with its root edge sitting on the line (not pointed),
+  and runs straight back and down at its own angle. Thick near the middle (~0.42) to thin at the
+  edges (~0.26); each keeps the approved movement (waist at half, S from the waist away from the
+  body, tip flick). Tips at different heights, not mirrored.
+- Path: the "line" was first misread as the front-to-back part line, with every lock fanning from
+  it and the centre lock treated like the others. The user's sketches show a crosswise line. Read
+  the user's sketches literally before building.
+
+**Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over
+the arms); side locks of different lengths; the 3-piece asymmetric fringe last (it even changes the lock).
 
 ---------------------------------------------------------------------------------------------------
 
