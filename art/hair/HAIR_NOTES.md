@@ -6,8 +6,11 @@ Read before modeling any hair.
 ## The lock (the base of everything)
 - The outline leaves a point and comes back to it: **rounded root**, never a square cut (`root_round`).
 - Thick at the base, thinning toward the tip.
-- **Never straight**: the spine is an S and the tip hooks to the side. Both edges curve
-  differently; no straight edge anywhere (`lean`).
+- **Never straight, and mostly a single curve: a crescent moon (C), not an S.** The tip may hook,
+  but always continuing the same curve, never against the direction of travel. (The early S sketch
+  was about "not straight", not about the S itself.)
+- Side locks: a parenthesis-shaped crescent; even width, both edges curving the same way, the tip
+  curling inward toward the face at the bottom. Not a V with one straight edge.
 - **Cross-section is a V-folded plank (chevron), not a round tube** (`chevron=0.45`): even thickness,
   a crease down the middle, sharp edges along the length. Round/cupped smooth sections look like
   toothpaste or modelling clay. (Source: the user's reference video of a hair artist using a Bezier
@@ -20,10 +23,15 @@ Read before modeling any hair.
 - Segments are spaced evenly by arc length (`_catmull` resamples); uneven spacing put sharp bends on
   too few segments. Working at a larger scale does not help: the geometry is scale-independent.
 
+## Rule for now: symmetry
+Build both sides mirrored (left = right). It keeps the design readable while we learn.
+
 ## Building a part (e.g. a fringe)
 1. **Blocks first**: big masses that leave a shared root point (see `hair_L2.py`).
 2. **Then segment** each block into locks: all start at the root, overlap, and their tips line up
    along the block's bottom edge; further out = longer and more swept.
+3. Plan a **direction** per block before placing locks; a fringe without blocks looks short and messy
+   ("cut at 3 a.m.").
 
 ## Surfaces
 - Where hair is combed flat (the top of the head into tail roots), use **one continuous grooved
