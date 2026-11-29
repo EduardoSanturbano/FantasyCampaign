@@ -32,7 +32,7 @@ cloth("M4_Torso_Sash", col, "Torso", (2.26, 1.26), (2.24, 1.24), 0.42, offset=(0
 cloth("M4_Torso_SashEnd", col, "Torso", (0.3, 0.06), (0.26, 0.06), 0.5, offset=(-0.62, -0.66, -1.0), mat=sand, slot="secondary",
       folds=[("v", 0.015, 2.0, -0.25, 0.25)], cuts=5, rot=(-4, 0, 6))
 # Hood lying down on the shoulders, gathered around the neck
-cloth("M4_Torso_Cowl", col, "Torso", (1.6, 1.3), (1.4, 1.16), 0.32, offset=(0, 0, 1.12), mat=coat, slot="primary",
+cloth("M4_Torso_Cowl", col, "Torso", (1.6, 1.3), (1.48, 1.2), 0.18, offset=(0, 0, 1.07), mat=coat, slot="primary",
       folds=[("v", 0.02, 3.0, -0.16, 0.16)], cuts=5, open_top=True)
 cloth("M4_Torso_HoodDown", col, "Torso", (1.5, 0.5), (1.3, 0.56), 0.72, offset=(0, 0.72, 0.82), mat=coat, slot="primary",
       folds=[("h", 0.03, 2.4, -0.36, 0.36), ("v", 0.02, 1.6, -0.36, 0.36)], cuts=8, rot=(14, 0, 0))

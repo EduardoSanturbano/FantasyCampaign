@@ -25,6 +25,8 @@ def cut(target, loc, size, rot):
 shirt = cloth("M1_Torso_Shirt", col, "Torso", (2.06, 1.07), (2.1, 1.09), 2.02, mat=linen, slot="primary",
               folds=[("d", 0.03, 1.0, -0.2, 0.9), ("h", 0.03, 3.2, -1.0, -0.5), ("v", 0.015, 1.4, -1.0, 1.0)], cuts=12)
 cut(shirt, (0, -0.62, 4.02), (0.62, 0.3, 0.62), (0, 45, 0))     # V-neck opening down to z~3.58
+# Undershirt filling the V so no skin shows through the opening
+plate("M1_Torso_Undershirt", col, "Torso", (0.66, 0.03, 0.56), offset=(0, -0.52, 0.74), mat=linen, slot="primary")
 # Collar flaps lying along each edge of the V, top tilted outward
 for s in (-1, 1):
     plate(f"M1_Torso_Collar{'L' if s < 0 else 'R'}", col, "Torso", (0.2, 0.045, 0.56), offset=(s * 0.25, -0.565, 0.78), mat=linen, slot="primary", rot=(0, s * 35, 0))
@@ -37,10 +39,11 @@ cloth("M1_Torso_Waistband", col, "Torso", (2.12, 1.12), (2.12, 1.12), 0.34, offs
       folds=[("v", 0.012, 2.0, -0.2, 0.2)], cuts=4)
 for s in (-1, 1):
     tag = "L" if s < 0 else "R"
-    plate(f"M1_Torso_SuspFront{tag}", col, "Torso", (0.15, 0.04, 1.72), offset=(s * 0.52, -0.575, 0.15), mat=strap, slot="secondary", rot=(0, s * 3, 0))
-    plate(f"M1_Torso_SuspBack{tag}", col, "Torso", (0.15, 0.04, 1.95), offset=(s * 0.25, 0.575, 0.12), mat=strap, slot="secondary", rot=(0, s * -22, 0))
-    plate(f"M1_Torso_SuspShoulder{tag}", col, "Torso", (0.15, 1.16, 0.04), offset=(s * 0.5, 0, 1.03), mat=strap, slot="secondary")
-    plate(f"M1_Torso_SuspButton{tag}", col, "Torso", (0.09, 0.03, 0.09), offset=(s * 0.53, -0.6, -0.76), mat=lace, slot="fixed")
+    # straight straps: front and back meet the shoulder strap at the same x, above the shirt top
+    plate(f"M1_Torso_SuspFront{tag}", col, "Torso", (0.15, 0.04, 1.8), offset=(s * 0.5, -0.578, 0.19), mat=strap, slot="secondary")
+    plate(f"M1_Torso_SuspBack{tag}", col, "Torso", (0.15, 0.04, 1.8), offset=(s * 0.5, 0.578, 0.19), mat=strap, slot="secondary")
+    plate(f"M1_Torso_SuspShoulder{tag}", col, "Torso", (0.15, 1.2, 0.04), offset=(s * 0.5, 0, 1.07), mat=strap, slot="secondary")
+    plate(f"M1_Torso_SuspButton{tag}", col, "Torso", (0.09, 0.03, 0.09), offset=(s * 0.5, -0.6, -0.76), mat=lace, slot="fixed")
 
 # --- Sleeves --------------------------------------------------------------------
 for part in ("Left Arm", "Right Arm"):

@@ -20,9 +20,6 @@ cloth("M2_Torso_Sweater", col, "Torso", (2.26, 1.24), (2.14, 1.12), 2.42, offset
       folds=[("v", 0.02, 1.6, -1.2, 1.2), ("h", 0.03, 2.4, -1.2, -0.5), ("d", 0.02, 0.9, 0.1, 1.0)], cuts=12)
 cloth("M2_Torso_Hem", col, "Torso", (2.3, 1.28), (2.28, 1.26), 0.28, offset=(0, 0, -1.34), mat=rib, slot="secondary",
       folds=[("v", 0.014, 6.0, -0.14, 0.14)], cuts=6)
-# Thick folded collar (a squared cowl around the neck)
-cloth("M2_Torso_Collar", col, "Torso", (1.5, 1.22), (1.38, 1.1), 0.34, offset=(0, 0, 1.12), mat=rib, slot="secondary",
-      folds=[("v", 0.016, 5.0, -0.17, 0.17)], cuts=5, open_top=True)
 # Rope belt cinching the sweater, knotted at the side
 plate("M2_Torso_Rope", col, "Torso", (2.3, 1.28, 0.08), offset=(0, 0, -0.78), mat=rope, slot="tertiary")
 plate("M2_Torso_RopeKnot", col, "Torso", (0.16, 0.12, 0.16), offset=(0.6, -0.66, -0.8), mat=rope, slot="tertiary", rot=(0, 20, 0))

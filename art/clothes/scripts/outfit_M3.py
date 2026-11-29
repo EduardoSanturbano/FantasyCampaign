@@ -21,7 +21,7 @@ cloth("M3_Torso_Gambeson", col, "Torso", (2.2, 1.2), (2.16, 1.16), 2.06, offset=
 cloth("M3_Torso_Hem", col, "Torso", (2.34, 1.3), (2.22, 1.2), 0.42, offset=(0, 0, -1.2), mat=gamb, slot="primary",
       folds=[("v", 0.03, 4.0, -0.21, 0.21)], noise_amp=0.006, cuts=8, open_top=True)
 # Standing padded collar
-cloth("M3_Torso_Collar", col, "Torso", (1.46, 1.2), (1.38, 1.12), 0.3, offset=(0, 0, 1.15), mat=gamb, slot="primary",
+cloth("M3_Torso_Collar", col, "Torso", (1.46, 1.2), (1.4, 1.14), 0.16, offset=(0, 0, 1.08), mat=gamb, slot="primary",
       folds=[("v", 0.012, 4.0, -0.15, 0.15)], cuts=5, open_top=True)
 # Side closure: seam off-center with leather tabs and square buckles
 plate("M3_Torso_Seam", col, "Torso", (0.06, 0.05, 2.0), offset=(0.42, -0.6, 0.0), mat=patch, slot="primary")
