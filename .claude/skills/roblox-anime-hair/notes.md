@@ -243,6 +243,12 @@ outward and uneven, not mirrored (a lock ending below its neighbour would lose i
   to a point (full width at the cut, narrowing from ~35% of its length), ending around the chest
   (`front_lock`). The **second** goes back and contours the shoulder, glued to the back sheet. The
   distance between the two is the room for the shoulder. Front view: `art/hair/wavy/check_front.py`.
+- **The first and second stay together down the side of the head** and separate only at the shoulder
+  (`split_z` ~4.36): the first leaves the second over the top of the shoulder, to the front.
+- **The back must not reach the front of the head** (that room belongs to the fringe): thinner side
+  locks, the 5th about half of the first (0.32, 0.26, 0.22, 0.19, 0.16), so the line of roots ends
+  further back. Smooth the joint where each lock leaves the head over more points (blend `f/0.3`,
+  relax the last 5 head points, 60 passes).
 
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over
 the arms); side locks of different lengths; the 3-piece asymmetric fringe last (it even changes the lock).
