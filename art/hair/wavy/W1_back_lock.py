@@ -22,9 +22,13 @@ def wavy_back_lock(name, phi, width, tip_z, root_theta, *, wave=0.11, tone=2):
 
     def path(f):
         x = leave.x * (1.0 + 0.12 * math.sin(math.pi * f) - 0.15 * f)
-        if f > 0.5:  # the S: one full wave over the lower half, out then back in
-            x += wave * math.sin(2 * math.pi * (f - 0.5) / 0.5)
         y = leave.y + (y_end - leave.y) * math.sin(math.pi / 2 * f)
+        if f > 0.5:  # the S: one full wave over the lower half, out then back in
+            s = wave * math.sin(2 * math.pi * (f - 0.5) / 0.5)
+            if abs(phi) >= 179:   # the centre lock sits on the axis: it waves in depth, staying symmetric
+                y += s * 0.8
+            else:                 # locks off the axis wave sideways
+                x += s
         return Vector((x, y, leave.z + (tip_z - leave.z) * f))
 
     pts = head + [path(i / 10) for i in range(1, 11)]

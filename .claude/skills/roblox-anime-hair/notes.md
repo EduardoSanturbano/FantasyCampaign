@@ -92,6 +92,11 @@ Not yet practised; these contradict some "straight style" rules on purpose, beca
   from about half of the back length on, the locks gain an **S movement** (wavy style only).
 - From the back: **tips end at different heights** (movement); the split down the middle of the back
   makes the S shapes clearly visible.
+- Practised (`art/hair/wavy/W1_back_lock.py`): back lock with fold ~150, thick centre (~0.5) and thin
+  edge (~0.24) versions, soft arc in the upper half, one S over the lower half. Wide locks need a long
+  rounded root (`root_round` ~0.12) or the root looks like a square cap. **The centre back lock (on
+  the axis, not from the sides of the root line) must stay symmetric**: it waves in depth (seen from
+  the side), not sideways; only off-axis locks wave sideways.
 
 ## Coherence
 - Every part of one hairstyle must share the same character: **straight vs wavy, calm vs messy**.
