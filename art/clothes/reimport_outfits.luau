@@ -46,9 +46,13 @@ for _, model in SS:GetChildren() do
 		byBlender["Right" .. pair[3]] = if leftIsA then b else a
 	end
 
+	-- A piece that moved to another body part (e.g. a coat skirt now on the legs) borrows the
+	-- look of the same material elsewhere in the outfit.
 	local previous = {}
 	for _, p in old:GetChildren() do
-		previous[p.Name .. "|" .. tostring(p:GetAttribute("Piece"))] = p
+		local suffix = tostring(p:GetAttribute("Piece"))
+		previous[p.Name .. "|" .. suffix] = p
+		previous["*|" .. suffix] = previous["*|" .. suffix] or p
 	end
 
 	local folder = Instance.new("Folder")
@@ -57,7 +61,7 @@ for _, model in SS:GetChildren() do
 	for _, piece in pieces do
 		local bp, suffix = piece.Name:match("__(%w+)__(%w+)$")
 		local partName = PART_MAP[bp]
-		local ref = previous[partName .. "|" .. suffix]
+		local ref = previous[partName .. "|" .. suffix] or previous["*|" .. suffix]
 		if not ref then
 			table.insert(missing, piece.Name)
 			continue

@@ -43,7 +43,7 @@ for name, y, rot in (("Front", -0.6, -5), ("Back", 0.6, 5)):
 cloth("F3_Torso_Sash", col, "Torso", (2.22, 1.22), (2.2, 1.2), 0.3, offset=(0, 0, -0.86), mat=dark, slot="tertiary",
       folds=[("h", 0.016, 7.0, -0.15, 0.15)], cuts=5)
 plate("F3_Torso_SashKnot", col, "Torso", (0.22, 0.12, 0.24), offset=(-0.7, -0.64, -0.86), mat=dark, slot="tertiary", rot=(0, 15, 0))
-for i, (dx, h, r) in enumerate(((-0.74, 0.62, 5), (-0.58, 0.5, -7))):
+for i, (dx, h, r) in enumerate(((-0.74, 0.36, 5), (-0.58, 0.28, -7))):  # short: they sit over the thigh
     cloth(f"F3_Torso_SashTail{i}", col, "Torso", (0.16, 0.05), (0.14, 0.05), h, offset=(dx, -0.66, -0.98 - h / 2), mat=dark, slot="tertiary",
           folds=[("v", 0.01, 2.0, -h / 2, h / 2)], cuts=4, rot=(0, r, 0))
 

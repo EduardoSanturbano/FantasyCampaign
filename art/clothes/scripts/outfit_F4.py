@@ -47,17 +47,17 @@ plate("F4_Torso_WrapEdge", col, "Torso", (0.06, 0.07, 1.3), offset=(-0.32, -0.63
 shear(bpy.data.objects["F4_Torso_WrapEdge"], -0.45)
 for name, y, rot in (("Front", -0.6, -5), ("Back", 0.6, 5)):
     for s in (-1, 1):
-        cloth(f"F4_Torso_Flap{name}{'L' if s < 0 else 'R'}", col, "Torso", (0.98, 0.07), (0.98, 0.07), 0.5, offset=(s * 0.53, y, -1.22), mat=ash, slot="primary",
-              folds=[("v", 0.015, 2.0, -0.25, 0.25)], cuts=4, rot=(rot, 0, 0))
+        cloth(f"F4_Torso_Flap{name}{'L' if s < 0 else 'R'}", col, "Torso", (0.98, 0.07), (0.98, 0.07), 0.32, offset=(s * 0.53, y, -1.13), mat=ash, slot="primary",
+              folds=[("v", 0.015, 2.0, -0.16, 0.16)], cuts=4, rot=(rot, 0, 0))
 # Two wide leather belts
 for i, (z, r) in enumerate(((-0.62, 0), (-0.86, 5))):
     cloth(f"F4_Torso_Belt{i}", col, "Torso", (2.2, 1.2), (2.2, 1.2), 0.13, offset=(0, 0, z), mat=charcoal, slot="fixed",
           folds=[], noise_amp=0.003, cuts=4, rot=(0, r, 0))
     plate(f"F4_Torso_Buckle{i}", col, "Torso", (0.14, 0.05, 0.16), offset=(-0.35 + i * 0.7, -0.62, z + i * 0.03), mat=cold, slot="secondary", rot=(0, r, 0))
 
-# --- Cloak hanging down the back to the knee ------------------------------------------------
-cloth("F4_Torso_Cloak", col, "Torso", (2.5, 0.08), (2.3, 0.08), 2.8, offset=(0, 0.68, -0.4), mat=cold, slot="secondary",
-      folds=[("v", 0.04, 1.3, -1.4, 1.4), ("h", 0.01, 0.8, -1.4, 0.0)], cuts=12, rot=(4, 0, 0))
+# --- Short cloak down the back to the hip (mobility rule: no back panel past the hip) ---------
+cloth("F4_Torso_Cloak", col, "Torso", (2.5, 0.08), (2.3, 0.08), 2.35, offset=(0, 0.68, -0.175), mat=cold, slot="secondary",
+      folds=[("v", 0.04, 1.3, -1.17, 1.17), ("h", 0.01, 0.8, -1.17, 0.0)], cuts=12, rot=(4, 0, 0))
 
 # --- Fur collar over the shoulders: a flat base hidden under angular tufts -------------------
 cloth("F4_Torso_FurBase", col, "Torso", (4.24, 1.42), (4.1, 1.3), 0.4, offset=(0, 0, 0.9), mat=fur, slot="accent",
