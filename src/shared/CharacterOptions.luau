@@ -3,7 +3,7 @@
 -- character) and client (menus). Options are referenced by their string `id`, which is
 -- what gets saved, so ids must never be renamed once players have saved them.
 --
--- Faces and facial hair are our own decals (art/faces/generate_faces.py). A face is three
+-- Faces and facial hair are our own decals (art/faces/generate_faces.py, bold ink for distance). A face is three
 -- stacked images: base (eye whites), iris (white, tinted with the eye color) and ink.
 -- Facial hair is a white decal tinted with the hair color.
 -- Hair is still Roblox-made catalog items used as placeholders until the Blender hair
@@ -83,18 +83,18 @@ local function face(id: string, name: string, bodyTypes: { string }, base: numbe
 end
 
 CharacterOptions.Faces = {
-	face("M_Stoic", "Estoico", MASC, 86110178391257, 133200199979012, 116460105675953),
-	face("M_Resolute", "Resoluto", MASC, 115476697670069, 121140959923603, 86531578629503),
-	face("M_Wanderer", "Andarilho", MASC, 115275557258533, 130995744909769, 126220386032586),
-	face("M_Youthful", "Jovem", MASC, 88852902117905, 72900987978396, 86278749529160),
-	face("M_Keen", "Afiado", MASC, 82293391899252, 96968430837781, 122826636170075),
-	face("M_Broad", "Largo", MASC, 93077591322638, 95952679402491, 116284768287606),
-	face("F_Serene", "Serena", FEM, 70820633428961, 108271871573765, 117166861654058),
-	face("F_Resolute", "Resoluta", FEM, 84980372382910, 119963179668329, 83742416324678),
-	face("F_Melancholic", "Melancólica", FEM, 104267265912393, 102238268465125, 113841849001847),
-	face("F_Bright", "Viva", FEM, 76196807896810, 89906099570049, 72776804039826),
-	face("F_Fox", "Raposa", FEM, 103231214734750, 85716570694327, 122892389062711),
-	face("F_Gentle", "Gentil", FEM, 138357619511661, 79190492162685, 82148040598992),
+	face("M_Stoic", "Estoico", MASC, 86110178391257, 133200199979012, 119324786981484),
+	face("M_Resolute", "Resoluto", MASC, 115476697670069, 121140959923603, 127627823090519),
+	face("M_Wanderer", "Andarilho", MASC, 115275557258533, 130995744909769, 79377886137427),
+	face("M_Youthful", "Jovem", MASC, 88852902117905, 72900987978396, 73683333071779),
+	face("M_Keen", "Afiado", MASC, 82293391899252, 96968430837781, 135754958509663),
+	face("M_Broad", "Largo", MASC, 93077591322638, 95952679402491, 75450972701382),
+	face("F_Serene", "Serena", FEM, 70820633428961, 108271871573765, 85850518440996),
+	face("F_Resolute", "Resoluta", FEM, 84980372382910, 119963179668329, 134752890103558),
+	face("F_Melancholic", "Melancólica", FEM, 104267265912393, 102238268465125, 111037301334232),
+	face("F_Bright", "Viva", FEM, 76196807896810, 89906099570049, 120716810551956),
+	face("F_Fox", "Raposa", FEM, 103231214734750, 85716570694327, 110120449828296),
+	face("F_Gentle", "Gentil", FEM, 138357619511661, 79190492162685, 78556868729979),
 } :: { StyleOption }
 
 -- Multiplied over the white iris layer (Decal.Color3).
@@ -122,10 +122,10 @@ CharacterOptions.Hair = {
 -- Facial hair decals, tinted with the hair color.
 CharacterOptions.Beards = {
 	{ id = "None", name = "Nenhuma" },
-	{ id = "Stubble", name = "Por fazer", image = 83355368429524, bodyTypes = MASC },
-	{ id = "Wanderer", name = "Andarilho", image = 136551537445251, bodyTypes = MASC },
-	{ id = "Goatee", name = "Cavanhaque", image = 135353297052435, bodyTypes = MASC },
-	{ id = "Moustache", name = "Bigode", image = 88168239962378, bodyTypes = MASC },
+	{ id = "Stubble", name = "Por fazer", image = 97938003629268, bodyTypes = MASC },
+	{ id = "Wanderer", name = "Andarilho", image = 85421570023964, bodyTypes = MASC },
+	{ id = "Goatee", name = "Cavanhaque", image = 97068011186942, bodyTypes = MASC },
+	{ id = "Moustache", name = "Bigode", image = 98418331208983, bodyTypes = MASC },
 } :: { StyleOption }
 
 -- Casual outfits modeled in Blender (art/clothes). Their pieces live in

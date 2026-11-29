@@ -18,6 +18,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 SVG_DIR = ROOT / "svg"
 PNG_DIR = ROOT / "png"
+# Copies for upload live in the folder approved for Open Cloud uploads.
+UPLOAD_DIR = ROOT.parent / "clothes" / "export" / "faces"
+
+# Line weight multipliers. Roblox shows a reduced (mipmapped) copy of the decal when the head
+# is small on screen, so lines must be bold enough to survive that downscale.
+INK_WEIGHT = 1.8
+HAIR_WEIGHT = 1.5
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 
 SIZE = 512
@@ -70,6 +77,7 @@ def stroke(points, width, taper=(0.4, 0.4), color=INK, opacity=1.0, samples=48) 
             f = (t / a) ** 0.65
         if b > 0 and t > 1 - b:
             f = min(f, ((1 - t) / b) ** 0.65)
+        w *= INK_WEIGHT if color == INK else (HAIR_WEIGHT if color == "#ffffff" else 1.0)
         half = max(w * f / 2, 0.25)
         left.append((x + nx * half, y + ny * half))
         right.append((x - nx * half, y - ny * half))
@@ -175,7 +183,7 @@ def eye(f: Face, side: int) -> tuple[str, str, str]:
     parts = [
         clip,
         f'<g clip-path="url(#{clip_id})">'
-        f'<circle cx="{iris_x:.1f}" cy="{iris_y:.1f}" r="{r:.1f}" fill="none" stroke="{INK}" stroke-opacity="0.7" stroke-width="1.6"/>'
+        f'<circle cx="{iris_x:.1f}" cy="{iris_y:.1f}" r="{r:.1f}" fill="none" stroke="{INK}" stroke-opacity="0.75" stroke-width="2.8"/>'
         f'<circle cx="{iris_x:.1f}" cy="{iris_y:.1f}" r="{r * f.pupil_scale:.1f}" fill="#0d0908"/>'
         f'<circle cx="{iris_x - side * r * 0.35:.1f}" cy="{iris_y - r * 0.4:.1f}" r="{r * 0.2:.1f}" fill="#f4efe8"/>'
         # shadow of the upper lid on the eyeball
@@ -513,6 +521,11 @@ def main():
     with ThreadPoolExecutor(6) as pool:
         for name in pool.map(run, jobs):
             print("rendered", name)
+
+    import shutil
+    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    for png in PNG_DIR.glob("*.png"):
+        shutil.copy2(png, UPLOAD_DIR / png.name)
 
 
 if __name__ == "__main__":
