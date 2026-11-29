@@ -34,8 +34,10 @@ def profile_point(theta_deg, gap):
 
 
 # one smooth crescent: over the top, around the forehead corner, down the front
-THETAS = [6, 28, 50, 68, 84, 98, 108]
-XS = [0.02, 0.05, 0.09, 0.13, 0.15, 0.14, 0.11]   # bows sideways and closes back (crescent)
+THETAS = [6, 28, 50, 68, 84, 96, 103]
+# one gentle sideways arc whose curvature fades toward the tip; no extra bend at the end (the old
+# "closing hook" left the very tip crooked)
+XS = [0.02, 0.05, 0.085, 0.115, 0.135, 0.145, 0.148]
 pts = []
 for th, x in zip(THETAS, XS):
     p = profile_point(th, GAP)

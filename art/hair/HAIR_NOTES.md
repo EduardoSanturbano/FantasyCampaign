@@ -9,6 +9,8 @@ Read before modeling any hair.
 - **Never straight, and mostly a single curve: a crescent moon (C), not an S.** The tip may hook,
   but always continuing the same curve, never against the direction of travel. (The early S sketch
   was about "not straight", not about the S itself.)
+- **No extra bend at the very end.** The tip just continues the lock's curve, with the curvature
+  fading out; a last "closing hook" (leftover of the S idea) makes the tip look crooked.
 - Side locks: a parenthesis-shaped crescent; even width, both edges curving the same way, the tip
   curling inward toward the face at the bottom. Not a V with one straight edge.
 - **Cross-section is a V-folded plank (chevron), not a round tube** (`chevron=0.45`): even thickness,
