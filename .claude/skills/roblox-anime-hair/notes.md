@@ -81,6 +81,18 @@ Build both sides mirrored (left = right). It keeps the design readable while we 
 - Long straight feminine (Akame-style) goes past the waist, to the top of the thighs.
 - When the user only points out a mismatch, do not change approved parts on your own; ask first.
 
+## Reference study: long wavy, voluminous, asymmetric (catalog hair, user's analysis)
+Not yet practised; these contradict some "straight style" rules on purpose, because the style differs.
+- Mostly one color in the catalog (the Teto texture is the exception); movement and shape carry it.
+- **Lots of movement**: waves all along, especially in the back.
+- **Asymmetric**: the fringe is split into 3 pieces; side locks of different lengths.
+- From the top: the hair leaves a **root line (a part line), not a single point**; the fold is
+  **wider (less folded)**; **centre locks are much thicker** than the ones at the edges.
+- From the side: the hair **contours the elbow space** (respects it instead of passing through);
+  from about half of the back length on, the locks gain an **S movement** (wavy style only).
+- From the back: **tips end at different heights** (movement); the split down the middle of the back
+  makes the S shapes clearly visible.
+
 ## Coherence
 - Every part of one hairstyle must share the same character: **straight vs wavy, calm vs messy**.
   Valid parts can clash: the calm straight L7 fringe and the wavy L8 side locks are each fine but
