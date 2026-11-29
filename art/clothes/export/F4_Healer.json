@@ -1,0 +1,93 @@
+{
+ "F4_Healer__Torso__Linen": {
+  "part": "Torso",
+  "slot": "secondary",
+  "fabric": "linen",
+  "color": "#b4aa92",
+  "tris": 3826
+ },
+ "F4_Healer__Torso__Mulberry": {
+  "part": "Torso",
+  "slot": "primary",
+  "fabric": "wool",
+  "color": "#5e4e58",
+  "tris": 5328
+ },
+ "F4_Healer__Torso__Leather": {
+  "part": "Torso",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#42322a",
+  "tris": 1488
+ },
+ "F4_Healer__LeftArm__Mulberry": {
+  "part": "Left Arm",
+  "slot": "primary",
+  "fabric": "wool",
+  "color": "#5e4e58",
+  "tris": 972
+ },
+ "F4_Healer__LeftArm__Linen": {
+  "part": "Left Arm",
+  "slot": "secondary",
+  "fabric": "linen",
+  "color": "#b4aa92",
+  "tris": 1884
+ },
+ "F4_Healer__LeftArm__Leather": {
+  "part": "Left Arm",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#42322a",
+  "tris": 300
+ },
+ "F4_Healer__RightArm__Mulberry": {
+  "part": "Right Arm",
+  "slot": "primary",
+  "fabric": "wool",
+  "color": "#5e4e58",
+  "tris": 972
+ },
+ "F4_Healer__RightArm__Linen": {
+  "part": "Right Arm",
+  "slot": "secondary",
+  "fabric": "linen",
+  "color": "#b4aa92",
+  "tris": 1884
+ },
+ "F4_Healer__RightArm__Leather": {
+  "part": "Right Arm",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#42322a",
+  "tris": 300
+ },
+ "F4_Healer__LeftLeg__Dark": {
+  "part": "Left Leg",
+  "slot": "fixed",
+  "fabric": "wool",
+  "color": "#48423e",
+  "tris": 2172
+ },
+ "F4_Healer__LeftLeg__Leather": {
+  "part": "Left Leg",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#42322a",
+  "tris": 1272
+ },
+ "F4_Healer__RightLeg__Dark": {
+  "part": "Right Leg",
+  "slot": "fixed",
+  "fabric": "wool",
+  "color": "#48423e",
+  "tris": 2172
+ },
+ "F4_Healer__RightLeg__Leather": {
+  "part": "Right Leg",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#42322a",
+  "tris": 1272
+ }
+}

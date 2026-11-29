@@ -40,6 +40,13 @@ reached the game.
 5. Export: `export_outfit.py`. Anchors are 0.04-unit cubes; detail pieces must be bigger than 0.06
    on some axis or they get mistaken for anchors.
 
+## Mythic archive
+
+Outfits kept for later as rare/mythic rewards (not in the creator):
+- **F4_Exile** (winter, fur collar): script `scripts/mythic_F4_Exile.py`, GLB and renders in `mythic/`,
+  model asset 115819395290837, in-place copy at ServerStorage/ArchivedOutfits/F4_Exile.
+- M3 Aristocrat (old design): `scripts/archive_aristocrat.py`.
+
 ## Getting it into Roblox
 
 - New outfit: POST a Model asset, insert it, run the full import with `export/meta.lua`.

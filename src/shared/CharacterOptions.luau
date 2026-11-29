@@ -142,7 +142,8 @@ CharacterOptions.Outfits = {
 	{ id = "F1_Miller", name = "Moleira", bodyTypes = FEM, primary = Color3.fromHex("#5e6248"), secondary = Color3.fromHex("#b0a68e") },
 	{ id = "F2_Scout", name = "Batedora", bodyTypes = FEM, primary = Color3.fromHex("#767a68"), secondary = Color3.fromHex("#604d3c") },
 	{ id = "F3_Brawler", name = "Brigona", bodyTypes = FEM, primary = Color3.fromHex("#6c4e3a"), secondary = Color3.fromHex("#a69a82") },
-	{ id = "F4_Exile", name = "Exilada", bodyTypes = FEM, primary = Color3.fromHex("#747370"), secondary = Color3.fromHex("#586068") },
+	{ id = "F4_Healer", name = "Curandeira", bodyTypes = FEM, primary = Color3.fromHex("#5e4e58"), secondary = Color3.fromHex("#b4aa92") },
+	-- F4_Exile ("Exilada", winter) is archived in ServerStorage/ArchivedOutfits as a future mythic reward.
 } :: { any }
 
 CharacterOptions.Shirts = {

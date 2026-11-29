@@ -4,7 +4,7 @@ $blender = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
 $dir = $PSScriptRoot
 $outfits = @(
     @('outfit_M1', 'M1_Worker'), @('outfit_M2', 'M2_Shepherd'), @('outfit_M3', 'M3_Veteran'), @('outfit_M4', 'M4_Pilgrim'),
-    @('outfit_F1', 'F1_Miller'), @('outfit_F2', 'F2_Scout'), @('outfit_F3', 'F3_Brawler'), @('outfit_F4', 'F4_Exile')
+    @('outfit_F1', 'F1_Miller'), @('outfit_F2', 'F2_Scout'), @('outfit_F3', 'F3_Brawler'), @('outfit_F4', 'F4_Healer')
 )
 foreach ($o in $outfits) {
     & $blender -b "$dir\casual_outfits.blend" --python "$dir\run_outfit.py" -- $o[0] $o[1] 2>&1 | Select-String "DONE|Traceback|Error"
