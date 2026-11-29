@@ -192,22 +192,65 @@ wavy_back_lock(col, MAT, "W3_C", 180, 0.62, 1.95, 30, wave=0.38, tone=2)   # wid
 C = bpy.data.objects["W3_C"]
 bpy.context.view_layer.update()
 
+def front_lock(name, y_root, phi_dir, width, tip_z, tone, gap_extra=0.0):
+    """The most forward of the five side locks joins the SIDE lock: it is not glued to the next one
+    (it breaks the uniformity on purpose). From the line it crosses the head like the other bands,
+    then falls IN FRONT of the shoulder and narrows to a point; the gap between it and the next lock
+    (which goes back around the shoulder) is the room for the shoulder."""
+    side = 1 if phi_dir < 180 else -1
+    gap = wing_gap(width, WAVY_FOLD) + 0.02 + gap_extra
+    leave = ray_leave(y_root, phi_dir, gap)
+    d = Vector((leave.x, leave.y - y_root)).normalized()
+    start = Vector((0.0, y_root)) - d * (width * 0.9)
+    head = []
+    for i in range(9):
+        u = math.sin(math.pi / 2 * i / 8)
+        x, y = start.x + (leave.x - start.x) * u, start.y + (leave.y - start.y) * u
+        g = gap - 0.03 * (1 - smooth(u / 0.25))
+        head.append(Vector((x, y, dome_z(x, y, g) if i < 8 else leave.z)))
+    # down the side of the head, then forward over the shoulder to lie in front of it
+    fall = []
+    for i in range(1, 25):
+        f = i / 24
+        z = leave.z + (tip_z - leave.z) * f
+        fwd = smooth(f / 0.45)                             # in front of the torso by the shoulder
+        x = leave.x * (1.0 + 0.06 * math.sin(math.pi * f)) - side * 0.1 * fwd + side * 0.05 * math.sin(math.pi * 1.5 * f)
+        y = leave.y + (-0.72 - leave.y) * fwd
+        fall.append(Vector((abs(x) * side, y, z)))
+    pts = relax(head + fall, len(head) - 3, passes=30)
+
+    def profile(t):   # full width at the cut, then narrows gradually to a point (side-lock shape)
+        return 1.0 if t < 0.35 else math.cos(math.pi / 2 * (t - 0.35) / 0.65) ** 0.9
+
+    ob = strand(name, col, MAT, pts, width, thick=0.022, fold=WAVY_FOLD, width_profile=profile,
+                segs=120, tone=tone)
+    cut_at_line(ob, side)
+    return ob
+
+
 # 2. then outward, two at a time (one each side), each glued to the previous pair.
 # Over the head: the crown pair heads back from the crown; the bands go sideways and a little back
 # from the centre line, parallel, side by side (W2 rules).
-# (root y on the line, heading, width, tone); widths go down outward
+# (root y on the line, heading, width, tone); widths go down outward. The last (most forward) pair
+# is NOT glued: it joins the side locks in front of the shoulders; the one before it goes back
+# around the shoulders.
 PAIRS = [(0.40, 142, 0.36, 3), (0.22, 116, 0.30, 1), (None, 116, 0.27, 2), (None, 116, 0.24, 3),
-         (None, 116, 0.22, 1)]
-TIPS_R = [2.15, 2.32, 2.47, 2.63, 2.8]   # outer pairs a little shorter, uneven, not mirrored
-TIPS_L = [2.08, 2.26, 2.42, 2.57, 2.72]
+         (None, 116, 0.24, 1)]
+TIPS_R = [2.15, 2.32, 2.47, 2.63, 3.05]   # outer pairs a little shorter, uneven, not mirrored
+TIPS_L = [2.08, 2.26, 2.42, 2.57, 3.18]
 
 prev_r, prev_l, y = C, C, None
 for k, (yr, heading, w, tone) in enumerate(PAIRS):
     if yr is None:   # bands side by side on top: spacing from the two half-widths across the band
         yr = y - (PAIRS[k - 1][2] + w) / 2 * 0.88 / math.sin(math.radians(heading))
     y = yr
+    g = 0.006 * (k % 2)
+    if k == len(PAIRS) - 1:
+        front_lock(f"W3_R{k}", yr, heading, w, TIPS_R[k], tone, gap_extra=g)
+        front_lock(f"W3_L{k}", yr, 360 - heading, w, TIPS_L[k], (tone + 1) % 4, gap_extra=g + 0.003)
+        break
     er, el = Edge(prev_r, 1), Edge(prev_l, -1)
-    prev_r = glued_lock(f"W3_R{k}", yr, heading, w, TIPS_R[k], tone, er, gap_extra=0.006 * (k % 2))
+    prev_r = glued_lock(f"W3_R{k}", yr, heading, w, TIPS_R[k], tone, er, gap_extra=g)
     prev_l = glued_lock(f"W3_L{k}", yr, 360 - heading, w, TIPS_L[k], (tone + 1) % 4, el,
-                        gap_extra=0.006 * (k % 2) + 0.003)
+                        gap_extra=g + 0.003)
     bpy.context.view_layer.update()

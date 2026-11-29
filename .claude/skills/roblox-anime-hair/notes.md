@@ -237,8 +237,12 @@ outward and uneven, not mirrored (a lock ending below its neighbour would lose i
 - Tried: making each glued lock face away from the sheet (kit `out_hint` now takes a function) instead
   of away from the head: it twisted the joints at the head and pulled the strips apart. Back to the
   default facing.
-- Open: the two outer pairs leave the head at its sides and twist on the way behind the shoulders
-  (spikes from above, layered edges at the sides): that is the side / elbow area, next.
+- **The shoulder** (the user's sketch on the reference): of the five locks on each side, the **most
+  forward one joins the SIDE lock**: it is NOT glued to the next one (it breaks the uniformity on
+  purpose), crosses the head like the other bands, then falls **in front of the shoulder** and narrows
+  to a point (full width at the cut, narrowing from ~35% of its length), ending around the chest
+  (`front_lock`). The **second** goes back and contours the shoulder, glued to the back sheet. The
+  distance between the two is the room for the shoulder. Front view: `art/hair/wavy/check_front.py`.
 
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over
 the arms); side locks of different lengths; the 3-piece asymmetric fringe last (it even changes the lock).
