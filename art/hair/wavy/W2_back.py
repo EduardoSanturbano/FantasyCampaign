@@ -35,7 +35,7 @@ S_TOP, S_LEN = 3.8, 1.75   # the S lives at the same HEIGHTS for every lock (abo
 def straight_profile(t):
     """The other locks are NOT peanuts (repeated peanuts slide into each other): uniform width,
     the root opening quickly at the line, shortening only at the tip, where the locks separate."""
-    root = 0.8 + 0.2 * smooth(t / 0.025)   # opens within ~0.08 of the line (t is over the whole lock)
+    root = 1.0   # NOT thin at the start: full width, the root is a CUT along the line
     tip = 1.0 if t < 0.84 else math.cos(math.pi / 2 * (t - 0.84) / 0.16) ** 0.8
     return root * tip
 
@@ -64,7 +64,19 @@ def ray_leave(y_root, phi_dir, gap):
     return Vector((d.x * s, y_root + d.y * s, HAIR_DOME_C.z))
 
 
-def line_lock(name, row, y_root, phi_dir, width, tip_z, tone, wave=0.34):
+def cut_at_line(ob, side):
+    """Make the lock past the line, then cut it along the line (the plane x = 0): the root is the
+    cut, and the two locks of a pair fit edge to edge there (the user's 'corte' / 'encaixe')."""
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-5,
+                           plane_co=(0, 0, 0), plane_no=(side, 0, 0), clear_inner=True)
+    bm.to_mesh(ob.data)
+    bm.free()
+
+
+def line_lock(name, row, y_root, phi_dir, width, tip_z, tone, hang_phi, wave=0.34):
     """Root on the centre line at y_root, then a STRAIGHT ray in plan (seen from above) to where it
     leaves the head; uniform width; no overlap with the neighbours. The root starts a little sunk
     (the small depression where each lock begins)."""
@@ -72,20 +84,28 @@ def line_lock(name, row, y_root, phi_dir, width, tip_z, tone, wave=0.34):
     gap = lock_gap(row, width) + (0.003 if side < 0 else 0.0)
     leave = ray_leave(y_root, phi_dir, gap)
     head = []
+    d = (Vector((leave.x, leave.y - y_root))).normalized()
+    start = Vector((0.0, y_root)) - d * (width * 0.9)   # begins past the line; cut there later
     for i in range(9):
         u = math.sin(math.pi / 2 * i / 8)              # denser where the dome turns down
-        # starts a touch past the line, so the two locks of a pair close the notch where they meet
-        x0 = -0.05 * (1 if leave.x > 0 else -1)
-        x, y = x0 + (leave.x - x0) * u, y_root + (leave.y - y_root) * u
+        x, y = start.x + (leave.x - start.x) * u, start.y + (leave.y - start.y) * u
         g = gap - 0.03 * (1 - smooth(u / 0.25))        # the depression at the root
         head.append(Vector((x, y, dome_z(x, y, g) if i < 8 else leave.z)))
     y_end = max(leave.y, HANG_Y)
-    # the space is gained outward AND back (behind the arm), so from above the lower part shows
-    out_dir = Vector((leave.x * 0.55, max(leave.y, 0.0) + 0.35, 0)).normalized()
+    # the space is gained mostly BACK, the same direction for every lock (a shared shift keeps the
+    # sheet glued; radial pushes fanned the locks apart), with a little outward; behind the arm
+    out_dir = Vector((leave.x * 0.25, 1.0, 0)).normalized()
+
+    leave_phi = math.atan2(leave.x, -leave.y)
 
     def path(f):
         x = leave.x * (1.0 + 0.12 * math.sin(math.pi * f) - 0.15 * f)
         y = leave.y + (y_end - leave.y) * math.sin(math.pi / 2 * f)
+        # glued: right after leaving the head each lock slides to its place in the hanging sheet,
+        # edge to edge with its neighbours (the tops leave the head at uneven spacings)
+        r = math.hypot(x, y)
+        a = leave_phi + (math.radians(hang_phi) - leave_phi) * smooth(f / 0.3)
+        x, y = r * math.sin(a), -r * math.cos(a)
         z = leave.z + (tip_z - leave.z) * f
         p = Vector((x, y, z))
         k = (S_TOP - z) / S_LEN                      # shared heights: every lock waves in step
@@ -99,8 +119,9 @@ def line_lock(name, row, y_root, phi_dir, width, tip_z, tone, wave=0.34):
     print("LOCK", name, "root y", round(y_root, 3), "leaves at phi",
           round(math.degrees(math.atan2(leave.x, -leave.y)), 1))
     pts = head + [path(i / 20) for i in range(1, 21)]
-    strand(name, col, MAT, pts, width, thick=0.022, fold=WAVY_FOLD, width_profile=straight_profile,
-           segs=120, tone=tone)
+    ob = strand(name, col, MAT, pts, width, thick=0.022, fold=WAVY_FOLD, width_profile=straight_profile,
+                segs=120, tone=tone)
+    cut_at_line(ob, side)
 
 
 def place_roots(rows, y_first, overlap=0.95):
@@ -127,14 +148,23 @@ BANDS = [(0.28, 1), (0.25, 2), (0.23, 3), (0.21, 1)]
 TIPS_R = [2.18, 2.02, 2.36, 2.2, 2.55]   # different heights, and different on each side
 TIPS_L = [2.08, 2.3, 2.12, 2.45, 2.38]
 
+# where each lock hangs: edge to edge around the back, outward from the centre lock (~20% overlap: the folded wings leave slits)
+R_HANG = 0.8
+hang, edge = [], 180 - math.degrees(0.25 * 0.7 / R_HANG)
+for w in [CROWN[2]] + [b[0] for b in BANDS]:
+    c = edge - math.degrees(w / 2 * 0.78 / R_HANG)
+    hang.append(c)
+    edge = c - math.degrees(w / 2 * 0.78 / R_HANG)
+print("HANG", [round(h, 1) for h in hang])
+
 y, h, w, tone = CROWN
-line_lock("W2_R0", 0, y, h, w, TIPS_R[0], tone)
-line_lock("W2_L0", 0, y, 360 - h, w, TIPS_L[0], (tone + 1) % 4)
+line_lock("W2_R0", 0, y, h, w, TIPS_R[0], tone, hang[0])
+line_lock("W2_L0", 0, y, 360 - h, w, TIPS_L[0], (tone + 1) % 4, -hang[0])
 y = 0.22
 s = math.sin(math.radians(HEADING))
 for k, (w, tone) in enumerate(BANDS, start=1):
     if k > 1:
         y -= (BANDS[k - 2][0] + w) / 2 * 0.88 / s    # touching: the bands meet the head edge at a
                                                      # slant, so they need a little more cover there
-    line_lock(f"W2_R{k}", k, y, HEADING, w, TIPS_R[k], tone)
-    line_lock(f"W2_L{k}", k, y, 360 - HEADING, w, TIPS_L[k], (tone + 1) % 4)
+    line_lock(f"W2_R{k}", k, y, HEADING, w, TIPS_R[k], tone, hang[k])
+    line_lock(f"W2_L{k}", k, y, 360 - HEADING, w, TIPS_L[k], (tone + 1) % 4, -hang[k])

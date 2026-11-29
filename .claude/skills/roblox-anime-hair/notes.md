@@ -162,9 +162,14 @@ study `art/hair/wavy/W1_back_lock.py`)
   gaps toward the edge. Spacing along the line = width / sin(heading), a bit tighter (x0.88) because
   the bands meet the head's edge at a slant and need more cover when they turn down. **No band
   overlaps another**; each starts a little sunk (`-0.03` at the root: the small depression where it
-  begins), so the bands read as steps. The two locks of a pair start a touch past the line (they
-  cross, no notch at the apex). The root opens within ~0.08 (t is over the whole lock: a 10% ramp
-  was half the top of the head and made the bands look like lenses).
+  begins), so the bands read as steps.
+- **The root is a CUT, not a thin start** (the user's "corte / encaixe" sketch): the lock has its full
+  width from the very start. Build it starting past the line, then cut it along the line (bisect at the
+  plane x = 0, `cut_at_line`); the cut edges of the left and right locks fit edge to edge on the line.
+- **Glued while hanging**: after leaving the head each lock slides to its place in the hanging sheet
+  (`hang_phi`, edge to edge around the back with ~20% overlap, since the folded wings leave slits), and
+  the space is gained in a SHARED direction (mostly back, a little outward): radial pushes fanned the
+  locks apart along their length. Only the tips separate (taper + flick).
 - **Crown pair** (the bigger V around the centre lock's small one): straight locks from the crown,
   beside the centre lock, heading back (`CROWN`: y 0.4, heading 142, width 0.42). Then the bands,
   thickest next to the crown (0.28 down to 0.21).
@@ -190,7 +195,9 @@ study `art/hair/wavy/W1_back_lock.py`)
   S gained too little space (invisible from above). Then every lock was a copy of the centre
   peanut, each with its own S: they slid into each other and looked loose (the user's "estranheza").
   Then the roots still came out one inside the other on the line and the locks curved over the top
-  (radial paths over the dome); the user drew straight green lines over the reference.
+  (radial paths over the dome); the user drew straight green lines over the reference. Then the
+  bands started thin (a root opening) instead of cut, and the hanging locks spread apart along their
+  length (each gained space in its own radial direction).
 
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over
 the arms); side locks of different lengths; the 3-piece asymmetric fringe last (it even changes the lock).
