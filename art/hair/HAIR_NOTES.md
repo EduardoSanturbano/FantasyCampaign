@@ -15,6 +15,10 @@ Read before modeling any hair.
   a crease down the middle, sharp edges along the length. Round/cupped smooth sections look like
   toothpaste or modelling clay. (Source: the user's reference video of a hair artist using a Bezier
   curve with a V bevel profile.)
+- Better still, the user's sketch: **a sheet of paper folded down the middle** (`fold=115`): two flat
+  faces meeting at a ridge, thin and even, keeping its width like a strip, then closing to a point.
+- A lock that goes over the top and down the front must be **one continuous curve**; building the
+  top part and the falling part separately leaves an "elbow" where they meet.
 - The **thickness must taper with the width** and close at the tip. A constant thickness leaves a
   backward "fin" at every tip that looks folded/deformed wherever the tip hooks.
 - The width direction must not flip between segments where a lock bends sharply (twisted tips).
