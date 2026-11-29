@@ -17,6 +17,11 @@ Read before modeling any hair.
   curve with a V bevel profile.)
 - Better still, the user's sketch: **a sheet of paper folded down the middle** (`fold=115`): two flat
   faces meeting at a ridge, thin and even, keeping its width like a strip, then closing to a point.
+- With a fold, the wings slope back toward the head: place the ridge at least
+  `half-width * sin((180 - fold) / 2) + 0.035` off the skin, measured on the real (rounded-square)
+  head surface, or the lock sinks into the head (`hair_L6.py: profile_point`).
+- Keep locks narrow (~0.2 on a 1.2 head) and taper from early (~20% of the length) so the change
+  from wide to thin is gradual; a strip that stays wide and then closes fast looks abrupt.
 - A lock that goes over the top and down the front must be **one continuous curve**; building the
   top part and the falling part separately leaves an "elbow" where they meet.
 - The **thickness must taper with the width** and close at the tip. A constant thickness leaves a
