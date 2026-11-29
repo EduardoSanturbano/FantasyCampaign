@@ -46,8 +46,14 @@ local ROW_HEIGHT = 84
 local LABEL_Y = 8 -- row label position
 local CONTROL_Y = 38 -- buttons/swatches position
 local CONTROL = 34 -- button/swatch size
-local CAMERA_DISTANCE = 10
 local CAMERA_HEIGHT = 0.5
+-- Camera distance: full body when far, the face fills the view when near. Editing a head
+-- option moves the camera in; the mouse wheel zooms freely between the two.
+local FAR_DISTANCE = 10
+local NEAR_DISTANCE = 3.2
+local ZOOM_STEP = 1.2
+local ZOOM_SPEED = 6 -- how fast the camera eases toward its target distance
+local HEAD_FIELDS = { face = true, eyeColor = true, hair = true, hairColor = true, beard = true }
 local DRAG_SENSITIVITY = 0.01 -- radians per pixel
 
 local CharacterCreator = {}
@@ -142,7 +148,10 @@ function CharacterCreator.Open(initial: Appearance)
 		end
 	end
 
+	local targetDistance = FAR_DISTANCE
+
 	local function update(field: string, value: any)
+		targetDistance = if HEAD_FIELDS[field] then NEAR_DISTANCE else FAR_DISTANCE
 		local updated = table.clone(appearance) :: any
 		updated[field] = value
 		appearance = CharacterOptions.Sanitize(updated)
@@ -248,7 +257,8 @@ function CharacterCreator.Open(initial: Appearance)
 
 		if row.kind == "style" or row.kind == "body" then
 			local hasColor = row.colorField ~= nil
-			local rightInset = if hasColor then 8 + CONTROL + 8 else 8
+			local swatchCount = (if hasColor then 1 else 0) + (if row.colorField2 then 1 else 0)
+			local rightInset = 8 + swatchCount * (CONTROL + 6) + (if swatchCount > 0 then 2 else 0)
 
 			local prev = button("‹")
 			prev.FontFace = THEME.arrowFont
@@ -271,23 +281,32 @@ function CharacterCreator.Open(initial: Appearance)
 			value.TextTruncate = Enum.TextTruncate.AtEnd
 			value.Parent = frame
 
-			local swatch: TextButton? = nil
+			-- Color swatches at the right end of the row (one, or two for outfit main + details);
+			-- each opens its own palette under the row.
+			local swatches: { { button: TextButton, field: string, second: boolean } } = {}
+			local colorFields = {}
+			if row.colorField2 then
+				table.insert(colorFields, { row.colorField2, true })
+			end
 			if hasColor then
-				local colorField = row.colorField :: string
+				table.insert(colorFields, { row.colorField, false })
+			end
+			for i, entry in colorFields do
+				local colorField, second = entry[1] :: string, entry[2] :: boolean
 				local s = Instance.new("TextButton")
-				s.Name = "Color"
+				s.Name = if second then "Color2" else "Color"
 				s.Text = ""
 				s.AutoButtonColor = false
 				s.AnchorPoint = Vector2.new(1, 0)
-				s.Position = UDim2.new(1, -8, 0, CONTROL_Y)
+				s.Position = UDim2.new(1, -8 - (swatchCount - i) * (CONTROL + 6), 0, CONTROL_Y)
 				s.Size = UDim2.new(0, CONTROL, 0, CONTROL)
 				corner(s, 4)
 				stroke(s, THEME.gold, 1.5)
 				s.Parent = frame
-				swatch = s
+				table.insert(swatches, { button = s, field = colorField, second = second })
 
 				local palette = makePalette(parent, order + 1, function()
-					return CharacterOptions.GetColors(row, appearance)
+					return CharacterOptions.GetColors(row, appearance, second)
 				end, function()
 					return (appearance :: any)[colorField]
 				end, function(id)
@@ -325,10 +344,10 @@ function CharacterCreator.Open(initial: Appearance)
 				frame.Visible = #styles > 1 or hasColor
 				prev.Visible = #styles > 1
 				nextButton.Visible = #styles > 1
-				if swatch then
-					local colors = CharacterOptions.GetColors(row, appearance)
-					local color = CharacterOptions.Find(colors, (appearance :: any)[row.colorField :: string]) or colors[1]
-					swatch.BackgroundColor3 = color.color
+				for _, sw in swatches do
+					local colors = CharacterOptions.GetColors(row, appearance, sw.second)
+					local color = CharacterOptions.Find(colors, (appearance :: any)[sw.field]) or colors[1]
+					sw.button.BackgroundColor3 = color.color
 				end
 			end)
 		elseif row.kind == "palette" then
@@ -529,6 +548,7 @@ function CharacterCreator.Open(initial: Appearance)
 	local camera = workspace.CurrentCamera
 	camera.CameraType = Enum.CameraType.Scriptable
 	local yaw = 0
+	local distance = FAR_DISTANCE
 	local dragInput: InputObject? = nil
 	local lastX = 0
 
@@ -550,7 +570,11 @@ function CharacterCreator.Open(initial: Appearance)
 	)
 	table.insert(
 		connections,
-		UserInputService.InputChanged:Connect(function(input)
+		UserInputService.InputChanged:Connect(function(input, processed)
+			if input.UserInputType == Enum.UserInputType.MouseWheel and not processed then
+				targetDistance = math.clamp(targetDistance - input.Position.Z * ZOOM_STEP, NEAR_DISTANCE, FAR_DISTANCE)
+				return
+			end
 			if not dragInput then
 				return
 			end
@@ -572,14 +596,21 @@ function CharacterCreator.Open(initial: Appearance)
 	)
 	table.insert(
 		connections,
-		RunService.RenderStepped:Connect(function()
-			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-			if not root then
+		RunService.RenderStepped:Connect(function(dt)
+			local character = player.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if not (character and root) then
 				return
 			end
+			distance += (targetDistance - distance) * math.min(1, dt * ZOOM_SPEED)
+			-- the closer the camera, the more the focus moves from the body to the head
+			local closeness = math.clamp((FAR_DISTANCE - distance) / (FAR_DISTANCE - NEAR_DISTANCE), 0, 1)
+			local head = character:FindFirstChild("Head") :: BasePart?
+			local bodyFocus = root.Position + Vector3.new(0, CAMERA_HEIGHT, 0)
+			local focus = if head then bodyFocus:Lerp(head.Position, closeness) else bodyFocus
 			local turned = root.CFrame * CFrame.Angles(0, yaw, 0)
-			local focus = root.Position + Vector3.new(0, CAMERA_HEIGHT, 0)
-			camera.CFrame = CFrame.lookAt(focus + turned.LookVector * CAMERA_DISTANCE, focus)
+			local scale = character:GetScale()
+			camera.CFrame = CFrame.lookAt(focus + turned.LookVector * distance * scale, focus)
 		end)
 	)
 

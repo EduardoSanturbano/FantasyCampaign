@@ -342,6 +342,28 @@ function CharacterService.Spawn(player: Player)
 	player:LoadCharacterWithHumanoidDescription(CharacterService.BuildDescription(state.appearance))
 end
 
+-- True for anything on the character that isn't part of our look: the player's Roblox avatar
+-- items (accessories, classic clothing, package body meshes) must never show up.
+local function isForeignAppearance(child: Instance): boolean
+	if child:IsA("Accessory") then
+		return not child:GetAttribute(LOOK_ATTRIBUTE)
+	elseif child:IsA("Shirt") or child:IsA("Pants") or child:IsA("ShirtGraphic") then
+		return true
+	elseif child:IsA("CharacterMesh") then
+		-- ours: the body-type torso (from the spawn description or swapped in by setTorsoMesh)
+		if child.BodyPart ~= Enum.BodyPart.Torso then
+			return true
+		end
+		for _, bodyType in CharacterOptions.BodyTypes do
+			if bodyType.torsoMeshId ~= 0 and child.MeshId == bodyType.torsoMeshId then
+				return false
+			end
+		end
+		return true
+	end
+	return false
+end
+
 local function onCharacterAdded(player: Player, character: Model)
 	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
 	local state = states[player]
@@ -349,6 +371,17 @@ local function onCharacterAdded(player: Player, character: Model)
 		return
 	end
 	setMovementLocked(humanoid, state.creating)
+	local function strip(child: Instance)
+		if child.Parent == character and isForeignAppearance(child) then
+			child:Destroy()
+		end
+	end
+	for _, child in character:GetChildren() do
+		strip(child)
+	end
+	character.ChildAdded:Connect(function(child)
+		task.defer(strip, child)   -- after the engine finishes parenting it
+	end)
 	-- The spawn description already has the torso and colors at scale 1; mark them as
 	-- applied so only height, face decals and hair are added.
 	local base = table.clone(state.appearance)
@@ -454,6 +487,9 @@ end
 function CharacterService.Start()
 	-- We spawn characters ourselves so they never appear with the player's Roblox avatar.
 	Players.CharacterAutoLoads = false
+	-- Otherwise Roblox loads the player's own avatar (hats, shirts, body meshes) onto the
+	-- character in the background, on top of the look we build.
+	game:GetService("StarterPlayer").LoadCharacterAppearance = false
 	createRemotes()
 
 	Players.PlayerAdded:Connect(onPlayerAdded)

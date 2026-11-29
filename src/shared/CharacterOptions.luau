@@ -202,6 +202,8 @@ export type Row = {
 	colors: { ColorOption }?,
 	perRace: boolean?, -- colors come from the race's skin tones
 	outfitSlot: string?, -- colors are the cloth palette plus the outfit's original color for this slot
+	colorField2: string?, -- optional second color on the same row
+	outfitSlot2: string?,
 }
 
 CharacterOptions.Rows = {
@@ -225,8 +227,9 @@ CharacterOptions.Rows = {
 		options = CharacterOptions.Outfits,
 		colorField = "outfitPrimary",
 		outfitSlot = "primary",
+		colorField2 = "outfitSecondary", -- second swatch on the same row
+		outfitSlot2 = "secondary",
 	},
-	{ field = "outfitSecondary", label = "Detalhes", side = "right", kind = "palette", outfitSlot = "secondary" },
 	{
 		field = "hair",
 		label = "Cabelo",
@@ -271,13 +274,14 @@ function CharacterOptions.GetStyles(row: Row, appearance: Appearance): { any }
 end
 
 -- Color list for a row (its own swatch, or the race's skin tones).
-function CharacterOptions.GetColors(row: Row, appearance: Appearance): { ColorOption }
+function CharacterOptions.GetColors(row: Row, appearance: Appearance, second: boolean?): { ColorOption }
 	if row.perRace then
 		return CharacterOptions.GetRace(appearance.race).skinTones
 	end
-	if row.outfitSlot then
+	local slot = if second then row.outfitSlot2 else row.outfitSlot
+	if slot then
 		local outfit = CharacterOptions.Find(CharacterOptions.Outfits, appearance.outfit) or CharacterOptions.Outfits[1]
-		local colors = { { id = "Default", color = outfit[row.outfitSlot] } }
+		local colors = { { id = "Default", color = outfit[slot] } }
 		for _, option in CharacterOptions.ClothColors do
 			table.insert(colors, option)
 		end
@@ -339,9 +343,16 @@ function CharacterOptions.Sanitize(input: any): Appearance
 				(result :: any)[row.field] = styles[1].id
 			end
 		end
+		local colorFields = {}
 		if row.kind == "color" or row.kind == "palette" or row.colorField then
-			local field = row.colorField or row.field
-			local colors = CharacterOptions.GetColors(row, result)
+			table.insert(colorFields, { row.colorField or row.field, false })
+		end
+		if row.colorField2 then
+			table.insert(colorFields, { row.colorField2, true })
+		end
+		for _, entry in colorFields do
+			local field, second = entry[1], entry[2]
+			local colors = CharacterOptions.GetColors(row, result, second)
 			local value = input[field]
 			if type(value) == "string" and CharacterOptions.Find(colors, value) then
 				(result :: any)[field] = value
