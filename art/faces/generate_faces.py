@@ -125,6 +125,12 @@ class Face:
     cheek_lines: float = 0  # 0..1 nasolabial lines
     freckles: bool = False
     scar: bool = False
+    # character traits (asymmetry and intensity)
+    brow_raise_right: float = 0  # raises the viewer's right brow (skeptical, mocking)
+    mouth_smirk: float = 0  # raises the viewer's right mouth corner
+    pupil_scale: float = 0.45  # pupil size relative to the iris (small = cold, intense)
+    lower_lid_bold: float = 1.0  # lower lid line weight
+    eye_shadow: float = 0  # 0..1 dark hollow above the eyes (gloomy)
     extras: list[str] = field(default_factory=list)
 
 
@@ -170,7 +176,7 @@ def eye(f: Face, side: int) -> tuple[str, str, str]:
         clip,
         f'<g clip-path="url(#{clip_id})">'
         f'<circle cx="{iris_x:.1f}" cy="{iris_y:.1f}" r="{r:.1f}" fill="none" stroke="{INK}" stroke-opacity="0.7" stroke-width="1.6"/>'
-        f'<circle cx="{iris_x:.1f}" cy="{iris_y:.1f}" r="{r * 0.45:.1f}" fill="#0d0908"/>'
+        f'<circle cx="{iris_x:.1f}" cy="{iris_y:.1f}" r="{r * f.pupil_scale:.1f}" fill="#0d0908"/>'
         f'<circle cx="{iris_x - side * r * 0.35:.1f}" cy="{iris_y - r * 0.4:.1f}" r="{r * 0.2:.1f}" fill="#f4efe8"/>'
         # shadow of the upper lid on the eyeball
         f'<path d="{shape}" fill="none" stroke="{INK}" stroke-opacity="0.25" stroke-width="6"/>'
@@ -188,7 +194,11 @@ def eye(f: Face, side: int) -> tuple[str, str, str]:
         parts.append(stroke([(ox - side * 4, oy), (ox + side * 5, oy + 3)], 2.6, taper=(0.1, 0.9)))
     # lower lid: only the outer part, thin
     low_part = [point_on(lower, t) for t in (0.45, 0.7, 0.98)]
-    parts.append(stroke(low_part, 2.0 if not f.feminine else 1.6, taper=(0.6, 0.2), opacity=0.85))
+    parts.append(stroke(low_part, (2.0 if not f.feminine else 1.6) * f.lower_lid_bold, taper=(0.6, 0.2), opacity=0.85))
+    # gloomy hollow: a soft dark band between the lid and the brow
+    if f.eye_shadow > 0:
+        hollow = [(x, y - 7) for x, y in (point_on(upper, t) for t in (0.0, 0.35, 0.7, 1.0))]
+        parts.append(stroke(hollow, 13, taper=(0.4, 0.4), opacity=0.16 * f.eye_shadow))
     # crease above the lid
     crease_offset = 9 + f.heavy_lid * -3
     crease = [(x, y - crease_offset) for x, y in (point_on(upper, t) for t in (0.25, 0.6, 0.92))]
@@ -208,10 +218,11 @@ def brow(f: Face, side: int) -> str:
     cx = 256 + side * f.eye_gap
     inner = cx - side * f.eye_w * 0.52 * f.brow_len
     outer = cx + side * f.eye_w * 0.62 * f.brow_len
-    y = f.brow_y
+    raise_ = f.brow_raise_right if side > 0 else 0
+    y = f.brow_y - raise_
     pts = [
-        (inner, y + f.brow_inner_drop),
-        (lerp(inner, outer, 0.45), y - f.brow_arch),
+        (inner, y + f.brow_inner_drop + raise_ * 0.4),
+        (lerp(inner, outer, 0.45), y - f.brow_arch - raise_ * 0.3),
         (outer, y + f.brow_outer_drop + f.brow_arch * 0.2),
     ]
     w = f.brow_w if not f.feminine else f.brow_w * 0.55
@@ -288,21 +299,28 @@ def mouth(f: Face) -> str:
     half = f.mouth_w / 2 if not f.feminine else f.mouth_w * 0.4
     y = f.mouth_y
     d = f.mouth_drop
+    # A smirk lifts the viewer's right corner and drops the other a little.
+    dl = d + f.mouth_smirk * 0.25
+    dr = d - f.mouth_smirk
     parts = []
     if f.feminine:
         # soft lip tint
         full = f.lip_full
         parts.append(
-            f'<path d="M{256 - half:.1f},{y + d:.1f} Q256,{y - 6 * full:.1f} {256 + half:.1f},{y + d:.1f} '
-            f'Q256,{y + 14 * full:.1f} {256 - half:.1f},{y + d:.1f}Z" fill="#a0524a" fill-opacity="0.28"/>'
+            f'<path d="M{256 - half:.1f},{y + dl:.1f} Q256,{y - 6 * full:.1f} {256 + half:.1f},{y + dr:.1f} '
+            f'Q256,{y + 14 * full:.1f} {256 - half:.1f},{y + dl:.1f}Z" fill="#a0524a" fill-opacity="0.28"/>'
         )
-        parts.append(stroke([(256 - half, y + d), (256 - half * 0.4, y - 1), (256, y + 0.5), (256 + half * 0.4, y - 1), (256 + half, y + d)], 2.6, taper=(0.35, 0.35)))
+        parts.append(stroke([(256 - half, y + dl), (256 - half * 0.4, y - 1), (256, y + 0.5), (256 + half * 0.4, y - 1 - f.mouth_smirk * 0.3), (256 + half, y + dr)], 2.6, taper=(0.35, 0.35)))
         lip = 11 * full + 1
         parts.append(stroke([(249, y + lip), (256, y + lip + 1.5), (263, y + lip)], 1.6, taper=(0.5, 0.5), opacity=0.6))
     else:
-        parts.append(stroke([(256 - half, y + d), (256 - half * 0.35, y - 0.5), (256 + half * 0.35, y - 0.5), (256 + half, y + d)], 3.4, taper=(0.3, 0.3)))
+        parts.append(stroke([(256 - half, y + dl), (256 - half * 0.35, y - 0.5), (256 + half * 0.35, y - 0.5 - f.mouth_smirk * 0.3), (256 + half, y + dr)], 3.4, taper=(0.3, 0.3)))
         if f.lower_lip:
             parts.append(stroke([(246, y + 15), (256, y + 16.5), (266, y + 15)], 2.2, taper=(0.5, 0.5), opacity=0.75))
+    if f.mouth_smirk > 2:
+        # small crease at the lifted corner
+        cx, cy = 256 + half + 3, y + dr
+        parts.append(stroke([(cx - 1, cy - 4), (cx + 2, cy), (cx, cy + 4)], 1.6, taper=(0.4, 0.4), opacity=0.7))
     return "\n".join(parts)
 
 
@@ -464,6 +482,23 @@ FACES = [
     Face("F_Fox", feminine=True, brow_y=198, brow_inner_drop=3, brow_arch=1.5, brow_outer_drop=-1, brow_len=0.95, eye_w=82, lid_up=10, lid_low=6, lid_tilt=7, iris_r=12, nose_style="short", mouth_w=42, mouth_drop=1, mouth_y=350, lip_full=1.0),
     # Gentle: soft hooded eyes slightly drooping, soft straight brows, freckles, full lips.
     Face("F_Gentle", feminine=True, brow_y=196, brow_inner_drop=2, brow_arch=3, brow_outer_drop=3, lid_up=13, lid_low=8, lid_tilt=-2, heavy_lid=0.35, iris_r=13.5, freckles=True, mouth_w=38, mouth_drop=0.5, mouth_y=350, lip_full=1.4),
+    # Striking faces: one dominant, exaggerated trait each.
+    # Fierce: brows crushed down onto narrow eyes, small irises, heavy lower lid.
+    Face("M_Fierce", brow_y=214, brow_inner_drop=17, brow_arch=0, brow_outer_drop=-5, brow_w=16, lid_up=7, lid_low=5, lid_tilt=4, iris_r=10, pupil_scale=0.35, lower_lid_bold=1.8, furrow=1, mouth_w=50, mouth_drop=6),
+    # Mocking: half-closed eyes, one brow up, crooked smirk.
+    Face("M_Mocking", brow_y=206, brow_inner_drop=4, brow_arch=2, brow_w=13, brow_raise_right=12, lid_up=10, lid_low=6, heavy_lid=0.8, iris_r=11.5, gaze=-4, mouth_w=44, mouth_drop=2, mouth_smirk=8),
+    # Cold: wide unblinking eyes with pinpoint pupils, flat brows, flat mouth.
+    Face("M_Cold", brow_y=198, brow_inner_drop=1, brow_arch=0, brow_outer_drop=1, brow_w=11, lid_up=13, lid_low=10, lid_tilt=0, iris_r=10, pupil_scale=0.2, lower_lid_bold=1.5, mouth_w=40, mouth_drop=0, lower_lip=False),
+    # Gloomy: shadowed hollow eyes under low straight brows.
+    Face("M_Gloomy", brow_y=212, brow_inner_drop=6, brow_arch=0, brow_w=15, lid_up=9, lid_low=7, lid_tilt=-2, heavy_lid=0.6, iris_r=11, eye_shadow=1, under_eye=0.8, gaze=2, mouth_w=42, mouth_drop=4),
+    # Warrior: low straight brows, hard steady eyes, set mouth.
+    Face("F_Warrior", feminine=True, brow_y=204, brow_inner_drop=8, brow_arch=0.5, brow_outer_drop=-1, brow_w=16, lid_up=10, lid_low=6, lid_tilt=3, iris_r=12, pupil_scale=0.38, lower_lid_bold=1.5, mouth_w=40, mouth_drop=2.5, mouth_y=350, lip_full=0.8),
+    # Mocking: sleepy lids, one brow up, sly half smile.
+    Face("F_Mocking", feminine=True, brow_y=196, brow_inner_drop=2, brow_arch=4, brow_raise_right=10, lid_up=13, lid_low=8, heavy_lid=0.75, lid_tilt=3, iris_r=13, gaze=-4, mouth_w=40, mouth_drop=1, mouth_y=350, mouth_smirk=6, lip_full=1.1),
+    # Sharp: steeply upturned narrow eyes, small irises, faint half smile.
+    Face("F_Sharp", feminine=True, brow_y=196, brow_inner_drop=5, brow_arch=2, brow_outer_drop=-6, brow_len=0.95, eye_w=82, lid_up=9, lid_low=5, lid_tilt=9, iris_r=11, pupil_scale=0.35, mouth_w=40, mouth_drop=1, mouth_y=350, mouth_smirk=3, lip_full=0.9),
+    # Cold: big empty eyes with pinpoint pupils, flat brows, still lips.
+    Face("F_Cold", feminine=True, brow_y=192, brow_inner_drop=1, brow_arch=1, brow_outer_drop=1, lid_up=16, lid_low=11, lid_tilt=1, iris_r=12, pupil_scale=0.2, lower_lid_bold=1.4, mouth_w=34, mouth_drop=0, mouth_y=350, lip_full=0.8),
 ]
 
 
