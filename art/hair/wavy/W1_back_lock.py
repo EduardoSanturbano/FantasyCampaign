@@ -32,8 +32,11 @@ def wavy_back_lock(name, phi, width, tip_z, root_theta, *, wave=0.11, tone=2):
         return Vector((x, y, leave.z + (tip_z - leave.z) * f))
 
     pts = head + [path(i / 10) for i in range(1, 11)]
+    on_axis = abs(phi) >= 179
     strand(name, col, MAT, pts, width, thick=0.022, fold=WAVY_FOLD, swell=1.0, peak=0.05, taper_from=0.85,
-           taper_pow=1.0, segs=90, root_round=0.12, tone=tone)  # wide locks need a long rounded root
+           taper_pow=1.0, segs=90, root_round=0.12, tone=tone,
+           # on the axis the S lives in the edges (mirrored), so it reads from the back and stays symmetric
+           edge_wave=0.32 if on_axis else 0.0, edge_wave_from=0.5, edge_waves=1.0)  # wide locks need a long rounded root
 
 
 wavy_back_lock("W1_Thick", 180, 0.5, 2.0, 6, tone=2)    # centre: thick
