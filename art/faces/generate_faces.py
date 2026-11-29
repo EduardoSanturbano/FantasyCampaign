@@ -222,12 +222,20 @@ def eye(f: Face, side: int) -> tuple[str, str, str]:
     return base, iris, "\n".join(parts)
 
 
+# Bold ink thickens masculine brows downward onto the lids; lift them to keep the gap.
+MASCULINE_BROW_LIFT = 11
+
+
+def brow_lift(f: Face) -> float:
+    return 0 if f.feminine else MASCULINE_BROW_LIFT
+
+
 def brow(f: Face, side: int) -> str:
     cx = 256 + side * f.eye_gap
     inner = cx - side * f.eye_w * 0.52 * f.brow_len
     outer = cx + side * f.eye_w * 0.62 * f.brow_len
     raise_ = f.brow_raise_right if side > 0 else 0
-    y = f.brow_y - raise_
+    y = f.brow_y - raise_ - brow_lift(f)
     pts = [
         (inner, y + f.brow_inner_drop + raise_ * 0.4),
         (lerp(inner, outer, 0.45), y - f.brow_arch - raise_ * 0.3),
@@ -248,7 +256,7 @@ def brow(f: Face, side: int) -> str:
 def furrow(f: Face) -> str:
     if f.furrow <= 0:
         return ""
-    y = f.brow_y + f.brow_inner_drop
+    y = f.brow_y + f.brow_inner_drop - brow_lift(f)
     parts = []
     for side in (-1, 1):
         x = 256 + side * 9

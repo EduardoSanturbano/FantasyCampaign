@@ -126,14 +126,47 @@ end
 -- Face layers stacked on the front of the head, bottom to top.
 local FACE_DECALS = { "FaceBase", "FaceIris", "FaceInk", "FacialHair" }
 
-local function faceDecal(head: BasePart, name: string, zIndex: number): Decal
-	local decal = head:FindFirstChild(name)
+-- Decals on the Head itself get baked into the character's low-resolution texture
+-- (sharp only once the camera enters the head). They live on a separate invisible
+-- head-shaped shell welded over the Head instead, which renders at full resolution.
+local FACE_SHELL = "FaceShell"
+local SHELL_INFLATE = 1.01
+
+local function faceShell(character: Model, head: BasePart): BasePart
+	local shell = character:FindFirstChild(FACE_SHELL)
+	if shell and shell:IsA("BasePart") then
+		return shell
+	end
+	local headMesh = head:FindFirstChildOfClass("SpecialMesh")
+	local part = Instance.new("Part")
+	part.Name = FACE_SHELL
+	part.Size = head.Size
+	part.Transparency = 1
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.Massless = true
+	part.CFrame = head.CFrame
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType = Enum.MeshType.Head
+	mesh.Scale = (if headMesh then headMesh.Scale else Vector3.new(1.25, 1.25, 1.25)) * SHELL_INFLATE
+	mesh.Parent = part
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = head
+	weld.Part1 = part
+	weld.Parent = part
+	part.Parent = character
+	return part
+end
+
+local function faceDecal(shell: BasePart, name: string, zIndex: number): Decal
+	local decal = shell:FindFirstChild(name)
 	if not (decal and decal:IsA("Decal")) then
 		decal = Instance.new("Decal")
 		decal.Name = name
 		decal.Face = Enum.NormalId.Front
 		decal.ZIndex = zIndex
-		decal.Parent = head
+		decal.Parent = shell
 	end
 	return decal :: Decal
 end
@@ -157,9 +190,14 @@ local function applyFace(character: Model, appearance: Appearance)
 	local face = CharacterOptions.Find(CharacterOptions.Faces, appearance.face) or CharacterOptions.Faces[1]
 	local beard = CharacterOptions.Find(CharacterOptions.Beards, appearance.beard)
 	local layers = face.layers
+	local shell = faceShell(character, head)
 	local decals = {}
 	for i, name in FACE_DECALS do
-		decals[name] = faceDecal(head, name, i)
+		local stale = head:FindFirstChild(name)
+		if stale then
+			stale:Destroy()
+		end
+		decals[name] = faceDecal(shell, name, i)
 	end
 	decals.FaceBase.Texture = image(layers and layers.base)
 	decals.FaceIris.Texture = image(layers and layers.iris)
