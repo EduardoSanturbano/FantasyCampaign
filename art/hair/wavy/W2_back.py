@@ -3,10 +3,10 @@
 Following the user's 4-view analysis (notes.md, style B) and the sketches:
 - The CENTRE lock is completely different from the others: it is the approved W1 lock
   (kit wavy_back_lock: V root further back, full-length peanut, S in depth from the waist).
-- The OTHER locks come out of a LINE ACROSS the back of the head (the purple line in the user's
-  top-view sketch, running from one side to the other), not a point: each lock starts at its own
-  place on that line, its root edge sitting on the line (not pointed), and runs straight back and
-  down at its own angle. Widths measured along the line: thick in the middle, thin at the edges.
+- The OTHER locks come out of a LINE: a STRAIGHT segment across the top of the head (the purple
+  line in the user's sketch, from one side to the other, slightly behind the centre), not a point
+  and not an arc following the head's contour: each lock starts at its own place on that segment,
+  its root edge sitting on it (not pointed), and runs back and down at its own angle. Widths measured along the line: thick in the middle, thin at the edges.
 - Each lock keeps the approved movement: waist at half, the S from the waist away from the body,
   the tip flicking out; taper only at the end.
 - [Back] tips at different heights (irregular, not mirrored).
@@ -15,7 +15,8 @@ Pending: elbow contour, side locks, fringe.
     blender -b --python ../../../.claude/skills/roblox-anime-hair/kit/run_hair.py -- W2_back.py W2 study
 """
 
-LINE_THETA = 28   # the crosswise root line, ~28 deg behind the top, around the back of the head
+LINE_Y, LINE_HALF = 0.14, 0.52   # the root line: a STRAIGHT segment across the top of the head (seen
+                                 # from above), slightly behind the centre, from one side to the other
 
 
 def smooth(k):
@@ -33,9 +34,13 @@ def line_root_profile(t):
 
 def line_lock(name, phi, width, tip_z, gap_extra, tone, wave=0.26):
     gap = wing_gap(width, WAVY_FOLD) + 0.02 + gap_extra
-    thetas = [LINE_THETA + (90 - LINE_THETA) * k for k in (0, 0.2, 0.4, 0.6, 0.78, 0.9, 1.0)]
-    head = [round_out(head_point(th, phi, gap + 0.1 * math.sin(math.pi * min(th, 90) / 120)), gap)
-            for th in thetas]
+    # root: its own point on the straight line (position along the line follows its angle around)
+    u = max(-1.0, min(1.0, (phi - 180) / 90))
+    root = round_out(Vector((-u * LINE_HALF, LINE_Y, 5.4)), gap)
+    # then over the dome, straight back and down at its own angle
+    over = [round_out(head_point(th, phi, gap + 0.1 * math.sin(math.pi * min(th, 90) / 120)), gap)
+            for th in (55, 70, 82, 90)]
+    head = [root, root.lerp(over[0], 0.5)] + over
     leave = head[-1]
     y_end = max(leave.y, HANG_Y)
     out_dir = Vector((leave.x, leave.y, 0)).normalized()   # away from the body

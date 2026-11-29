@@ -151,13 +151,15 @@ study `art/hair/wavy/W1_back_lock.py`)
 
 **The whole back** (study `art/hair/wavy/W2_back.py`)
 - **The centre lock is completely different from the others**: it is the approved lock above (V root
-  further back). **The other locks come out of a LINE ACROSS the back of the head** (the purple line
-  in the user's top-view sketch, running from one side to the other, ~28 deg behind the top): each
-  lock starts at its own place on that line with its root edge sitting on the line (not pointed),
+  further back). **The other locks come out of a LINE: a STRAIGHT segment across the top of the head**
+  (seen from above; the purple line in the user's sketch, from one side to the other, slightly
+  behind the centre: `W2_back.py` LINE_Y 0.14, half-width 0.52). Not an arc following the head's
+  contour (that reads as a U, not a line): each lock starts at its own place on that segment with its root edge sitting on the line (not pointed),
   and runs straight back and down at its own angle. Thick near the middle (~0.42) to thin at the
   edges (~0.26); each keeps the approved movement (waist at half, S from the waist away from the
   body, tip flick). Tips at different heights, not mirrored.
-- Path: the "line" was first misread as the front-to-back part line, with every lock fanning from
+- Path: the "line" was first misread as the front-to-back part line, then built as an arc at a
+  constant angle around the head (a U from above, "not a line"); it is a straight segment. Before that, it was misread as the front-to-back part line, with every lock fanning from
   it and the centre lock treated like the others. The user's sketches show a crosswise line. Read
   the user's sketches literally before building.
 
