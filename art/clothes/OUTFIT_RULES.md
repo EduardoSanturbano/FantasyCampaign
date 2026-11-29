@@ -28,6 +28,9 @@ reached the game.
 - **Leg pieces must be closed on top and rise above the leg** (top ≥ 1.02 in leg space).
   Mid-stride, the leg's top face turns toward the camera. Leg pieces with `open_top=True` expose it.
 - Arm pieces: same rule at the shoulder (sleeves already rise above the arm).
+- Necklines cut with a boolean must stay shallow: the cutter's back face has to end inside the
+  garment's front wall (in front of the body face), or the cut opens a hole onto the skin.
+  Don't patch a hole with a plate; it lands on top of the collar.
 - The hands and the head are the only skin meant to show.
 
 **Automated:** `run_outfit.py` lifts any piece whose top ends within 0.03 of a body part's top face
