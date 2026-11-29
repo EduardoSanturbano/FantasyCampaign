@@ -103,6 +103,10 @@ Not yet practised; these contradict some "straight style" rules on purpose, beca
   in a **V** (`root_v=True`: straight sides from the point, like an arrow tip), not a rounded U.
 - The depth wave must be **big enough to push out past the head's outline**, so the S reads from the
   top too (the reference shows stacked V bands from above).
+- **The wavy S is a SHIFT that keeps the space gained**, not a wave that swells and returns: a smooth
+  step sideways (or in depth), after a small opposite dip where it begins, with the width barely
+  changing. The narrowing starts where the S starts and follows an S profile (`taper_s=True`, `dip`),
+  so the **tip closes inside the S** instead of stretching out after it.
 - **Use the user's per-view analysis as a checklist for each part** (top / side / back / front) and
   state which items a step covers and which wait for a later step.
 

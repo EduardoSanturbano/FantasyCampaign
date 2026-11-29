@@ -105,7 +105,9 @@ def lock(name, col, mat, pts, width, thick, *, swell=1.15, taper_from=0.6, tip=0
         grow = 1 + (swell - 1) * math.sin(math.pi * 0.5 * min(t / max(peak, 1e-3), 1))
         if t > taper_from:
             k = (t - taper_from) / (1 - taper_from)
-            grow *= (1 - k) ** taper_pow * (1 - tip) + tip
+            grow *= (1 - k * k * (3 - 2 * k)) if taper_s else (1 - k) ** taper_pow
+        if dip:
+            grow *= 1 - dip * math.exp(-((t - dip_at) / 0.04) ** 2) * (1 - tip) + tip
         w, th = width * grow / 2, thick * (0.35 + 0.65 * min(grow, 1.0)) / 2
         ring = []
         for s in range(sides):
@@ -191,11 +193,14 @@ TONES = 4  # columns in hair_strands.png (see make_hair_texture.py)
 
 def strand(name, col, mat, pts, width, *, thick=0.03, cup=0.3, swell=1.2, peak=0.25, taper_from=0.35,
            taper_pow=1.15, segs=12, across=5, out_hint=None, curl=0.0, tone=2, root_round=0.0, lean=0.0,
-           chevron=0.0, fold=0.0, edge_wave=0.0, edge_wave_from=0.5, edge_waves=1.0, root_v=False):
+           chevron=0.0, fold=0.0, edge_wave=0.0, edge_wave_from=0.5, edge_waves=1.0, root_v=False,
+           taper_s=False, dip=0.0, dip_at=0.5):
     """A cupped ribbon following pts (root -> tip): convex side faces outward from the head,
     widest near `peak`, tapering from `taper_from` to a needle tip. curl bends the tip outward.
     root_round: fraction of the length over which the root opens from a point in a round arc
     (the outline leaves a point and comes back to it; no square cut at the top).
+    taper_s: the narrowing follows an S (smoothstep) so the tip closes inside an S movement.
+    dip: a small narrowing (depression) of the width around dip_at, e.g. where an S begins.
     root_v: the root opens in straight lines from the point (a V, like an arrow tip) instead of a
     round arc (a U).
     lean: shifts the ribbon sideways off its spine mid-length, so the two edges curve differently
@@ -234,7 +239,9 @@ def strand(name, col, mat, pts, width, *, thick=0.03, cup=0.3, swell=1.2, peak=0
         grow = 1 + (swell - 1) * math.sin(math.pi * 0.5 * min(t / max(peak, 1e-3), 1))
         if t > taper_from:
             k = (t - taper_from) / (1 - taper_from)
-            grow *= (1 - k) ** taper_pow
+            grow *= (1 - k * k * (3 - 2 * k)) if taper_s else (1 - k) ** taper_pow
+        if dip:
+            grow *= 1 - dip * math.exp(-((t - dip_at) / 0.04) ** 2)
         if edge_wave and t > edge_wave_from:
             k = (t - edge_wave_from) / (1 - edge_wave_from)
             grow *= 1 + edge_wave * math.sin(2 * math.pi * edge_waves * k)
