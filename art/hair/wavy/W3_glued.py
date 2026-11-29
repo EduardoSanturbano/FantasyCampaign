@@ -1,0 +1,132 @@
+"""Wavy style, study W3: build the back by GLUING, one lock at a time.
+
+New approach (the user's): the back lock first (the approved centre lock), then ONE lock on each
+side glued to it along its whole fall; the next locks will be glued to these, and so on outward.
+Each new lock's inner edge follows the real edge of the lock it is glued to (measured from its mesh
+at every height), so the two complete each other wherever they hang.
+
+Over the head the side locks are the W2 crown pair: a full-width root CUT on the centre line, a
+straight band in plan, a small depression where it begins.
+
+    blender -b --python ../../../.claude/skills/roblox-anime-hair/kit/run_hair.py -- W3_glued.py W3 study
+"""
+import bpy
+import bmesh
+
+
+def smooth(k):
+    k = min(max(k, 0.0), 1.0)
+    return k * k * (3 - 2 * k)
+
+
+def dome_z(x, y, gap):
+    rx, ry, rz = (HAIR_DOME_R.x + gap * 0.3, HAIR_DOME_R.y + gap * 0.3, HAIR_DOME_R.z + gap * 0.3)
+    q = 1 - (x / rx) ** 2 - (y / ry) ** 2
+    return HAIR_DOME_C.z + rz * math.sqrt(max(q, 0.0))
+
+
+def ray_leave(y_root, phi_dir, gap):
+    d = Vector((math.sin(math.radians(phi_dir)), -math.cos(math.radians(phi_dir))))
+    s = 0.0
+    while dome_z(d.x * s, y_root + d.y * s, gap) > HAIR_DOME_C.z + 1e-4:
+        s += 0.002
+    return Vector((d.x * s, y_root + d.y * s, HAIR_DOME_C.z))
+
+
+def cut_at_line(ob, side):
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-5,
+                           plane_co=(0, 0, 0), plane_no=(side, 0, 0), clear_inner=True)
+    bm.to_mesh(ob.data)
+    bm.free()
+
+
+class Edge:
+    """The outer edge of an existing lock on one side, height by height (measured from its mesh):
+    the edge point and the direction its cross-section continues outward."""
+
+    def __init__(self, ob, side):
+        m = ob.matrix_world
+        vs = [m @ v.co for v in ob.data.vertices]
+        self.rows = []
+        z = max(v.z for v in vs) - 0.02
+        zmin = min(v.z for v in vs)
+        while z > zmin:
+            near = [v for v in vs if abs(v.z - z) < 0.025]
+            if len(near) >= 3:
+                e = max(near, key=lambda v: side * v.x)            # outermost point on this side
+                mid = Vector((sum(v.x for v in near) / len(near), sum(v.y for v in near) / len(near)))
+                d = Vector((e.x, e.y)) - mid                        # the cross-section continues
+                if d.length > 1e-4:
+                    self.rows.append((z, Vector((e.x, e.y)), d.normalized()))
+            z -= 0.04
+
+    def at(self, z):
+        rows = self.rows
+        if z >= rows[0][0]:
+            return rows[0][1], rows[0][2]
+        for a, b in zip(rows, rows[1:]):
+            if b[0] <= z <= a[0]:
+                u = (a[0] - z) / (a[0] - b[0])
+                return a[1].lerp(b[1], u), a[2].lerp(b[2], u).normalized()
+        return rows[-1][1], rows[-1][2]
+
+
+def glued_lock(name, y_root, phi_dir, width, tip_z, tone, edge, widen=1.3, gap_extra=0.0):
+    """Root cut on the line, straight band over the head, then glued to `edge` all the way down:
+    its inner edge on the neighbour's edge, its body continuing the neighbour's cross-section."""
+    side = 1 if phi_dir < 180 else -1
+    gap = wing_gap(width, WAVY_FOLD) + 0.02 + gap_extra
+    leave = ray_leave(y_root, phi_dir, gap)
+    d = Vector((leave.x, leave.y - y_root)).normalized()
+    start = Vector((0.0, y_root)) - d * (width * 0.9)
+    head = []
+    for i in range(9):
+        u = math.sin(math.pi / 2 * i / 8)
+        x, y = start.x + (leave.x - start.x) * u, start.y + (leave.y - start.y) * u
+        g = gap - 0.03 * (1 - smooth(u / 0.25))
+        head.append(Vector((x, y, dome_z(x, y, g) if i < 8 else leave.z)))
+
+    fall, mult = [], []
+    for i in range(1, 25):
+        f = i / 24
+        z = leave.z + (tip_z - leave.z) * f
+        w = width * (1.0 + (widen - 1.0) * smooth((f - 0.1) / 0.75))  # widest before the tip
+        e, dr = edge.at(z)
+        glued = e + dr * (w / 2 * 0.96)                     # inner edge on the neighbour's edge
+        free = Vector((leave.x, leave.y)).lerp(glued, 0.0)
+        q = free.lerp(glued, smooth(f / 0.18))              # glues right after leaving the head
+        fall.append(Vector((q.x, q.y, z)))
+        mult.append(w / width)
+    pts = head + fall
+    ms = [1.0] * len(head) + mult
+    ts = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        ts.append(ts[-1] + (b - a).length)
+    ts = [v / ts[-1] for v in ts]
+
+    def profile(t):
+        m = ms[-1]
+        for i in range(1, len(ts)):
+            if ts[i] >= t:
+                u = (t - ts[i - 1]) / max(ts[i] - ts[i - 1], 1e-9)
+                m = ms[i - 1] + (ms[i] - ms[i - 1]) * u
+                break
+        tip = 1.0 if t < 0.86 else math.cos(math.pi / 2 * (t - 0.86) / 0.14) ** 0.8
+        return m * tip
+
+    ob = strand(name, col, MAT, pts, width, thick=0.022, fold=WAVY_FOLD, width_profile=profile,
+                segs=140, tone=tone)
+    cut_at_line(ob, side)
+    return ob
+
+
+# 1. the back lock (approved)
+wavy_back_lock(col, MAT, "W3_C", 180, 0.5, 1.95, 30, wave=0.38, tone=2)
+C = bpy.data.objects["W3_C"]
+bpy.context.view_layer.update()
+
+# 2. one lock on each side, glued to it
+glued_lock("W3_R0", 0.4, 142, 0.42, 2.18, 3, Edge(C, 1))
+glued_lock("W3_L0", 0.4, 360 - 142, 0.42, 2.08, 0, Edge(C, -1), gap_extra=0.003)

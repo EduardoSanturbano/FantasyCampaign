@@ -209,6 +209,16 @@ study `art/hair/wavy/W1_back_lock.py`)
   bands started thin (a root opening) instead of cut, and the hanging locks spread apart along their
   length (each gained space in its own radial direction).
 
+**New approach: build the back by GLUING, one lock at a time** (study `art/hair/wavy/W3_glued.py`).
+The whole-sheet solve (W2) left many segments incomplete. Instead: the back (centre) lock first; then
+ONE lock on each side glued to it; then the next ones glued to those, outward. A glued lock's inner
+edge follows the REAL edge of its neighbour, measured from the neighbour's mesh at every height
+(`Edge`: outermost vertex per height, plus the direction from the section's middle to that edge, so
+the new lock continues the neighbour's cross-section); it joins right after leaving the head
+(`smooth(f / 0.18)`), widens toward the tip (`widen` 1.3, widest before the shortening) and only
+separates where the tips shorten. Over the head it keeps the W2 rules (root cut on the line,
+straight band, depression where it begins).
+
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over
 the arms); side locks of different lengths; the 3-piece asymmetric fringe last (it even changes the lock).
 
