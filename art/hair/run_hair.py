@@ -92,6 +92,8 @@ if len(args) > 3 and args[3] == "study":
         "face_side": ((3.6, 0, 4.72), (90, 0, 90)),
         "face_top": ((0, -0.9, 8.6), (6, 0, 0)),
         "face_low": ((0.55, -1.75, 4.32), (100, 0, 22)),
+        "back_study": ((0, 6.2, 4.0), (90, 0, 180)),
+        "side_study": ((6.2, 0, 4.0), (90, 0, 90)),
     }
     for name, (loc, rot) in views.items():
         shoot(name, loc, rot)
