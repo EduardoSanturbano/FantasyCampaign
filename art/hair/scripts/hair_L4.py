@@ -41,29 +41,29 @@ def fan_lock(name, a_deg, tip_z, width, gap, hook, tone):
         a = a0 * (1 + 0.28 * drop) + (D(hook) * drop ** 3)
         r = head_r(z, gap)
         pts.append(Vector((r * math.sin(a), -r * math.cos(a), z)))
-    strand(name, col, mat, pts, width, thick=0.035, chevron=0.4, swell=1.12, peak=0.3, taper_from=0.4,
+    strand(name, col, mat, pts, width, thick=0.032, chevron=0.4, swell=1.12, peak=0.3, taper_from=0.32,
            taper_pow=1.05, segs=28, root_round=0.05, lean=0.18 * (1 if a_deg >= 0 else -1), tone=tone,
            out_hint=None)
 
 
 # (plan angle deg, tip height, width, gap, tip hook deg, tone): centre ~ brows, outer down the temples
 FAN = [
-    (-66, 4.5, 0.3, 0.05, -8, 1), (-48, 4.62, 0.32, 0.07, -6, 2), (-31, 4.72, 0.32, 0.05, -5, 3),
-    (-15, 4.8, 0.3, 0.075, 4, 2), (0, 4.74, 0.3, 0.055, 6, 3), (14, 4.82, 0.3, 0.08, 5, 1),
-    (30, 4.7, 0.32, 0.06, 6, 2), (47, 4.6, 0.32, 0.075, 7, 3), (65, 4.48, 0.3, 0.05, 9, 2),
+    (-44, 4.66, 0.19, 0.05, -8, 1), (-33, 4.76, 0.2, 0.07, -6, 2), (-22, 4.7, 0.2, 0.055, -5, 3),
+    (-11, 4.82, 0.19, 0.075, 4, 2), (0, 4.72, 0.2, 0.06, 6, 3), (11, 4.84, 0.19, 0.08, 5, 1),
+    (22, 4.74, 0.2, 0.06, 6, 2), (33, 4.8, 0.2, 0.075, 7, 3), (44, 4.64, 0.19, 0.05, 9, 2),
 ]
 for i, (a, tz, w, gap, hook, tone) in enumerate(FAN):
     fan_lock(f"H_L4_Fan{i}", a, tz, w, gap, hook, tone)
 
-# the two framing arcs from L3, outside the fan
+# long locks at the front corners of the face (not on the sides of the head), past the chin
 for s in (-1, 1):
     strand(f"H_L4_Frame{'L' if s < 0 else 'R'}", col, mat, [
         Vector((s * 0.04, 0.0, 5.28)),
-        Vector((s * 0.4, -0.02, 5.29)),
-        Vector((s * 0.68, -0.04, 5.02)),
-        Vector((s * 0.74, -0.06, 4.6)),
-        Vector((s * 0.68, -0.1, 4.26)),
-        Vector((s * 0.55, -0.16, 4.08)),
-    ], 0.36, thick=0.045, chevron=0.45, swell=1.1, peak=0.3, taper_from=0.45, taper_pow=1.0, segs=30,
-        root_round=0.1, lean=0.2 * s, tone=1)
+        Vector((s * 0.3, -0.24, 5.3)),
+        Vector((s * 0.48, -0.5, 5.06)),
+        Vector((s * 0.53, -0.62, 4.62)),
+        Vector((s * 0.51, -0.66, 4.12)),
+        Vector((s * 0.46, -0.7, 3.66)),
+    ], 0.26, thick=0.035, chevron=0.4, swell=1.1, peak=0.3, taper_from=0.4, taper_pow=1.0, segs=30,
+        root_round=0.08, lean=0.2 * s, tone=1, out_hint=(s * 0.25, -1, 0))
 print("HAIR", len(col.objects), "objects")
