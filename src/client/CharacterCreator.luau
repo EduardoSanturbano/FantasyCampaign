@@ -4,6 +4,7 @@
 -- Drag anywhere outside the panels to turn the character. No instructional text.
 -- Shown on first join until the player confirms; the server saves the result.
 
+local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -137,7 +138,33 @@ local function setCoreGuiVisible(visible: boolean)
 	pcall(StarterGui.SetCoreGuiEnabled, StarterGui, Enum.CoreGuiType.All, visible)
 end
 
+-- Face and beard layers otherwise download on first pick, leaving a blank face for
+-- seconds. Preloading needs Decal instances: plain content strings report failure.
+local function preloadFaceImages()
+	local decals = {}
+	local function add(id: number?)
+		if id and id ~= 0 then
+			local decal = Instance.new("Decal")
+			decal.Texture = `rbxassetid://{id}`
+			table.insert(decals, decal)
+		end
+	end
+	for _, face in CharacterOptions.Faces do
+		local layers = face.layers
+		if layers then
+			add(layers.base)
+			add(layers.iris)
+			add(layers.ink)
+		end
+	end
+	for _, beard in CharacterOptions.Beards do
+		add(beard.image)
+	end
+	ContentProvider:PreloadAsync(decals)
+end
+
 function CharacterCreator.Open(initial: Appearance)
+	task.spawn(preloadFaceImages)
 	local appearance: Appearance = CharacterOptions.Sanitize(initial)
 	local refreshers: { () -> () } = {}
 	local openPalette: Frame? = nil
