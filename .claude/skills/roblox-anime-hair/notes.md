@@ -1,142 +1,165 @@
-# Hair: what we learned
+# Hair: what we learned (style catalog)
 
-Lessons from studying hair with the user (anime-style Roblox hair, built in code in Blender).
-Read before modeling any hair.
+Everything the user taught, step by step, so any hairstyle here can be **replicated** without
+repeating the mistakes. Read it fully before modeling hair.
 
-## The lock (the base of everything)
-- The outline leaves a point and comes back to it: **rounded root**, never a square cut (`root_round`).
-- Thick at the base, thinning toward the tip.
-- **Never straight, and mostly a single curve: a crescent moon (C), not an S.** The tip may hook,
-  but always continuing the same curve, never against the direction of travel. (The early S sketch
-  was about "not straight", not about the S itself.)
-- **No extra bend at the very end.** The tip just continues the lock's curve, with the curvature
-  fading out; a last "closing hook" (leftover of the S idea) makes the tip look crooked.
-- Side locks: a parenthesis-shaped crescent; even width, both edges curving the same way, the tip
-  curling inward toward the face at the bottom. Not a V with one straight edge.
-  They sit at the **front corners of the face** (~42 deg from centre), not on the sides of the head
-  (`hair_L8.py`). The arc must be generous: a lock that comes forward toward the camera looks, in
-  perspective, like it opens outward even when it comes back in slightly.
-- A **bulge in the middle** of a side lock (out over the cheek, back in) reads as **wavy** hair. Right
-  for wavy styles (the user likened L8 to a wavy anime heroine); **straight** hair keeps the curvature
-  but without that mid bulge: one smooth arc.
-- One or two side locks per side are both valid; two is just a different style.
-- **Cross-section is a V-folded plank (chevron), not a round tube** (`chevron=0.45`): even thickness,
-  a crease down the middle, sharp edges along the length. Round/cupped smooth sections look like
-  toothpaste or modelling clay. (Source: the user's reference video of a hair artist using a Bezier
-  curve with a V bevel profile.)
-- Better still, the user's sketch: **a sheet of paper folded down the middle** (`fold=115`): two flat
-  faces meeting at a ridge, thin and even, keeping its width like a strip, then closing to a point.
-- With a fold, the wings slope back toward the head: place the ridge at least
-  `half-width * sin((180 - fold) / 2) + 0.035` off the skin, measured on the real (rounded-square)
-  head surface, or the lock sinks into the head (`hair_L6.py: profile_point`).
-- Keep locks narrow (~0.2 on a 1.2 head) and taper from early (~20% of the length) so the change
-  from wide to thin is gradual; a strip that stays wide and then closes fast looks abrupt.
-- A lock that goes over the top and down the front must be **one continuous curve**; building the
-  top part and the falling part separately leaves an "elbow" where they meet.
-- The **thickness must taper with the width** and close at the tip. A constant thickness leaves a
-  backward "fin" at every tip that looks folded/deformed wherever the tip hooks.
-- The width direction must not flip between segments where a lock bends sharply (twisted tips).
-- **Never bend a lock sideways (in its own plane) tighter than its half-width**: the inner edge folds
-  over itself ("claw" tips). Hooks must be gentle and start only once the lock is already thin.
-- Segments are spaced evenly by arc length (`_catmull` resamples); uneven spacing put sharp bends on
-  too few segments. Working at a larger scale does not help: the geometry is scale-independent.
+How this file is organised:
+1. **General principles**: valid for every style.
+2. **Style catalog**: one section per style, each with its **recipe** (what to do, with numbers and
+   the kit function) and its **path** (what was tried, what went wrong, and why). Styles never
+   cancel each other: they are options in a repertoire. Rules that contradict between styles are
+   on purpose; follow the section of the style being built.
+3. **Process**: how to work with the user.
 
-## Rule for now: symmetry
-Build both sides mirrored (left = right). It keeps the design readable while we learn.
+When a new lesson arrives, add it to the right section with the reason, and record the failed
+attempt in the style's "path" (a superseded idea is still useful: it says what not to do).
 
-## Building a part (e.g. a fringe)
-1. **Blocks first**: big masses that leave a shared root point (see `hair_L2.py`).
-2. **Then segment** each block into locks: all start at the root, overlap, and their tips line up
-   along the block's bottom edge; further out = longer and more swept.
-3. Plan a **direction** per block before placing locks; a fringe without blocks looks short and messy
-   ("cut at 3 a.m.").
+---------------------------------------------------------------------------------------------------
 
-## How many locks per block (personality)
-- **Feminine: about 5 locks per block** (recommended starting point).
-- More locks give freedom for **messy** looks: good for masculine hair, and feminine depending on style.
-- Fewer, orderly locks read calm and composed.
-- Reference: `hair_L7.py` (7 per block, orderly, tips at eye level) was judged **100% right as a calm,
-  serene masculine fringe**. Its height is the reference for that personality.
+## 1. General principles (every style)
 
-## Long hair (back)
-- Back locks are wider and leave points close together at the crown; each follows the head to
-  the nape, then falls in **one soft convex arc**: the natural curve of hair, swelling slightly
-  outward around the shoulders and closing gently toward the end (an elongated oval silhouette).
-  No S anywhere. **The narrowing (taper) stays at the tips.** (An earlier "curvature only at the
-  tips" made the fall rigidly straight; the user corrected it: the whole lock curves, only the
-  *width reduction* lives at the tips.)
-- Hair at the sides may **pass into the arm**; routing it around the shoulder distorts the hairstyle
-  and leaves gaps.
-- **Plan the whole head together**: every lock (fringe, side, back) leaves one shared root at the top.
-  Building parts separately with their own roots made the top messy.
-- **The hair's outer surface is a round dome, not the head's shape.** The Roblox head is a flat-topped
-  rounded square, so hair at a constant distance from it (even with extra volume) inherits a
-  **square** silhouette. Place the top and side locks exactly on an ellipsoid enclosing the head
-  (`hair_L9.py: round_out`, radii ~0.78/0.8/0.76 around z 4.6): round outline, more lift at the
-  corners, and it also closes gaps there.
-- Side locks of the front can be widened to cover the band between the fringe and the hair over
-  the ears (holes seen from the top).
-- **Keep full width almost to the end** (taper only in the last ~15%): narrowing early makes the
-  hair look thin and lose volume too soon.
-- Long straight feminine (Akame-style) goes past the waist, to the top of the thighs.
-- When the user only points out a mismatch, do not change approved parts on your own; ask first.
+### The lock
+- A lock leaves a point and closes back to a point: the root is never a square cut.
+- **Cross-section: a sheet of paper folded down the middle** (`fold` degrees between the two faces),
+  thin and even, ridge facing out, sharp edges along the length. Not a round tube or a cupped smooth
+  section: those look like toothpaste or modelling clay. (Source: the user's reference video of a
+  hair artist using a Bezier curve with a V bevel profile, and the user's folded-paper sketch.)
+  - Straight style: `fold=115`. Wavy style: `fold=150` (less folded).
+- The folded wings slope back toward the head: place the ridge at least
+  `half-width * sin((180 - fold) / 2) + 0.035` off the skin (`wing_gap()`), measured on the real
+  head surface (`head_point()`), or the lock sinks into the head.
+- **Never straight.** The curve depends on the style (crescent for straight locks; S from the waist
+  for wavy back locks). In every style the tip **continues the lock's movement**: no extra bend at
+  the very end, never a hook against the direction of travel.
+- **Curvature and shortening are different things.** The narrowing (taper) has its own place
+  (style-specific), independent of where the lock curves.
+- The thickness tapers with the width and closes at the tip (a constant thickness left a backward
+  "fin" that looked folded wherever the tip hooks).
+- Never bend a lock sideways (in its own plane) tighter than its half-width: the inner edge folds
+  over itself ("claw" tips). The width direction must not flip between segments.
+- Segments are spaced evenly by arc length (`_catmull` resamples). Scale does not matter: the
+  geometry is scale-independent; check problems with close-up renders instead.
+- Wide locks need a long opening at the root; a short one looks like a square cap on the head.
 
-## Reference study: long wavy, voluminous, asymmetric (catalog hair, user's analysis)
-Not yet practised; these contradict some "straight style" rules on purpose, because the style differs.
-- Mostly one color in the catalog (the Teto texture is the exception); movement and shape carry it.
-- **Lots of movement**: waves all along, especially in the back.
-- **Asymmetric**: the fringe is split into 3 pieces; side locks of different lengths.
-- From the top: the hair leaves a **root line (a part line), not a single point**; the fold is
-  **wider (less folded)**; **centre locks are much thicker** than the ones at the edges.
-- From the side: the hair **contours the elbow space** (respects it instead of passing through);
-  from about half of the back length on, the locks gain an **S movement** (wavy style only).
-- From the back: **tips end at different heights** (movement); the split down the middle of the back
-  makes the S shapes clearly visible.
-- Practised (`art/hair/wavy/W1_back_lock.py`): back lock with fold ~150, thick centre (~0.5) and thin
-  edge (~0.24) versions, soft arc in the upper half, one S over the lower half. Wide locks need a long
-  rounded root (`root_round` ~0.12) or the root looks like a square cap. **The centre back lock (on
-  the axis, not from the sides of the root line) must stay symmetric** and still show the S from the
-  back: its **edges undulate as mirror images** (`strand(..., edge_wave=0.32, edge_wave_from=0.5)`,
-  width swelling and pinching), plus a wave in depth seen from the side. A depth-only wave looked flat
-  and straight from the back. Off-axis locks wave sideways.
-- Wavy back lock roots start **further back** (behind the top, ~30 deg from the crown) and open
-  in a **V** (`root_v=True`: straight sides from the point, like an arrow tip), not a rounded U.
-- The depth wave must be **big enough to push out past the head's outline**, so the S reads from the
-  top too (the reference shows stacked V bands from above).
-- **Curvature/waves and shortening (taper) are different things**: keep the taper only at the very
-  end (~last 12%) even on wavy locks.
-- Wavy back lock from the back = **a peanut over the WHOLE lock**: rounded from the root to the tip,
-  two lobes, and the **waist at exactly half of the lock's length** (head part included; computed
-  from the real lengths). **The S begins at the waist.** Use `strand(..., width_profile=peanut)`
-  (`peanut(t) = sin(pi t)^0.55 * (1 - 0.34 exp(-((t-0.5)/0.11)^2))`). Seen from the side, from the waist the lock goes out, comes back in, and
-  the tip flicks outward at the very end (`W1_back_lock.py`: `dip` at the pinch, path `s` + `flick`).
-- (Earlier attempt, superseded for the centre lock:) **the wavy S as a SHIFT that keeps the space gained**, not a wave that swells and returns: a smooth
-  step sideways (or in depth), after a small opposite dip where it begins, with the width barely
-  changing. The narrowing starts where the S starts and follows an S profile (`taper_s=True`, `dip`),
-  so the **tip closes inside the S** instead of stretching out after it.
-- **Use the user's per-view analysis as a checklist for each part** (top / side / back / front) and
-  state which items a step covers and which wait for a later step.
+### The head and the silhouette
+- The Roblox R6 head is **round in plan and a flat-topped rounded square in profile**. Preview on it
+  (the kit builds it), never on a cube.
+- **The hair's outer surface is a round dome, not the head's shape** (`round_out()`): hair at a
+  constant distance from the head inherits a square silhouette.
+- Volume and silhouette are the hair's identity (no physics).
+- Plan the whole head together; parts built separately with their own roots make the top messy.
+- Overlapping layers need small height offsets (z-fighting); generated sheets need outward normals.
+- Where hair is combed flat (e.g. into twin-tail roots), use one continuous grooved sheet, not many
+  locks converging on one point (they cross and look like shingles).
 
-## Coherence
-- Every part of one hairstyle must share the same character: **straight vs wavy, calm vs messy**.
-  Valid parts can clash: the calm straight L7 fringe and the wavy L8 side locks are each fine but
-  do not go together. Decide the hairstyle's character first, then build every block in it.
+### Character and coherence
+- Decide the character first: **straight or wavy, calm or messy, length**. Every part of one
+  hairstyle must share it (a calm straight fringe and wavy side locks are each valid but clash).
+- Locks per block set the personality: ~5 per block is the feminine starting point; more locks give
+  freedom for messy looks; few orderly locks read calm.
 
-## Surfaces
-- Where hair is combed flat (the top of the head into tail roots), use **one continuous grooved
-  sheet**, not many locks converging on one point. Converging locks cross, look like shingles and
-  flicker.
-- Overlapping layers need a small height offset, or they z-fight.
-- Recalculate normals outward on generated sheets.
+### Color
+- In the catalog most hairs are one color; movement and shape carry them (the Teto texture is the
+  exception). The kit's grayscale strand texture has 4 tone columns, light ridge and dark edges per
+  lock, darker inner layers, a highlight band and lighter tips; in game it is multiplied by the
+  player's hair color.
 
-## Shape and color
-- Volume and silhouette are the hair's identity (no physics): puffy, rounded, bigger than the head.
-- Not one flat color: per-lock tones (4-column atlas), lock shading light in the middle and dark at
-  the edges, darker inner layers, a highlight band, lighter tips (`make_hair_texture.py`).
-- Long hair never wider than the torso (arms swing beside it).
+### Roblox
+- Limit: **20k triangles per mesh part**. Split the hair into parts or lower `segs` when over.
 
-## Process
-- Preview on a **round** Roblox head (`run_hair.py` swaps the cube), so wrong locks stand out.
-- Study mode: `blender -b art/clothes/casual_outfits.blend --python art/hair/run_hair.py -- hair_X H_X F study`
-  then `python art/hair/make_hair_sheet.py H_X study` (close face views).
-- Work in small steps the user can check: one lock, then one block, then one part.
+---------------------------------------------------------------------------------------------------
+
+## 2. Style catalog
+
+### Style A: straight, long, calm (APPROVED; "nice for 2022")
+Kit: `fringe()`, `side_locks()`, `long_back()`, `root_cover()`. Example: `examples/feminine_long_straight.py`.
+
+**Recipe**
+- Lock: `fold=115`, ~0.2 wide on the 1.2 head, tapering from early (~20%) so the change is gradual.
+  One crescent curve whose curvature fades toward the tip.
+- Symmetric (left mirrors right).
+- **Fringe** (`FRINGE_CALM_7`): blocks first, then segment. Two mirrored blocks leave the centre
+  part and sweep outward; inside each block the locks go in order (inner ones shorter near the
+  part, outer ones longer and more swept), tips lined up along the block's bottom edge, at eye
+  level. 7 orderly locks per block = the calm masculine fringe (judged 100% right).
+- **Side locks** at the **front corners of the face** (~42 deg from centre), not the sides of the head.
+  Wavy variant (`SIDE_WAVY`): a parenthesis arc with a bulge over the cheek, coming back in at the
+  chin. Straight variant (`SIDE_STRAIGHT`): one smooth arc, no bulge. 1 or 2 per side are both valid.
+  Widen them (~0.3) to cover the band between the fringe and the hair over the ears.
+- **Long back** (`long_back()`): wider locks (~0.32) from one shared root at the top, on the round
+  dome, then **one soft convex arc**: swelling slightly around the shoulders and closing toward
+  the end (oval silhouette). **Full width almost to the end** (taper only in the last ~15%). Hair
+  over the ears falls in its own direction and **may pass into the arm**. Long: past the waist, to
+  the top of the thighs (Akame-style).
+- `root_cover()` closes the slit between the fringe roots and the back roots.
+
+**Path (what went wrong on the way)**
+- First tries: thick round tubes, a boxy scalp cap, everything one color, short hair: "segmented",
+  "solid cylinders", "square on top".
+- An early S sketch was over-read: the point was "not straight"; locks became S-shaped. Fixed to
+  crescents; tips hooking backwards removed.
+- Fringe built without blocks looked "cut at 3 a.m."; blocks with a direction fixed it.
+- Locks built as an over-the-top part plus a falling part met at an "elbow": make one curve.
+- Tips deformed: constant thickness ("fin"), then in-plane bends tighter than the half-width
+  ("claw"); fixed by tapering the thickness, even spacing and gentle late hooks.
+- "Curvature only at the tips" made the long hair rigidly straight; the user meant the *taper*
+  lives at the tips, while the whole lock curves.
+- Constant extra volume made the silhouette square; projecting onto the round dome fixed it.
+- Routing hair around the shoulder distorted the shape and left gaps; let it pass into the arm.
+
+### Style B: long, wavy, voluminous, asymmetric (IN PROGRESS)
+Reference: a catalog hair analysed by the user. Use this analysis as a **checklist per view**:
+- **Front**: lots of movement, waves all along, especially at the back. Fringe split into **3
+  pieces**, **not symmetric**; side locks of **different lengths**.
+- **Top**: the hair leaves a **root line (a part line), not a point**; the fold is **wider**;
+  **centre locks much thicker** than the edge ones.
+- **Side**: the hair **contours the elbow space** (respects it, does not pass through); from about half
+  of the back length the locks gain an **S movement**.
+- **Back**: **tips end at different heights**; the split down the middle shows the S clearly.
+
+**Approved so far: the back lock** (kit: `wavy_back_lock(col, mat, name, phi, width, tip_z, root_theta)`;
+study `art/hair/wavy/W1_back_lock.py`)
+- `fold=150`. Centre lock thick (~0.5), edge locks thin (~0.24) and a little shorter.
+- **Root further back** (~30 deg behind the crown, not at the top centre), opening from a point in a
+  **V** (like an arrow tip), not a rounded U (`root_v=True` for edge locks; the centre lock's peanut
+  profile also starts from a point).
+- Over the round dome, then the soft arc of the fall.
+- **Centre lock (on the axis) = a peanut over the WHOLE lock** seen from the back: rounded from the
+  root to the tip, two lobes, and the **waist at exactly half of the lock's length** (head part
+  included, computed from the real lengths). `strand(..., width_profile=peanut)` with
+  `peanut(t) = sin(pi t)^0.55 * (1 - 0.34 exp(-((t - 0.5) / 0.11)^2))`.
+- **The S begins at the waist.** The centre lock stays **symmetric**: its S runs **in depth** (seen from
+  the side): from the waist it goes out (away from the back), comes back in, and the **tip flicks
+  outward** at the very end. The depth movement must be big enough to read past the head outline.
+- **The S moves the hair without thickening it, and the space gained is not lost** (the lock does not
+  snap back to its old line and widen to compensate). Edge locks (off the axis) do it sideways: a
+  small opposite **dip** where the S begins, then the move toward the centre, keeping the space
+  gained, with the tip closing inside the movement.
+- **Taper only at the very end** (~last 12%) on the edge locks; the centre lock's taper is the end of
+  its peanut.
+
+**Path (what went wrong on the way)**
+- A full S wave over the lower half on every lock: the centre lock drifted sideways and broke the
+  symmetry. Moving its wave to depth only: symmetric, but **flat and straight from the back**.
+- Mirrored edge waves (width swelling and pinching): visible from the back, but the lock "thickened
+  and went back to the normal fall"; the model's S does not thicken.
+- Taper tied to the start of the S: the lock **shortened too early** ("curvature and shortening are
+  different things").
+- A waist only in the lower half: the peanut has to span root to tip, waist at the exact middle;
+  fixing the middle fixed the rest.
+- Roots at the top centre and rounded (U): wrong; further back and V.
+
+**Still to do** (in this order): root line with several back locks (thicker in the middle, thinner
+at the edges); tips at different heights; contour of the elbow; side locks of different lengths;
+the 3-piece asymmetric fringe last (it even changes the lock).
+
+---------------------------------------------------------------------------------------------------
+
+## 3. Process
+- Work in **small steps the user can check**: one lock, then one block, then one part, then the whole.
+- Before each step, list which checklist items it covers and which wait for a later step.
+- After each step render (`study` mode for close views, including **top and back**), **look at the
+  sheet yourself**, check anything odd at close range, then show the user and wait for feedback.
+- When the user corrects something, record the lesson (with the reason) and the failed attempt here.
+- Do not change parts the user approved, or parts they said to leave alone; if you only notice a
+  mismatch, ask first.
