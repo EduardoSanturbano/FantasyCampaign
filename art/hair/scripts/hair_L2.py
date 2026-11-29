@@ -50,7 +50,7 @@ def block(name, locks, sweep_dir):
             (tx + sweep_dir * 0.05, tz + 0.004),                  # gentle hook: the tip flicks onward
         ]
         strand(f"{name}{k}", col, mat, on_head(pts, 0.04 + 0.012 * k, 0.07 + 0.012 * k), w,
-               thick=0.028, cup=0.3, swell=1.1, peak=0.4, taper_from=0.45, taper_pow=1.1, segs=24,
+               thick=0.035, swell=1.1, peak=0.4, taper_from=0.45, taper_pow=1.1, segs=24, chevron=0.45,
                across=7, out_hint=(0, -1, 0.15), root_round=0.18, lean=0.25 * sweep_dir, tone=(2, 3, 1, 2, 3)[k % 5])
 
 

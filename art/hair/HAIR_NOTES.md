@@ -1,0 +1,38 @@
+# Hair: what we learned
+
+Lessons from studying hair with the user (anime-style Roblox hair, built in code in Blender).
+Read before modeling any hair.
+
+## The lock (the base of everything)
+- The outline leaves a point and comes back to it: **rounded root**, never a square cut (`root_round`).
+- Thick at the base, thinning toward the tip.
+- **Never straight**: the spine is an S and the tip hooks to the side. Both edges curve
+  differently; no straight edge anywhere (`lean`).
+- **Cross-section is a V-folded plank (chevron), not a round tube** (`chevron=0.45`): even thickness,
+  a crease down the middle, sharp edges along the length. Round/cupped smooth sections look like
+  toothpaste or modelling clay. (Source: the user's reference video of a hair artist using a Bezier
+  curve with a V bevel profile.)
+
+## Building a part (e.g. a fringe)
+1. **Blocks first**: big masses that leave a shared root point (see `hair_L2.py`).
+2. **Then segment** each block into locks: all start at the root, overlap, and their tips line up
+   along the block's bottom edge; further out = longer and more swept.
+
+## Surfaces
+- Where hair is combed flat (the top of the head into tail roots), use **one continuous grooved
+  sheet**, not many locks converging on one point. Converging locks cross, look like shingles and
+  flicker.
+- Overlapping layers need a small height offset, or they z-fight.
+- Recalculate normals outward on generated sheets.
+
+## Shape and color
+- Volume and silhouette are the hair's identity (no physics): puffy, rounded, bigger than the head.
+- Not one flat color: per-lock tones (4-column atlas), lock shading light in the middle and dark at
+  the edges, darker inner layers, a highlight band, lighter tips (`make_hair_texture.py`).
+- Long hair never wider than the torso (arms swing beside it).
+
+## Process
+- Preview on a **round** Roblox head (`run_hair.py` swaps the cube), so wrong locks stand out.
+- Study mode: `blender -b art/clothes/casual_outfits.blend --python art/hair/run_hair.py -- hair_X H_X F study`
+  then `python art/hair/make_hair_sheet.py H_X study` (close face views).
+- Work in small steps the user can check: one lock, then one block, then one part.

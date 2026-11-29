@@ -176,13 +176,19 @@ TONES = 4  # columns in hair_strands.png (see make_hair_texture.py)
 
 
 def strand(name, col, mat, pts, width, *, thick=0.03, cup=0.3, swell=1.2, peak=0.25, taper_from=0.35,
-           taper_pow=1.15, segs=12, across=5, out_hint=None, curl=0.0, tone=2, root_round=0.0, lean=0.0):
+           taper_pow=1.15, segs=12, across=5, out_hint=None, curl=0.0, tone=2, root_round=0.0, lean=0.0,
+           chevron=0.0):
     """A cupped ribbon following pts (root -> tip): convex side faces outward from the head,
     widest near `peak`, tapering from `taper_from` to a needle tip. curl bends the tip outward.
     root_round: fraction of the length over which the root opens from a point in a round arc
     (the outline leaves a point and comes back to it; no square cut at the top).
     lean: shifts the ribbon sideways off its spine mid-length, so the two edges curve differently
-    (never one straight edge)."""
+    (never one straight edge).
+    chevron: if > 0, the cross-section is a V-folded plank (like a roof) instead of a smooth cup:
+    a crease down the middle raised by chevron * half-width, even thickness, and sharp edges along
+    the length, so the lock reads like folded paper, not a round tube (the anime hair technique)."""
+    if chevron:
+        across = 3
     path = _catmull(pts, segs)
     bm = bmesh.new()
     rings = []
@@ -213,6 +219,12 @@ def strand(name, col, mat, pts, width, *, thick=0.03, cup=0.3, swell=1.2, peak=0
         if lean:
             p = p + side * (width / 2 * lean * math.sin(math.pi * t))
         outer, inner = [], []
+        if chevron:
+            crease = out * (chevron * w)
+            outer = [p - side * w, p + crease, p + side * w]
+            inner = [p - side * (w * 0.9) - out * thick, p + crease - out * thick, p + side * (w * 0.9) - out * thick]
+            rings.append([bm.verts.new(v) for v in outer + list(reversed(inner))])
+            continue
         for a in range(across):
             x = -1 + 2 * a / (across - 1)
             bulge = cup * w * (1 - x * x)
@@ -228,6 +240,12 @@ def strand(name, col, mat, pts, width, *, thick=0.03, cup=0.3, swell=1.2, peak=0
             u0, u1 = (tone + s / n) / TONES, (tone + (s + 1) / n) / TONES
             for loop, uv in zip(f.loops, ((u0, i / segs), (u1, i / segs), (u1, (i + 1) / segs), (u0, (i + 1) / segs))):
                 loop[uv_layer].uv = uv
+    if chevron:  # sharp along the length (crease and edges), smooth across the rings
+        for i in range(segs):
+            for s in range(n):
+                e = bm.edges.get((rings[i][s], rings[i + 1][s]))
+                if e:
+                    e.smooth = False
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
