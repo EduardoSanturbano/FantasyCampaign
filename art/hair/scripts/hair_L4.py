@@ -38,7 +38,8 @@ def fan_lock(name, a_deg, tip_z, width, gap, hook, tone):
     zs = [5.08, 4.95 + (tip_z - 4.95) * 0.35, 4.95 + (tip_z - 4.95) * 0.75, tip_z]
     for j, z in enumerate(zs):
         drop = (5.08 - z) / max(5.08 - tip_z, 0.01)
-        a = a0 * (1 + 0.28 * drop) + (D(hook) * drop ** 3)
+        # gentle hook, only once the lock is already thin (a sharp in-plane bend folds the ribbon)
+        a = a0 * (1 + 0.28 * drop) + D(hook) * 0.5 * max(0.0, (drop - 0.55) / 0.45) ** 2
         r = head_r(z, gap)
         pts.append(Vector((r * math.sin(a), -r * math.cos(a), z)))
     strand(name, col, mat, pts, width, thick=0.032, chevron=0.4, swell=1.12, peak=0.3, taper_from=0.32,

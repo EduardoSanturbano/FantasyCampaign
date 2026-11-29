@@ -15,6 +15,10 @@ Read before modeling any hair.
 - The **thickness must taper with the width** and close at the tip. A constant thickness leaves a
   backward "fin" at every tip that looks folded/deformed wherever the tip hooks.
 - The width direction must not flip between segments where a lock bends sharply (twisted tips).
+- **Never bend a lock sideways (in its own plane) tighter than its half-width**: the inner edge folds
+  over itself ("claw" tips). Hooks must be gentle and start only once the lock is already thin.
+- Segments are spaced evenly by arc length (`_catmull` resamples); uneven spacing put sharp bends on
+  too few segments. Working at a larger scale does not help: the geometry is scale-independent.
 
 ## Building a part (e.g. a fringe)
 1. **Blocks first**: big masses that leave a shared root point (see `hair_L2.py`).

@@ -52,17 +52,31 @@ def hair_material(name, rgb, texture_path):
 
 
 def _catmull(pts, n):
+    """Catmull-Rom through pts, resampled to n+1 points evenly spaced by arc length (uneven
+    spacing put sharp bends on too few segments and folded the ribbons there)."""
     pts = [Vector(p) for p in pts]
     pts = [pts[0] * 2 - pts[1]] + pts + [pts[-1] * 2 - pts[-2]]
-    out = []
     segs = len(pts) - 3
-    for i in range(n + 1):
-        t = i / n * segs
+    dense = []
+    m = max(200, n * 8)
+    for i in range(m + 1):
+        t = i / m * segs
         k = min(int(t), segs - 1)
         u = t - k
         p0, p1, p2, p3 = pts[k:k + 4]
-        out.append(0.5 * ((2 * p1) + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u
-                          + (-p0 + 3 * p1 - 3 * p2 + p3) * u ** 3))
+        dense.append(0.5 * ((2 * p1) + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u
+                            + (-p0 + 3 * p1 - 3 * p2 + p3) * u ** 3))
+    acc = [0.0]
+    for a, b in zip(dense, dense[1:]):
+        acc.append(acc[-1] + (b - a).length)
+    total = acc[-1] or 1.0
+    out, j = [], 0
+    for i in range(n + 1):
+        target = total * i / n
+        while j < len(acc) - 2 and acc[j + 1] < target:
+            j += 1
+        span = (acc[j + 1] - acc[j]) or 1.0
+        out.append(dense[j].lerp(dense[j + 1], (target - acc[j]) / span))
     return out
 
 
