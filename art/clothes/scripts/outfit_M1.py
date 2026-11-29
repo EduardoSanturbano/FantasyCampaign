@@ -22,26 +22,27 @@ def cut(target, loc, size, rot):
     bpy.data.objects.remove(c, do_unlink=True)
 
 # --- Shirt -------------------------------------------------------------------
-shirt = cloth("M1_Torso_Shirt", col, "Torso", (2.06, 1.07), (2.1, 1.09), 2.02, mat=linen, slot="primary",
+# Loose enough that fold troughs (folds + noise, ~0.045) never dip behind the body surface.
+shirt = cloth("M1_Torso_Shirt", col, "Torso", (2.14, 1.13), (2.16, 1.15), 2.02, mat=linen, slot="primary",
               folds=[("d", 0.03, 1.0, -0.2, 0.9), ("h", 0.03, 3.2, -1.0, -0.5), ("v", 0.015, 1.4, -1.0, 1.0)], cuts=12)
 cut(shirt, (0, -0.68, 4.02), (0.62, 0.3, 0.62), (0, 45, 0))     # V-neck down to z~3.58; shallow (back at y -0.53) so the torso never shows
 # Collar flaps lying along each edge of the V, top tilted outward
 for s in (-1, 1):
-    plate(f"M1_Torso_Collar{'L' if s < 0 else 'R'}", col, "Torso", (0.2, 0.045, 0.56), offset=(s * 0.25, -0.565, 0.78), mat=linen, slot="primary", rot=(0, s * 35, 0))
+    plate(f"M1_Torso_Collar{'L' if s < 0 else 'R'}", col, "Torso", (0.2, 0.045, 0.56), offset=(s * 0.25, -0.6, 0.78), mat=linen, slot="primary", rot=(0, s * 35, 0))
 # Thin lacing across the V
 for i, (z, w) in enumerate(((0.86, 0.36), (0.74, 0.24), (0.63, 0.13))):
-    plate(f"M1_Torso_Lace{i}", col, "Torso", (w, 0.025, 0.022), offset=(0, -0.55, z), mat=lace, slot="fixed", rot=(0, (-1) ** i * 10, 0))
+    plate(f"M1_Torso_Lace{i}", col, "Torso", (w, 0.025, 0.022), offset=(0, -0.585, z), mat=lace, slot="fixed", rot=(0, (-1) ** i * 10, 0))
 
 # --- High waistband + suspenders ------------------------------------------------
-cloth("M1_Torso_Waistband", col, "Torso", (2.12, 1.12), (2.12, 1.12), 0.34, offset=(0, 0, -0.85), mat=wool, slot="secondary",
+cloth("M1_Torso_Waistband", col, "Torso", (2.2, 1.2), (2.2, 1.2), 0.34, offset=(0, 0, -0.85), mat=wool, slot="secondary",
       folds=[("v", 0.012, 2.0, -0.2, 0.2)], cuts=4)
 for s in (-1, 1):
     tag = "L" if s < 0 else "R"
     # straight straps: front and back meet the shoulder strap at the same x, above the shirt top
-    plate(f"M1_Torso_SuspFront{tag}", col, "Torso", (0.15, 0.04, 1.8), offset=(s * 0.5, -0.578, 0.19), mat=strap, slot="secondary")
-    plate(f"M1_Torso_SuspBack{tag}", col, "Torso", (0.15, 0.04, 1.8), offset=(s * 0.5, 0.578, 0.19), mat=strap, slot="secondary")
-    plate(f"M1_Torso_SuspShoulder{tag}", col, "Torso", (0.15, 1.2, 0.04), offset=(s * 0.5, 0, 1.07), mat=strap, slot="secondary")
-    plate(f"M1_Torso_SuspButton{tag}", col, "Torso", (0.09, 0.03, 0.09), offset=(s * 0.5, -0.6, -0.76), mat=lace, slot="fixed")
+    plate(f"M1_Torso_SuspFront{tag}", col, "Torso", (0.15, 0.04, 1.8), offset=(s * 0.5, -0.62, 0.19), mat=strap, slot="secondary")
+    plate(f"M1_Torso_SuspBack{tag}", col, "Torso", (0.15, 0.04, 1.8), offset=(s * 0.5, 0.62, 0.19), mat=strap, slot="secondary")
+    plate(f"M1_Torso_SuspShoulder{tag}", col, "Torso", (0.15, 1.28, 0.04), offset=(s * 0.5, 0, 1.07), mat=strap, slot="secondary")
+    plate(f"M1_Torso_SuspButton{tag}", col, "Torso", (0.09, 0.03, 0.09), offset=(s * 0.5, -0.64, -0.76), mat=lace, slot="fixed")
 
 # --- Sleeves --------------------------------------------------------------------
 for part in ("Left Arm", "Right Arm"):

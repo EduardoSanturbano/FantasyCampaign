@@ -28,6 +28,9 @@ reached the game.
 - **Leg pieces must be closed on top and rise above the leg** (top ≥ 1.02 in leg space).
   Mid-stride, the leg's top face turns toward the camera. Leg pieces with `open_top=True` expose it.
 - Arm pieces: same rule at the shoulder (sleeves already rise above the arm).
+- **Fold troughs must stay outside the body.** A piece's half-size minus its fold amplitudes and
+  noise must still clear the body by ≥ 0.01, or skin pokes through as pale spots (M1's chest).
+  The torso is 2 × 1, so body pieces need roughly ≥ 2.12 × 1.12 when they have 0.03 folds.
 - Necklines cut with a boolean must stay shallow: the cutter's back face has to end inside the
   garment's front wall (in front of the body face), or the cut opens a hole onto the skin.
   Don't patch a hole with a plate; it lands on top of the collar.
