@@ -1,0 +1,65 @@
+"""Builds one hairstyle on the feminine/masculine dummy and renders a preview sheet.
+
+    blender -b art/clothes/casual_outfits.blend --python art/hair/run_hair.py -- hair_F1 H_F1 F
+
+Opens the outfit .blend only for its R6 dummy and saves the result to art/hair/hair.blend
+(the outfit file is not modified). Writes art/hair/<prefix>_sheet.png.
+"""
+
+import math
+import sys
+from pathlib import Path
+
+import bpy
+
+args = sys.argv[sys.argv.index("--") + 1:]
+script, prefix, body = args[0], args[1], args[2]
+here = Path(__file__).parent
+exec((here / "scripts" / "hair_lib.py").read_text(encoding="utf-8"))
+
+texture = here / "export" / "hair_strands.png"
+PREVIEW = {"Black": (22, 20, 20), "Chestnut": (88, 54, 34), "Blond": (205, 170, 110), "Ash": (176, 164, 140)}
+MAT = hair_material(f"{prefix}_Hair", PREVIEW["Chestnut"], texture)
+exec((here / "scripts" / f"{script}.py").read_text(encoding="utf-8"))
+
+dummy = "R6_Dummy_F" if body == "F" else "R6_Dummy"
+for layer in bpy.context.view_layer.layer_collection.children:
+    layer.exclude = layer.name not in (prefix, dummy)
+
+tris = sum(sum(len(p.vertices) - 2 for p in ob.data.polygons) for ob in bpy.data.collections[prefix].objects)
+print("TRIS", tris)
+
+scene = bpy.context.scene
+cam = scene.camera
+scene.render.resolution_x, scene.render.resolution_y = 700, 900
+views = {
+    "front": ((0, -9, 3.9), (88, 0, 0)),
+    "three_quarter": ((6.2, -6.6, 4.4), (84, 0, 43)),
+    "side": ((9, 0, 3.9), (88, 0, 90)),
+    "back": ((0, 9, 3.9), (88, 0, 180)),
+}
+shots = []
+
+
+def shoot(name, loc, rot):
+    cam.location = loc
+    cam.rotation_euler = [math.radians(a) for a in rot]
+    cam.data.lens = 50
+    path = here / f"_{prefix}_{name}.png"
+    scene.render.filepath = str(path)
+    bpy.ops.render.render(write_still=True)
+    shots.append(path)
+
+
+for name, (loc, rot) in views.items():
+    shoot(name, loc, rot)
+# the same front view in other hair colors
+bsdf_mix = next(n for n in MAT.node_tree.nodes if n.type == "MIX")
+for cname in ("Black", "Blond", "Ash"):
+    rgb = PREVIEW[cname]
+    bsdf_mix.inputs["A"].default_value = (*[((c / 255) / 12.92 if c / 255 <= 0.04045 else (((c / 255) + 0.055) / 1.055) ** 2.4) for c in rgb], 1)
+    shoot(f"front_{cname}", *views["three_quarter"])
+
+bpy.ops.wm.save_as_mainfile(filepath=str(here / "hair.blend"))
+
+print("SHOTS", ";".join(str(p) for p in shots))
