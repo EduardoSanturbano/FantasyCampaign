@@ -105,8 +105,10 @@ Not yet practised; these contradict some "straight style" rules on purpose, beca
   top too (the reference shows stacked V bands from above).
 - **Curvature/waves and shortening (taper) are different things**: keep the taper only at the very
   end (~last 12%) even on wavy locks.
-- Wavy back lock from the back = **a peanut**: wide, a waist (pinch), wide again, then the tip. **The
-  S begins at the waist.** Seen from the side, from the waist the lock goes out, comes back in, and
+- Wavy back lock from the back = **a peanut over the WHOLE lock**: rounded from the root to the tip,
+  two lobes, and the **waist at exactly half of the lock's length** (head part included; computed
+  from the real lengths). **The S begins at the waist.** Use `strand(..., width_profile=peanut)`
+  (`peanut(t) = sin(pi t)^0.55 * (1 - 0.34 exp(-((t-0.5)/0.11)^2))`). Seen from the side, from the waist the lock goes out, comes back in, and
   the tip flicks outward at the very end (`W1_back_lock.py`: `dip` at the pinch, path `s` + `flick`).
 - (Earlier attempt, superseded for the centre lock:) **the wavy S as a SHIFT that keeps the space gained**, not a wave that swells and returns: a smooth
   step sideways (or in depth), after a small opposite dip where it begins, with the width barely
