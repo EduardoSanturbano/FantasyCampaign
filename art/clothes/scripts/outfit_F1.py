@@ -65,9 +65,10 @@ for part in ("Left Leg", "Right Leg"):
     cloth(f"F1_{tag}Leg_Stocking", col, part, (1.04, 1.04), (1.04, 1.04), 1.3, offset=(0, 0, 0.32), mat=olive, slot="primary",
           folds=[], noise_amp=0.004, cuts=4)
     out = -1 if tag == "L" else 1
-    # skirt panel: flush with the leg's inner side at the top, flaring outward to mid-shin
-    cloth(f"F1_{tag}Leg_SkirtPanel", col, part, (1.3, 1.36), (1.12, 1.16), 1.45, offset=(out * 0.06, 0, 0.275), mat=olive, slot="primary",
-          folds=[("v", 0.04, 1.5, -0.72, 0.72), ("h", 0.01, 1.0, -0.72, 0.0)], cuts=10, open_top=True, open_bottom=True)
+    # skirt panel: flush with the leg's inner side at the top, flaring outward to mid-shin.
+    # Closed on top and slightly above the leg, so the leg's top face never shows mid-stride.
+    cloth(f"F1_{tag}Leg_SkirtPanel", col, part, (1.3, 1.36), (1.12, 1.16), 1.48, offset=(out * 0.06, 0, 0.29), mat=olive, slot="primary",
+          folds=[("v", 0.04, 1.5, -0.72, 0.72), ("h", 0.01, 1.0, -0.72, 0.0)], cuts=10, open_bottom=True)
     cloth(f"F1_{tag}Leg_Boot",col, part, (1.12, 1.24), (1.12, 1.12), 0.7, offset=(0, -0.05, -0.63), mat=leather, slot="tertiary",
           folds=[("h", 0.012, 3.0, -0.3, 0.1)], cuts=5)
     plate(f"F1_{tag}Leg_BootCuff", col, part, (1.18, 1.18, 0.1), offset=(0, 0, -0.29), mat=leather, slot="tertiary")
