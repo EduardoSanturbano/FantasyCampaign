@@ -32,12 +32,18 @@ S_TOP, S_LEN = 3.8, 1.75   # the S lives at the same HEIGHTS for every lock (abo
                            # waist downward), so the whole hair moves together, glued
 
 
+WIDEN = 1.75   # widest just before the shortening, relative to the width at the root
+
+
 def straight_profile(t):
-    """The other locks are NOT peanuts (repeated peanuts slide into each other): uniform width,
-    the root opening quickly at the line, shortening only at the tip, where the locks separate."""
-    root = 1.0   # NOT thin at the start: full width, the root is a CUT along the line
+    """The other locks are NOT peanuts (repeated peanuts slide into each other). Full width from
+    the root (the root is a CUT along the line, never a thin start), the same width over the head
+    (the bands tile on top), then WIDENING as the lock falls, widest right before the shortening
+    (the reference: narrow where it leaves, widest near the end), so the hanging locks stay glued;
+    then the shortening at the tip, where they separate."""
+    grow = 1.0 + (WIDEN - 1.0) * smooth((t - 0.2) / 0.62)
     tip = 1.0 if t < 0.84 else math.cos(math.pi / 2 * (t - 0.84) / 0.16) ** 0.8
-    return root * tip
+    return grow * tip
 
 
 def dome_z(x, y, gap):

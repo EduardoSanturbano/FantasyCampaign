@@ -166,6 +166,11 @@ study `art/hair/wavy/W1_back_lock.py`)
 - **The root is a CUT, not a thin start** (the user's "corte / encaixe" sketch): the lock has its full
   width from the very start. Build it starting past the line, then cut it along the line (bisect at the
   plane x = 0, `cut_at_line`); the cut edges of the left and right locks fit edge to edge on the line.
+- **The locks WIDEN as they fall: narrow where they leave the head, widest right before the
+  shortening** (the user marked the same lock on the reference at both points). Same width over the
+  head (the bands tile on top), then `1 -> WIDEN 1.75` from t 0.2 to ~0.82, then the tip shortening.
+  This is what keeps the hair glued down to the tips: a constant width can tile the top or the
+  hanging sheet, never both (the sheet's circumference grows as it falls and gains space).
 - **Glued while hanging**: after leaving the head each lock slides to its place in the hanging sheet
   (`hang_phi`, edge to edge around the back with ~20% overlap, since the folded wings leave slits), and
   the space is gained in a SHARED direction (mostly back, a little outward): radial pushes fanned the
