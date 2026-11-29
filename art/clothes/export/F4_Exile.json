@@ -1,0 +1,114 @@
+{
+ "F4_Exile__Torso__Ash": {
+  "part": "Torso",
+  "slot": "primary",
+  "fabric": "wool",
+  "color": "#747370",
+  "tris": 6000
+ },
+ "F4_Exile__Torso__Cold": {
+  "part": "Torso",
+  "slot": "secondary",
+  "fabric": "wool",
+  "color": "#586068",
+  "tris": 5314
+ },
+ "F4_Exile__Torso__Charcoal": {
+  "part": "Torso",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#323030",
+  "tris": 1240
+ },
+ "F4_Exile__Torso__Fur": {
+  "part": "Torso",
+  "slot": "accent",
+  "fabric": "knit",
+  "color": "#989185",
+  "tris": 6000
+ },
+ "F4_Exile__LeftArm__Ash": {
+  "part": "Left Arm",
+  "slot": "primary",
+  "fabric": "wool",
+  "color": "#747370",
+  "tris": 1452
+ },
+ "F4_Exile__LeftArm__Charcoal": {
+  "part": "Left Arm",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#323030",
+  "tris": 588
+ },
+ "F4_Exile__LeftArm__Cold": {
+  "part": "Left Arm",
+  "slot": "secondary",
+  "fabric": "wool",
+  "color": "#586068",
+  "tris": 600
+ },
+ "F4_Exile__RightArm__Ash": {
+  "part": "Right Arm",
+  "slot": "primary",
+  "fabric": "wool",
+  "color": "#747370",
+  "tris": 1452
+ },
+ "F4_Exile__RightArm__Charcoal": {
+  "part": "Right Arm",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#323030",
+  "tris": 588
+ },
+ "F4_Exile__RightArm__Cold": {
+  "part": "Right Arm",
+  "slot": "secondary",
+  "fabric": "wool",
+  "color": "#586068",
+  "tris": 600
+ },
+ "F4_Exile__LeftLeg__Cold": {
+  "part": "Left Leg",
+  "slot": "secondary",
+  "fabric": "wool",
+  "color": "#586068",
+  "tris": 972
+ },
+ "F4_Exile__LeftLeg__Charcoal": {
+  "part": "Left Leg",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#323030",
+  "tris": 1272
+ },
+ "F4_Exile__LeftLeg__Fur": {
+  "part": "Left Leg",
+  "slot": "accent",
+  "fabric": "knit",
+  "color": "#989185",
+  "tris": 5400
+ },
+ "F4_Exile__RightLeg__Cold": {
+  "part": "Right Leg",
+  "slot": "secondary",
+  "fabric": "wool",
+  "color": "#586068",
+  "tris": 972
+ },
+ "F4_Exile__RightLeg__Charcoal": {
+  "part": "Right Leg",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#323030",
+  "tris": 1272
+ },
+ "F4_Exile__RightLeg__Fur": {
+  "part": "Right Leg",
+  "slot": "accent",
+  "fabric": "knit",
+  "color": "#989185",
+  "tris": 5400
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "F3_Brawler__Torso__Linen": {
+  "part": "Torso",
+  "slot": "secondary",
+  "fabric": "linen",
+  "color": "#a69a82",
+  "tris": 2960
+ },
+ "F3_Brawler__Torso__Vest": {
+  "part": "Torso",
+  "slot": "primary",
+  "fabric": "leather",
+  "color": "#6c4e3a",
+  "tris": 4524
+ },
+ "F3_Brawler__Torso__Dark": {
+  "part": "Torso",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#40332a",
+  "tris": 5372
+ },
+ "F3_Brawler__LeftArm__Linen": {
+  "part": "Left Arm",
+  "slot": "secondary",
+  "fabric": "linen",
+  "color": "#a69a82",
+  "tris": 3828
+ },
+ "F3_Brawler__RightArm__Linen": {
+  "part": "Right Arm",
+  "slot": "secondary",
+  "fabric": "linen",
+  "color": "#a69a82",
+  "tris": 3828
+ },
+ "F3_Brawler__LeftLeg__Canvas": {
+  "part": "Left Leg",
+  "slot": "tertiary",
+  "fabric": "canvas",
+  "color": "#625242",
+  "tris": 2040
+ },
+ "F3_Brawler__LeftLeg__Dark": {
+  "part": "Left Leg",
+  "slot": "tertiary",
+  "fabric": "leather",
+  "color": "#40332a",
+  "tris": 1272
+ },
+ "F3_Brawler__RightLeg__Canvas": {
+  "part": "Right Leg",
+  "slot": "tertiary",
+  "fabric": "canvas",
+  "color": "#625242",
+  "tris": 2040
+ },
+ "F3_Brawler__RightLeg__Dark": {
+  "part": "Right Leg",
+  "slot": "tertiary",
+  "fabric": "leather",
+  "color": "#40332a",
+  "tris": 1272
+ }
+}

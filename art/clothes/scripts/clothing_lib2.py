@@ -40,7 +40,13 @@ def fabric(name, rgb, kind="linen"):
     bsdf.inputs["Roughness"].default_value = rough
     nt.links.new(bsdf.outputs[0], out.inputs[0])
     coord = nt.nodes.new("ShaderNodeTexCoord")
-    base = nt.nodes.new("ShaderNodeRGB"); base.outputs[0].default_value = (*[c / 255 for c in rgb], 1)
+    # Colors are authored as sRGB (0-255, like any image editor); Blender's color nodes are
+    # scene-linear, so convert. Without this every color comes out lighter and washed out.
+    def to_linear(c):
+        c = c / 255
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    linear = [to_linear(c) for c in rgb]
+    base = nt.nodes.new("ShaderNodeRGB"); base.outputs[0].default_value = (*linear, 1)
 
     # value that multiplies the base color
     value = None
@@ -91,7 +97,7 @@ def fabric(name, rgb, kind="linen"):
     for i in range(3): nt.links.new(value, comb.inputs[i])
     nt.links.new(comb.outputs[0], col_mul.inputs[7])
     nt.links.new(col_mul.outputs[2], bsdf.inputs["Base Color"])
-    mat.diffuse_color = (*[c / 255 for c in rgb], 1)
+    mat.diffuse_color = (*linear, 1)
     mat["fabric"] = kind
     return mat
 

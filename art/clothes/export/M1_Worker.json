@@ -1,0 +1,86 @@
+{
+ "M1_Worker__Torso__Linen": {
+  "part": "Torso",
+  "slot": "primary",
+  "fabric": "linen",
+  "color": "#aa9e86",
+  "tris": 3476
+ },
+ "M1_Worker__Torso__Lace": {
+  "part": "Torso",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#32271f",
+  "tris": 1500
+ },
+ "M1_Worker__Torso__Wool": {
+  "part": "Torso",
+  "slot": "secondary",
+  "fabric": "wool",
+  "color": "#624e3c",
+  "tris": 588
+ },
+ "M1_Worker__Torso__Strap": {
+  "part": "Torso",
+  "slot": "secondary",
+  "fabric": "leather",
+  "color": "#544030",
+  "tris": 1800
+ },
+ "M1_Worker__LeftArm__Linen": {
+  "part": "Left Arm",
+  "slot": "primary",
+  "fabric": "linen",
+  "color": "#aa9e86",
+  "tris": 2660
+ },
+ "M1_Worker__RightArm__Linen": {
+  "part": "Right Arm",
+  "slot": "primary",
+  "fabric": "linen",
+  "color": "#aa9e86",
+  "tris": 2676
+ },
+ "M1_Worker__LeftLeg__Wool": {
+  "part": "Left Leg",
+  "slot": "secondary",
+  "fabric": "wool",
+  "color": "#624e3c",
+  "tris": 2796
+ },
+ "M1_Worker__LeftLeg__Boot": {
+  "part": "Left Leg",
+  "slot": "tertiary",
+  "fabric": "leather",
+  "color": "#32271f",
+  "tris": 1404
+ },
+ "M1_Worker__LeftLeg__Lace": {
+  "part": "Left Leg",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#32271f",
+  "tris": 300
+ },
+ "M1_Worker__RightLeg__Wool": {
+  "part": "Right Leg",
+  "slot": "secondary",
+  "fabric": "wool",
+  "color": "#624e3c",
+  "tris": 2796
+ },
+ "M1_Worker__RightLeg__Boot": {
+  "part": "Right Leg",
+  "slot": "tertiary",
+  "fabric": "leather",
+  "color": "#32271f",
+  "tris": 1404
+ },
+ "M1_Worker__RightLeg__Lace": {
+  "part": "Right Leg",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#32271f",
+  "tris": 300
+ }
+}

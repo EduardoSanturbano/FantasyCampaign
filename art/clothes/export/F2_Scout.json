@@ -1,0 +1,93 @@
+{
+ "F2_Scout__Torso__Tunic": {
+  "part": "Torso",
+  "slot": "primary",
+  "fabric": "wool",
+  "color": "#767a68",
+  "tris": 4428
+ },
+ "F2_Scout__Torso__Dark": {
+  "part": "Torso",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#38312c",
+  "tris": 2884
+ },
+ "F2_Scout__Torso__Mantle": {
+  "part": "Torso",
+  "slot": "secondary",
+  "fabric": "leather",
+  "color": "#604d3c",
+  "tris": 3444
+ },
+ "F2_Scout__LeftArm__Tunic": {
+  "part": "Left Arm",
+  "slot": "primary",
+  "fabric": "wool",
+  "color": "#767a68",
+  "tris": 2028
+ },
+ "F2_Scout__LeftArm__Dark": {
+  "part": "Left Arm",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#38312c",
+  "tris": 600
+ },
+ "F2_Scout__LeftArm__Mantle": {
+  "part": "Left Arm",
+  "slot": "secondary",
+  "fabric": "leather",
+  "color": "#604d3c",
+  "tris": 588
+ },
+ "F2_Scout__RightArm__Tunic": {
+  "part": "Right Arm",
+  "slot": "primary",
+  "fabric": "wool",
+  "color": "#767a68",
+  "tris": 2028
+ },
+ "F2_Scout__RightArm__Dark": {
+  "part": "Right Arm",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#38312c",
+  "tris": 600
+ },
+ "F2_Scout__RightArm__Mantle": {
+  "part": "Right Arm",
+  "slot": "secondary",
+  "fabric": "leather",
+  "color": "#604d3c",
+  "tris": 588
+ },
+ "F2_Scout__LeftLeg__Trousers": {
+  "part": "Left Leg",
+  "slot": "tertiary",
+  "fabric": "wool",
+  "color": "#5a4b3d",
+  "tris": 972
+ },
+ "F2_Scout__LeftLeg__Dark": {
+  "part": "Left Leg",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#38312c",
+  "tris": 2184
+ },
+ "F2_Scout__RightLeg__Trousers": {
+  "part": "Right Leg",
+  "slot": "tertiary",
+  "fabric": "wool",
+  "color": "#5a4b3d",
+  "tris": 972
+ },
+ "F2_Scout__RightLeg__Dark": {
+  "part": "Right Leg",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#38312c",
+  "tris": 2184
+ }
+}

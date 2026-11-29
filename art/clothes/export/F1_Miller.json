@@ -1,0 +1,79 @@
+{
+ "F1_Miller__Torso__Linen": {
+  "part": "Torso",
+  "slot": "secondary",
+  "fabric": "linen",
+  "color": "#b0a68e",
+  "tris": 4418
+ },
+ "F1_Miller__Torso__Leather": {
+  "part": "Torso",
+  "slot": "tertiary",
+  "fabric": "leather",
+  "color": "#564130",
+  "tris": 3972
+ },
+ "F1_Miller__Torso__Olive": {
+  "part": "Torso",
+  "slot": "primary",
+  "fabric": "wool",
+  "color": "#5e6248",
+  "tris": 4838
+ },
+ "F1_Miller__LeftArm__Linen": {
+  "part": "Left Arm",
+  "slot": "secondary",
+  "fabric": "linen",
+  "color": "#b0a68e",
+  "tris": 2784
+ },
+ "F1_Miller__LeftArm__Leather": {
+  "part": "Left Arm",
+  "slot": "tertiary",
+  "fabric": "leather",
+  "color": "#564130",
+  "tris": 588
+ },
+ "F1_Miller__RightArm__Linen": {
+  "part": "Right Arm",
+  "slot": "secondary",
+  "fabric": "linen",
+  "color": "#b0a68e",
+  "tris": 2784
+ },
+ "F1_Miller__RightArm__Leather": {
+  "part": "Right Arm",
+  "slot": "tertiary",
+  "fabric": "leather",
+  "color": "#564130",
+  "tris": 588
+ },
+ "F1_Miller__LeftLeg__Olive": {
+  "part": "Left Leg",
+  "slot": "primary",
+  "fabric": "wool",
+  "color": "#5e6248",
+  "tris": 588
+ },
+ "F1_Miller__LeftLeg__Leather": {
+  "part": "Left Leg",
+  "slot": "tertiary",
+  "fabric": "leather",
+  "color": "#564130",
+  "tris": 1368
+ },
+ "F1_Miller__RightLeg__Olive": {
+  "part": "Right Leg",
+  "slot": "primary",
+  "fabric": "wool",
+  "color": "#5e6248",
+  "tris": 588
+ },
+ "F1_Miller__RightLeg__Leather": {
+  "part": "Right Leg",
+  "slot": "tertiary",
+  "fabric": "leather",
+  "color": "#564130",
+  "tris": 1368
+ }
+}

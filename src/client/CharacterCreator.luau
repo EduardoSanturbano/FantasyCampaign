@@ -331,6 +331,33 @@ function CharacterCreator.Open(initial: Appearance)
 					swatch.BackgroundColor3 = color.color
 				end
 			end)
+		elseif row.kind == "palette" then
+			-- A single swatch that opens the palette below the row (long color lists).
+			local s = Instance.new("TextButton")
+			s.Name = "Color"
+			s.Text = ""
+			s.AutoButtonColor = false
+			s.AnchorPoint = Vector2.new(1, 0)
+			s.Position = UDim2.new(1, -8, 0, CONTROL_Y)
+			s.Size = UDim2.new(0, CONTROL, 0, CONTROL)
+			corner(s, 4)
+			stroke(s, THEME.gold, 1.5)
+			s.Parent = frame
+			local palette = makePalette(parent, order + 1, function()
+				return CharacterOptions.GetColors(row, appearance)
+			end, function()
+				return (appearance :: any)[row.field]
+			end, function(id)
+				update(row.field, id)
+			end)
+			s.Activated:Connect(function()
+				togglePalette(palette)
+			end)
+			table.insert(refreshers, function()
+				local colors = CharacterOptions.GetColors(row, appearance)
+				local color = CharacterOptions.Find(colors, (appearance :: any)[row.field]) or colors[1]
+				s.BackgroundColor3 = color.color
+			end)
 		elseif row.kind == "color" then
 			-- Few enough options to show every swatch inline.
 			local strip = Instance.new("Frame")

@@ -1,0 +1,72 @@
+{
+ "M4_Pilgrim__Torso__Coat": {
+  "part": "Torso",
+  "slot": "primary",
+  "fabric": "canvas",
+  "color": "#968f7f",
+  "tris": 6000
+ },
+ "M4_Pilgrim__Torso__Sand": {
+  "part": "Torso",
+  "slot": "secondary",
+  "fabric": "linen",
+  "color": "#706350",
+  "tris": 2156
+ },
+ "M4_Pilgrim__LeftArm__Coat": {
+  "part": "Left Arm",
+  "slot": "primary",
+  "fabric": "canvas",
+  "color": "#968f7f",
+  "tris": 1452
+ },
+ "M4_Pilgrim__LeftArm__Sand": {
+  "part": "Left Arm",
+  "slot": "secondary",
+  "fabric": "linen",
+  "color": "#706350",
+  "tris": 1788
+ },
+ "M4_Pilgrim__RightArm__Coat": {
+  "part": "Right Arm",
+  "slot": "primary",
+  "fabric": "canvas",
+  "color": "#968f7f",
+  "tris": 1452
+ },
+ "M4_Pilgrim__RightArm__Sand": {
+  "part": "Right Arm",
+  "slot": "secondary",
+  "fabric": "linen",
+  "color": "#706350",
+  "tris": 1788
+ },
+ "M4_Pilgrim__LeftLeg__Sand": {
+  "part": "Left Leg",
+  "slot": "secondary",
+  "fabric": "linen",
+  "color": "#706350",
+  "tris": 2440
+ },
+ "M4_Pilgrim__LeftLeg__Brown": {
+  "part": "Left Leg",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#46372b",
+  "tris": 1968
+ },
+ "M4_Pilgrim__RightLeg__Sand": {
+  "part": "Right Leg",
+  "slot": "secondary",
+  "fabric": "linen",
+  "color": "#706350",
+  "tris": 2520
+ },
+ "M4_Pilgrim__RightLeg__Brown": {
+  "part": "Right Leg",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#46372b",
+  "tris": 1968
+ }
+}

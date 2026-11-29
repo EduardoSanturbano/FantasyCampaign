@@ -39,6 +39,9 @@ export type Appearance = {
 	shirtColor: string,
 	pants: string,
 	pantsColor: string,
+	outfit: string,
+	outfitPrimary: string, -- "Default" or a ClothColors id
+	outfitSecondary: string,
 }
 
 local CharacterOptions = {}
@@ -125,7 +128,23 @@ CharacterOptions.Beards = {
 	{ id = "Moustache", name = "Bigode", image = 88168239962378, bodyTypes = MASC },
 } :: { StyleOption }
 
--- Clothing is drawn with body colors for now (classic blocky look).
+-- Casual outfits modeled in Blender (art/clothes). Their pieces live in
+-- ServerStorage/Outfits/<id>: MeshParts named after the R6 part they belong to, with an
+-- "Offset" from that part, a color "Slot", a "DefaultColor" and a "Shade" (tone relative to
+-- the slot's main color). The player recolors the primary and secondary slots; the shared
+-- fabric texture (SurfaceAppearance, Overlay) lets the MeshPart Color show through.
+-- primary/secondary here are each outfit's original slot colors, for the "Default" swatch.
+CharacterOptions.Outfits = {
+	{ id = "M1_Worker", name = "Estudioso", bodyTypes = MASC, primary = Color3.fromHex("#aa9e86"), secondary = Color3.fromHex("#624e3c") },
+	{ id = "M2_Shepherd", name = "Pastor", bodyTypes = MASC, primary = Color3.fromHex("#806850"), secondary = Color3.fromHex("#68625a") },
+	{ id = "M3_Veteran", name = "Veterano", bodyTypes = MASC, primary = Color3.fromHex("#80684d"), secondary = Color3.fromHex("#504a3c") },
+	{ id = "M4_Pilgrim", name = "Peregrino", bodyTypes = MASC, primary = Color3.fromHex("#968f7f"), secondary = Color3.fromHex("#706350") },
+	{ id = "F1_Miller", name = "Moleira", bodyTypes = FEM, primary = Color3.fromHex("#5e6248"), secondary = Color3.fromHex("#b0a68e") },
+	{ id = "F2_Scout", name = "Batedora", bodyTypes = FEM, primary = Color3.fromHex("#767a68"), secondary = Color3.fromHex("#604d3c") },
+	{ id = "F3_Brawler", name = "Brigona", bodyTypes = FEM, primary = Color3.fromHex("#6c4e3a"), secondary = Color3.fromHex("#a69a82") },
+	{ id = "F4_Exile", name = "Exilada", bodyTypes = FEM, primary = Color3.fromHex("#747370"), secondary = Color3.fromHex("#586068") },
+} :: { any }
+
 CharacterOptions.Shirts = {
 	{ id = "Tunic", name = "Túnica", sleeves = true },
 	{ id = "Vest", name = "Colete", sleeves = false },
@@ -171,16 +190,18 @@ CharacterOptions.ClothColors = {
 
 -- Menu layout. `side` is which panel the row lives in.
 -- kind: "style" = arrows through a StyleOption list (optionally with a color swatch),
---       "color" = a swatch only, "slider" = 0..1 value, "body" = arrows through BodyTypes.
+--       "color" = inline swatches, "slider" = stepped value, "body" = arrows through BodyTypes,
+--       "palette" = one swatch that opens a palette (for long color lists).
 export type Row = {
 	field: string,
 	label: string,
 	side: "left" | "right",
-	kind: "style" | "color" | "slider" | "body",
+	kind: "style" | "color" | "slider" | "body" | "palette",
 	options: { any }?,
 	colorField: string?,
 	colors: { ColorOption }?,
 	perRace: boolean?, -- colors come from the race's skin tones
+	outfitSlot: string?, -- colors are the cloth palette plus the outfit's original color for this slot
 }
 
 CharacterOptions.Rows = {
@@ -197,6 +218,16 @@ CharacterOptions.Rows = {
 		colors = CharacterOptions.EyeColors,
 	},
 	{
+		field = "outfit",
+		label = "Roupa",
+		side = "right",
+		kind = "style",
+		options = CharacterOptions.Outfits,
+		colorField = "outfitPrimary",
+		outfitSlot = "primary",
+	},
+	{ field = "outfitSecondary", label = "Detalhes", side = "right", kind = "palette", outfitSlot = "secondary" },
+	{
 		field = "hair",
 		label = "Cabelo",
 		side = "right",
@@ -206,24 +237,6 @@ CharacterOptions.Rows = {
 		colors = CharacterOptions.HairColors,
 	},
 	{ field = "beard", label = "Barba", side = "right", kind = "style", options = CharacterOptions.Beards },
-	{
-		field = "shirt",
-		label = "Camisa",
-		side = "right",
-		kind = "style",
-		options = CharacterOptions.Shirts,
-		colorField = "shirtColor",
-		colors = CharacterOptions.ClothColors,
-	},
-	{
-		field = "pants",
-		label = "Calças",
-		side = "right",
-		kind = "style",
-		options = CharacterOptions.Pants,
-		colorField = "pantsColor",
-		colors = CharacterOptions.ClothColors,
-	},
 } :: { Row }
 
 function CharacterOptions.Find(options: { any }, id: string): any?
@@ -262,6 +275,14 @@ function CharacterOptions.GetColors(row: Row, appearance: Appearance): { ColorOp
 	if row.perRace then
 		return CharacterOptions.GetRace(appearance.race).skinTones
 	end
+	if row.outfitSlot then
+		local outfit = CharacterOptions.Find(CharacterOptions.Outfits, appearance.outfit) or CharacterOptions.Outfits[1]
+		local colors = { { id = "Default", color = outfit[row.outfitSlot] } }
+		for _, option in CharacterOptions.ClothColors do
+			table.insert(colors, option)
+		end
+		return colors
+	end
 	return row.colors :: { ColorOption }
 end
 
@@ -275,6 +296,9 @@ function CharacterOptions.Default(): Appearance
 		bodyType = "Masculine",
 		heightLevel = CharacterOptions.DefaultHeight,
 		skinTone = "Fair",
+		outfit = "M1_Worker",
+		outfitPrimary = "Default",
+		outfitSecondary = "Default",
 		face = "M_Stoic",
 		eyeColor = "Brown",
 		hair = "BrownSwept",
@@ -315,7 +339,7 @@ function CharacterOptions.Sanitize(input: any): Appearance
 				(result :: any)[row.field] = styles[1].id
 			end
 		end
-		if row.kind == "color" or row.colorField then
+		if row.kind == "color" or row.kind == "palette" or row.colorField then
 			local field = row.colorField or row.field
 			local colors = CharacterOptions.GetColors(row, result)
 			local value = input[field]

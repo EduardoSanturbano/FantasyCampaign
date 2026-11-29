@@ -1,0 +1,107 @@
+{
+ "M3_Veteran__Torso__Gambeson": {
+  "part": "Torso",
+  "slot": "primary",
+  "fabric": "canvas",
+  "color": "#80684d",
+  "tris": 6000
+ },
+ "M3_Veteran__Torso__GambesonPatch": {
+  "part": "Torso",
+  "slot": "primary",
+  "fabric": "canvas",
+  "color": "#6a5740",
+  "tris": 300
+ },
+ "M3_Veteran__Torso__Leather": {
+  "part": "Torso",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#3a2e25",
+  "tris": 2688
+ },
+ "M3_Veteran__LeftArm__Gambeson": {
+  "part": "Left Arm",
+  "slot": "primary",
+  "fabric": "canvas",
+  "color": "#80684d",
+  "tris": 2700
+ },
+ "M3_Veteran__LeftArm__Leather": {
+  "part": "Left Arm",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#3a2e25",
+  "tris": 300
+ },
+ "M3_Veteran__RightArm__Gambeson": {
+  "part": "Right Arm",
+  "slot": "primary",
+  "fabric": "canvas",
+  "color": "#80684d",
+  "tris": 2700
+ },
+ "M3_Veteran__RightArm__Leather": {
+  "part": "Right Arm",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#3a2e25",
+  "tris": 300
+ },
+ "M3_Veteran__LeftArm__GambesonPatch": {
+  "part": "Left Arm",
+  "slot": "primary",
+  "fabric": "canvas",
+  "color": "#6a5740",
+  "tris": 600
+ },
+ "M3_Veteran__LeftLeg__Trousers": {
+  "part": "Left Leg",
+  "slot": "secondary",
+  "fabric": "wool",
+  "color": "#504a3c",
+  "tris": 1452
+ },
+ "M3_Veteran__LeftLeg__Leather": {
+  "part": "Left Leg",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#3a2e25",
+  "tris": 1572
+ },
+ "M3_Veteran__LeftLeg__GambesonPatch": {
+  "part": "Left Leg",
+  "slot": "fixed",
+  "fabric": "canvas",
+  "color": "#6a5740",
+  "tris": 300
+ },
+ "M3_Veteran__RightLeg__Trousers": {
+  "part": "Right Leg",
+  "slot": "secondary",
+  "fabric": "wool",
+  "color": "#504a3c",
+  "tris": 1452
+ },
+ "M3_Veteran__RightLeg__Leather": {
+  "part": "Right Leg",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#3a2e25",
+  "tris": 1572
+ },
+ "M3_Veteran__RightLeg__GambesonPatch": {
+  "part": "Right Leg",
+  "slot": "fixed",
+  "fabric": "canvas",
+  "color": "#6a5740",
+  "tris": 300
+ },
+ "M3_Veteran__RightLeg__TrouserPatch": {
+  "part": "Right Leg",
+  "slot": "secondary",
+  "fabric": "wool",
+  "color": "#5e5646",
+  "tris": 300
+ }
+}

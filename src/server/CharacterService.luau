@@ -47,15 +47,9 @@ end
 type BodyColors = { head: Color3, torso: Color3, arms: Color3, legs: Color3 }
 
 local function bodyColorsOf(appearance: Appearance): BodyColors
+	-- The outfit covers the body; whatever shows (hands, neck) is skin.
 	local skin = colorOf(CharacterOptions.GetRace(appearance.race).skinTones, appearance.skinTone)
-	local shirtColor = colorOf(CharacterOptions.ClothColors, appearance.shirtColor)
-	local shirt = CharacterOptions.Find(CharacterOptions.Shirts, appearance.shirt) or CharacterOptions.Shirts[1]
-	return {
-		head = skin,
-		torso = shirtColor,
-		arms = if shirt.sleeves then shirtColor else skin,
-		legs = colorOf(CharacterOptions.ClothColors, appearance.pantsColor),
-	}
+	return { head = skin, torso = skin, arms = skin, legs = skin }
 end
 
 function CharacterService.BuildDescription(appearance: Appearance): HumanoidDescription
@@ -200,6 +194,71 @@ local function setTorsoMesh(character: Model, appearance: Appearance)
 	end
 end
 
+local OUTFIT_ATTRIBUTE = "OutfitPiece"
+
+-- Colors the outfit pieces: the primary and secondary slots take the player's colors
+-- (multiplied by each piece's Shade, so darker patches stay darker); everything else, and
+-- "Default", keeps the color it was designed with.
+local function paintOutfit(character: Model, appearance: Appearance)
+	local chosen = {
+		primary = CharacterOptions.Find(CharacterOptions.ClothColors, appearance.outfitPrimary),
+		secondary = CharacterOptions.Find(CharacterOptions.ClothColors, appearance.outfitSecondary),
+	}
+	for _, piece in character:GetChildren() do
+		if piece:IsA("BasePart") and piece:GetAttribute(OUTFIT_ATTRIBUTE) then
+			local pick = chosen[piece:GetAttribute("Slot") :: string]
+			local shade = piece:GetAttribute("Shade")
+			if pick and typeof(shade) == "Color3" then
+				piece.Color = Color3.new(
+					math.min(pick.color.R * shade.R, 1),
+					math.min(pick.color.G * shade.G, 1),
+					math.min(pick.color.B * shade.B, 1)
+				)
+			else
+				piece.Color = piece:GetAttribute("DefaultColor") or piece.Color
+			end
+		end
+	end
+end
+
+-- Dresses the character in an outfit from ServerStorage/Outfits: each MeshPart is named after
+-- the R6 part it belongs to and carries its "Offset" from that part. Pieces are scaled to the
+-- character's current scale and welded, so later ScaleTo calls carry them along.
+local function dressOutfit(character: Model, appearance: Appearance)
+	for _, child in character:GetChildren() do
+		if child:GetAttribute(OUTFIT_ATTRIBUTE) then
+			child:Destroy()
+		end
+	end
+	local outfits = game:GetService("ServerStorage"):FindFirstChild("Outfits")
+	local outfit = outfits and outfits:FindFirstChild(appearance.outfit)
+	if not outfit then
+		return
+	end
+	local scale = character:GetScale()
+	for _, template in outfit:GetChildren() do
+		local part = character:FindFirstChild(template.Name)
+		local offset = template:GetAttribute("Offset")
+		if template:IsA("BasePart") and part and part:IsA("BasePart") and typeof(offset) == "CFrame" then
+			local piece = template:Clone()
+			piece.Name = "Outfit_" .. template.Name
+			piece:SetAttribute(OUTFIT_ATTRIBUTE, true)
+			piece.Size *= scale
+			piece.Anchored = false
+			piece.CanCollide = false
+			piece.CanQuery = false
+			piece.CanTouch = false
+			piece.Massless = true
+			piece.CFrame = part.CFrame * (offset - offset.Position + offset.Position * scale)
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = part
+			weld.Part1 = piece
+			weld.Parent = piece
+			piece.Parent = character
+		end
+	end
+end
+
 -- Brings the character from its applied look to `appearance`, touching only what changed.
 local function applyLook(character: Model, humanoid: Humanoid, appearance: Appearance, locked: boolean)
 	local previous = appliedLooks[character]
@@ -218,7 +277,7 @@ local function applyLook(character: Model, humanoid: Humanoid, appearance: Appea
 	if changed("bodyType") then
 		setTorsoMesh(character, appearance)
 	end
-	if changed("skinTone", "shirt", "shirtColor", "pantsColor") then
+	if changed("skinTone") then
 		paintBody(character, appearance)
 	end
 	if changed("face", "eyeColor", "beard", "hairColor") then
@@ -230,6 +289,13 @@ local function applyLook(character: Model, humanoid: Humanoid, appearance: Appea
 		character:ScaleTo(CharacterOptions.ScaleFor(appearance.heightLevel))
 		-- ScaleTo also scales walk speed and jump; height must not change movement.
 		setMovementLocked(humanoid, locked)
+	end
+
+	if changed("outfit") then
+		dressOutfit(character, appearance)
+		paintOutfit(character, appearance)
+	elseif changed("outfitPrimary", "outfitSecondary") then
+		paintOutfit(character, appearance)
 	end
 
 	if changed("hair") then
@@ -289,6 +355,7 @@ local function onCharacterAdded(player: Player, character: Model)
 	base.heightLevel = -1 -- always run ScaleTo on a fresh character
 	base.hair = ""
 	base.face = "" -- the spawned head still has Roblox's default face
+	base.outfit = ""
 	base.beard = ""
 	appliedLooks[character] = base
 	requestLook(player, state, state.pending or state.appearance)
