@@ -16,6 +16,10 @@ Read before modeling any hair.
   They sit at the **front corners of the face** (~42 deg from centre), not on the sides of the head
   (`hair_L8.py`). The arc must be generous: a lock that comes forward toward the camera looks, in
   perspective, like it opens outward even when it comes back in slightly.
+- A **bulge in the middle** of a side lock (out over the cheek, back in) reads as **wavy** hair. Right
+  for wavy styles (the user likened L8 to a wavy anime heroine); **straight** hair keeps the curvature
+  but without that mid bulge: one smooth arc.
+- One or two side locks per side are both valid; two is just a different style.
 - **Cross-section is a V-folded plank (chevron), not a round tube** (`chevron=0.45`): even thickness,
   a crease down the middle, sharp edges along the length. Round/cupped smooth sections look like
   toothpaste or modelling clay. (Source: the user's reference video of a hair artist using a Bezier
