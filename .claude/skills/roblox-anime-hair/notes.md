@@ -99,6 +99,10 @@ Not yet practised; these contradict some "straight style" rules on purpose, beca
   back: its **edges undulate as mirror images** (`strand(..., edge_wave=0.32, edge_wave_from=0.5)`,
   width swelling and pinching), plus a wave in depth seen from the side. A depth-only wave looked flat
   and straight from the back. Off-axis locks wave sideways.
+- Wavy back lock roots start **further back** (behind the top, ~30 deg from the crown) and open
+  in a **V** (`root_v=True`: straight sides from the point, like an arrow tip), not a rounded U.
+- The depth wave must be **big enough to push out past the head's outline**, so the S reads from the
+  top too (the reference shows stacked V bands from above).
 - **Use the user's per-view analysis as a checklist for each part** (top / side / back / front) and
   state which items a step covers and which wait for a later step.
 
