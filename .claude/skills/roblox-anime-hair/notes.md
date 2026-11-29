@@ -215,8 +215,10 @@ ONE lock on each side glued to it; then the next ones glued to those, outward. A
 edge follows the REAL edge of its neighbour, measured from the neighbour's mesh at every height
 (`Edge`: outermost vertex per height, plus the direction from the section's middle to that edge, so
 the new lock continues the neighbour's cross-section); it joins right after leaving the head
-(`smooth(f / 0.18)`), widens toward the tip (`widen` 1.3, widest before the shortening) and only
-separates where the tips shorten. Over the head it keeps the W2 rules (root cut on the line,
+(`smooth(f / 0.18)`), widens toward the tip (widest before the shortening) and only
+separates where the tips shorten. **The neighbours are never wider than the back lock**; the back
+lock is the widest (0.62 in W3): a glued lock is at most `cap` 0.8 of its neighbour's width at each
+height (so it also follows the back lock's peanut), from 0.36 widening only to 1.15x. Over the head it keeps the W2 rules (root cut on the line,
 straight band, depression where it begins).
 
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over

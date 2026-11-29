@@ -73,7 +73,7 @@ class Edge:
         return rows[-1][1], rows[-1][2]
 
 
-def glued_lock(name, y_root, phi_dir, width, tip_z, tone, edge, widen=1.3, gap_extra=0.0):
+def glued_lock(name, y_root, phi_dir, width, tip_z, tone, edge, widen=1.15, gap_extra=0.0, cap=0.8):
     """Root cut on the line, straight band over the head, then glued to `edge` all the way down:
     its inner edge on the neighbour's edge, its body continuing the neighbour's cross-section."""
     side = 1 if phi_dir < 180 else -1
@@ -94,6 +94,9 @@ def glued_lock(name, y_root, phi_dir, width, tip_z, tone, edge, widen=1.3, gap_e
         z = leave.z + (tip_z - leave.z) * f
         w = width * (1.0 + (widen - 1.0) * smooth((f - 0.1) / 0.75))  # widest before the tip
         e, dr = edge.at(z)
+        # never wider than the lock it is glued to (the back lock stays the widest): at most `cap`
+        # of the neighbour's width at this height (the centre is symmetric: width = 2 |edge x|)
+        w = min(w, cap * 2 * abs(e.x))
         glued = e + dr * (w / 2 * 0.96)                     # inner edge on the neighbour's edge
         free = Vector((leave.x, leave.y)).lerp(glued, 0.0)
         q = free.lerp(glued, smooth(f / 0.18))              # glues right after leaving the head
@@ -123,10 +126,10 @@ def glued_lock(name, y_root, phi_dir, width, tip_z, tone, edge, widen=1.3, gap_e
 
 
 # 1. the back lock (approved)
-wavy_back_lock(col, MAT, "W3_C", 180, 0.5, 1.95, 30, wave=0.38, tone=2)
+wavy_back_lock(col, MAT, "W3_C", 180, 0.62, 1.95, 30, wave=0.38, tone=2)   # wider: the widest lock
 C = bpy.data.objects["W3_C"]
 bpy.context.view_layer.update()
 
 # 2. one lock on each side, glued to it
-glued_lock("W3_R0", 0.4, 142, 0.42, 2.18, 3, Edge(C, 1))
-glued_lock("W3_L0", 0.4, 360 - 142, 0.42, 2.08, 0, Edge(C, -1), gap_extra=0.003)
+glued_lock("W3_R0", 0.4, 142, 0.36, 2.18, 3, Edge(C, 1))
+glued_lock("W3_L0", 0.4, 360 - 142, 0.36, 2.08, 0, Edge(C, -1), gap_extra=0.003)
