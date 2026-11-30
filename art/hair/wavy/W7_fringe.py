@@ -43,33 +43,36 @@ def to_model(px, py, out):
     face; mapped on it the fringe floated in front of the face)."""
     x = (px - PX0) * S
     z = 5.27 - (py - PY0) * S
-    rx, ry, rz = (HAIR_DOME_R.x + out, HAIR_DOME_R.y + out, HAIR_DOME_R.z + out)
-    q = 1 - (x / rx) ** 2 - ((z - HAIR_DOME_C.z) / rz) ** 2
-    y_dome = -ry * math.sqrt(max(q, 0.0))
-    y_face = head_front_y(x, z) - out
-    k = smooth((5.05 - z) / 0.25)
-    return Vector((x, y_dome + (y_face - y_dome) * k, z))
+    # on the REAL head surface all the way (the round dome stands ~0.15 further forward at the
+    # forehead: easing from dome to face made the fringe go forward from the part and then come
+    # back, seen from the side)
+    # drawn points ABOVE the head (the top arc rising over it) stay over the FRONT of the head,
+    # lifted: their depth is taken at the top of the forehead (else they sank back into the back)
+    return Vector((x, head_front_y(x, min(z, 5.08)) - out, z))
 
 
-def fringe_lock(name, pts_px, width_px, layer, tone, lift=0.12):
-    """One lock from the part along the drawn path: it RISES off the head near the part (lift), then
-    lies over the forehead/face; pointed at the part (they all come out of it), narrowing at the tip."""
+def fringe_lock(name, pts_px, width_px, layer, tone, lift=0.08):
+    """One lock from the part along the drawn path: a small natural lift near the part, then over the
+    forehead/face on the head surface; it only moves forward from the part (never forward and back)."""
     width = width_px * S
     gap = wing_gap(width, WAVY_FOLD) + 0.02 + layer
     n = len(pts_px)
     pts = []
     for i, (px, py) in enumerate(pts_px):
         s = i / (n - 1)
-        up = lift * math.sin(math.pi * min(s / 0.45, 1.0)) * (1 - 0.6 * s)   # the natural lift
+        up = lift * math.sin(math.pi * min(s / 0.5, 1.0)) * (1 - 0.7 * s)
         pts.append(to_model(px, py, gap + up))
-    # the root sits ON the back's front edge (on top of it), at the part
+    # the root on the back's front edge (on top of it), at the part
     r = Vector((pts[0].x, Y_FRONT - 0.01, 0.0))
     r.z = dome_z(r.x, r.y, gap + 0.02)
     pts[0] = r
-    return strand(name, col, MAT, pts, width, thick=0.02, fold=WAVY_FOLD, swell=1.0, peak=0.05,
-                  taper_from=0.5, taper_pow=1.0, segs=44, root_round=0.04, tone=tone)
+    ob = strand(name, col, MAT, pts, width, thick=0.02, fold=WAVY_FOLD, swell=1.0, peak=0.05,
+                taper_from=0.55, taper_pow=1.0, segs=48, root_round=0.04, tone=tone)
+    LOCKS[name] = ob
+    return ob
 
 
+LOCKS = {}
 P = PART
 # MIDDLE fringe (blue): three different locks, left to right
 fringe_lock("W7_M1", [P, (398, 140), (372, 200), (366, 258), (384, 302), (410, 322)], 44, 0.010, 1)
@@ -83,3 +86,46 @@ fringe_lock("W7_S4", [P, (480, 122), (540, 182), (570, 262), (560, 340), (530, 4
 fringe_lock("W7_S5", [P, (492, 100), (580, 152), (630, 240), (640, 330), (630, 404)], 56, 0.026, 1, lift=0.14)
 fringe_lock("W7_S1", [P, (442, 62), (500, 46), (560, 70), (610, 120), (640, 176), (655, 222), (646, 236)],
             50, 0.034, 3, lift=0.2)   # the top arc, over everything, hooked tip
+
+
+# --- smooth lines first, then SEAM neighbours edge to edge down to where they shorten (they only come
+# apart at the tips), across the fan from the middle to the top arc
+def edge_toward(ob, other):
+    """Ring edge index (0 or 2) of `ob` that lies closer to `other`."""
+    vs = ob.data.vertices
+    ov = [v.co for v in other.data.vertices]
+    n = len(vs) // 6
+    sample = list(range(0, n, max(1, n // 12)))
+    def dist(j):
+        return sum(min((vs[6 * i + j].co - q).length for q in ov[::6]) for i in sample)
+    return 0 if dist(0) < dist(2) else 2
+
+
+def seam_pair(prev, ob, hold=0.55, reach=0.3):
+    j_prev, j_ob = edge_toward(prev, ob), edge_toward(ob, prev)
+    vs = ob.data.vertices
+    n = len(vs) // 6
+    twin = {0: 5, 2: 3}
+    pv = prev.data.vertices
+    line = [pv[6 * i + j_prev].co.copy() for i in range(len(pv) // 6)]
+    for i in range(n):
+        t_ = i / (n - 1)
+        s = 1.0 - smooth((t_ - hold) / 0.2)            # joined down to where it starts to shorten
+        if s <= 0:
+            continue
+        e, e_in = vs[6 * i + j_ob], vs[6 * i + twin[j_ob]]
+        q, d = nearest_on_polyline(e.co, line)
+        s *= 1.0 - smooth((d - reach) / 0.1)
+        if s <= 0:
+            continue
+        dlt = (q - e.co) * s
+        e.co += dlt
+        e_in.co += dlt
+    ob.data.update()
+
+
+for ob in LOCKS.values():
+    smooth_tracks(ob, passes=10)
+ORDER = ["W7_M1", "W7_M2", "W7_M3", "W7_S2h", "W7_S4", "W7_S5", "W7_S3h", "W7_S1"]
+for a_, b_ in zip(ORDER, ORDER[1:]):
+    seam_pair(LOCKS[a_], LOCKS[b_])

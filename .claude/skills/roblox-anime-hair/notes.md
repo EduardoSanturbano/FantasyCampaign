@@ -380,6 +380,15 @@ instead of joining, and the long sweep was on the wrong side. The drawing over t
 - How: the drawn paths are taken in pixels and mapped onto the head (`to_model`): the round dome on
   top easing onto the REAL head surface over the forehead and face (mapped on the dome alone the
   fringe floated ~0.2 in front of the face); scale measured from the head in the drawing.
+- **Do not copy only the front view: check the roots from above and from the side.** Easing from the
+  dome onto the face made every lock go FORWARD from the part and then come BACK (the dome stands
+  ~0.15 in front of the forehead). Map onto the real head surface the whole way; drawn points above
+  the head (the arc rising over it) keep the depth of the top of the forehead (else they sank into
+  the back). The lift is small (0.08) and only near the part.
+- **Seam the fringe locks across the fan** (middle 1-2-3, then the side ones from the middle to the
+  top arc), joined down to where they shorten (`hold` 0.55): they only come apart at the tips.
+  Smooth first, seam after.
+- One side first, then it is copied to the other side (the user's plan).
 
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over
 the arms); side locks of different lengths; the 3-piece asymmetric fringe last (it even changes the lock).
