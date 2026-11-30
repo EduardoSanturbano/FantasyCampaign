@@ -138,9 +138,7 @@ def ring_lock(name, pts, width, ms, tone, side, head_n):
 
     ob = strand(name, col, MAT, pts, width, thick=0.022, fold=WAVY_FOLD, width_profile=profile,
                 segs=140, tone=tone)
-    edge_info = Edge(ob, side)          # read the rings before the cut changes the mesh
-    if side:
-        cut_at_line(ob, side)
+    edge_info = Edge(ob, side)          # read the rings (the cut comes at the very end, after snapping)
     return ob, edge_info
 
 
@@ -251,46 +249,49 @@ for k, (yr, heading, w, tone) in enumerate(PAIRS):
     bpy.context.view_layer.update()
 
 
-# 3. widths: the four locks after the back one (not the 1st, which is right) widen so each meets its
-# outer neighbour edge to edge down to the shortening (no space between them). Each lock keeps its
-# own inner edge (the lock before it reaches it) and extends its outer edge to the next lock's inner
-# edge; the first one also reaches the back lock's edge. Built from the edges measured above.
-def refill(k, side):
-    name = f"W4_{'R' if side > 0 else 'L'}{k}"
-    r = REC[name]
-    own = EDGES[(k, side)]
-    nxt = EDGES[(k + 1, side)] if k + 1 < len(PAIRS) - 1 else None
-    leave, width, tip_z = r["leave"], r["width"], r["tip_z"]
-    fall, ms = [], []
-    for i in range(1, 49):
-        f = i / 48
-        z = leave.z + (tip_z - leave.z) * f
-        e, u, n, _w = own.at(z)
-        a = centre_edges[side].at(z)[0] if k == 0 else own.inner_at(z)
-        b = e
-        if nxt is not None:
-            reach = smooth((z - (nxt.bottom() + 0.35)) / 0.2)     # stops where the next one shortens
-            b = e.lerp(nxt.inner_at(z), reach)
-        w = max((b - a).length * 1.15, width * 0.5)   # a little overlap: the folded edges sit lower
-        ridge = (a + b) / 2 + n * (w / 2 * math.sin(B))
-        bl = smooth((f - r["straight"]) / 0.12)
-        q = Vector((leave.x, leave.y, z)).lerp(ridge, bl)
-        q.z = z
-        floor = (0.62 + w / 2 * abs(u.y) + 0.04) * smooth((SHOULDER_TURN[0] - z) / (SHOULDER_TURN[0] - SHOULDER_TURN[1]))
-        if q.y < floor:                                    # behind the body, as before
-            q.y = floor
-        fall.append(q)
-        ms.append(1.0 + (w / width - 1.0) * bl)
-    head = r["head"]
-    pts = relax_on_dome(head + fall, len(head) - 5, r["gap"])
-    ms = [1.0] * len(head) + ms
-    for _ in range(12):
-        ms = ms[:len(head)] + [(ms[i - 1] + 2 * ms[i] + ms[i + 1]) / 4
-                               for i in range(len(head), len(ms) - 1)] + ms[-1:]
-    bpy.data.objects.remove(bpy.data.objects[name], do_unlink=True)
-    ring_lock(name, pts, width, ms, r["tone"], side, len(head))
+# 3. SNAP the edges, like an artist pulling vertices: each of the four locks after the back one
+# (not the 1st, which is right) gets its INNER edge moved exactly onto the previous lock's OUTER
+# edge (the first onto the back lock's edge), ring by ring, from below the head down to where either
+# lock starts to shorten. The two edges then coincide: no space and no overlap, by construction.
+# Widening alone did not guarantee it (the folded edges never land exactly where they are aimed).
+def ring_z(ob, t):
+    vs = ob.data.vertices
+    n = len(vs) // 6
+    return vs[6 * min(int(t * (n - 1)), n - 1) + 1].co.z
 
 
-for k in range(len(PAIRS) - 1):
-    for side in (1, -1):
-        refill(k, side)
+def snap_inner_edge(ob, side, prev_edge, prev_ob):
+    vs = ob.data.vertices
+    n = len(vs) // 6
+    fall = [i for i in range(n) if vs[6 * i + 1].co.z < 4.55]
+    score = [sum(side * vs[6 * i + j].co.x - vs[6 * i + j].co.y for i in fall) for j in (0, 2)]
+    inner = (2, 3) if score[0] > score[1] else (0, 5)     # the edge facing the previous lock
+    z_stop = max(ring_z(ob, 0.86), ring_z(prev_ob, 0.86))  # where either starts to shorten
+    moved = 0
+    for i in range(n):
+        e, e_in = vs[6 * i + inner[0]], vs[6 * i + inner[1]]
+        z = e.co.z
+        s = smooth((4.55 - z) / 0.15) * smooth((z - z_stop) / 0.12)
+        if s <= 0:
+            continue
+        target = prev_edge.at(z)[0]
+        d = (target - e.co) * s
+        e.co += d
+        e_in.co += d
+        moved += 1
+    ob.data.update()
+    return moved
+
+
+for side in (1, -1):
+    s = "R" if side > 0 else "L"
+    for k in range(len(PAIRS) - 1):
+        ob = bpy.data.objects[f"W4_{s}{k}"]
+        prev_ob = C if k == 0 else bpy.data.objects[f"W4_{s}{k - 1}"]
+        prev_edge = centre_edges[side] if k == 0 else EDGES[(k - 1, side)]
+        print("SNAP", ob.name, snap_inner_edge(ob, side, prev_edge, prev_ob))
+
+# 4. the root cut on the centre line, last
+for ob in list(col.objects):
+    if ob.name != "W4_C":
+        cut_at_line(ob, 1 if ob.name.startswith("W4_R") else -1)

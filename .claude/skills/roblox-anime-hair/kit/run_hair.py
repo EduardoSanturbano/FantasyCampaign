@@ -100,6 +100,13 @@ for v in head.data.vertices:  # sphere -> puffy cylinder (the R6 head): round in
 for p in head.data.polygons:
     p.use_smooth = True
 head.data.materials.append(skin)
+head.name = "Head"
+# the body in its own collection, apart from the hair (hide it with the eye icon to see the hair alone)
+dummy_col = bpy.data.collections.new("Dummy")
+scene.collection.children.link(dummy_col)
+for ob in [o for o in scene.collection.objects if o.type == "MESH"]:
+    scene.collection.objects.unlink(ob)
+    dummy_col.objects.link(ob)
 
 # --- camera, lights, world ---------------------------------------------------------------------
 cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))

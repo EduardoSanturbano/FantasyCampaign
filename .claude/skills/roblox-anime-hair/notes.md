@@ -289,14 +289,18 @@ The 1st is built from the original 2nd's edge, so it does not change.
   hand-made path over the shoulder: "clearly wrong". The user asked for ONE thing (keep the straight
   start a bit longer); do exactly that, as a small parameter on what already exists.
 
-**W4: widths filled down to the shortening** (`refill`, after everything is built). The four locks
-after the back one (not the 1st) widen so each meets its outer neighbour: each keeps its own inner
-edge (the lock before reaches it) and extends its outer edge to the next lock's inner edge, measured
-from the built locks; the first also reaches the back lock's edge; it stops where the next one
-starts to shorten. ~15% overlap, because the folded edges sit lower than where they are placed.
-- **Measure coverage by ANGLE per height** (`check_cover_W4.py`: >0 = a gap, in degrees), not by
-  nearest distance: two locks lying over each other at slightly different depths read as a "gap"
-  of 0.04 by distance. Result: all overlapping (negative) from the head down.
+**W4: SNAP the edges** (like an artist pulling vertices). Widening locks did not guarantee they
+touch: the folded edges never land exactly where they are aimed, so widening either left spaces or
+made locks overlap again (the user saw both). Instead, after all locks are built (and BEFORE the
+root cut, which reorders vertices), each of the four locks after the back one (not the 1st) has its
+INNER edge vertices (outer face and the matching thickness vertex, ring by ring) moved exactly onto
+the previous lock's OUTER edge at the same height (the first lock onto the back lock's edge), from
+below the head down to where either lock starts to shorten (soft in and out). The edges then
+coincide by construction.
+- Check by ANGLE per height (`check_cover_W4.py`, >0 = gap, <0 = overlap, degrees): after snapping
+  the neighbours meet at 0 to -0.5 (touching); measuring by nearest distance cannot tell a gap from
+  two locks lying over each other.
+- The body is in its own collection "Dummy" (kit `run_hair.py`): hide it with the eye icon.
 
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over
 the arms); side locks of different lengths; the 3-piece asymmetric fringe last (it even changes the lock).
