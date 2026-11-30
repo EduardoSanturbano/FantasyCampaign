@@ -301,6 +301,10 @@ previous lock's OUTER edge (the first one onto the back lock's edge).
   bands run sideways, so height does not tell which points face each other. Never drag from far
   (fade out beyond 0.15).
 - Scalp check: `check_scalp_W4.py` (head red, 2nd lock blue): any red between locks is bare scalp.
+- **Smooth LINES last**: the seam (moving edge vertices) and the floor behind the body (a hard clamp)
+  left small sharp ripples along the edges. The floor is now a soft maximum, and after the seam every
+  lock's six vertex tracks are relaxed along the length (`smooth_tracks`, roots and tip point left
+  alone). Check: sharpest bend between consecutive segments per lock (`check_kinks_W4.py`): 5-9 deg.
 - Check by ANGLE per height (`check_cover_W4.py`, >0 = gap, <0 = overlap, degrees): after snapping
   the neighbours meet at 0 to -0.5 (touching); measuring by nearest distance cannot tell a gap from
   two locks lying over each other.

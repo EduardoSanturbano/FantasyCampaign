@@ -193,8 +193,8 @@ def glued_lock(name, y_root, phi_dir, width, tip_z, tone, edge, widen=1.15, gap_
             ms.append(w / width)
         # behind the body below the shoulder: falls first, curves back over the shoulder
         floor = (0.62 + w / 2 * abs(u.y) + 0.04) * smooth((SHOULDER_TURN[0] - z) / (SHOULDER_TURN[0] - SHOULDER_TURN[1]))
-        if not front and q.y < floor:
-            q.y = floor
+        if not front:   # SOFT floor (a smooth maximum): a hard clamp left a sharp bend at the shoulder
+            q.y = (q.y + floor + math.sqrt((q.y - floor) ** 2 + 0.08 ** 2)) / 2
         fall.append(q)
     REC[name] = dict(head=head, leave=leave, width=width, tip_z=tip_z, tone=tone, side=side, gap=gap,
                      straight=straight)
@@ -318,6 +318,27 @@ for side in (1, -1):
         ob = bpy.data.objects[f"W4_{s_}{k}"]
         prev_ob = C if k == 0 else bpy.data.objects[f"W4_{s_}{k - 1}"]
         print("SEAM", ob.name, seam(ob, side, prev_ob, k == 0))
+
+# 3b. smooth LINES: every lock's six vertex tracks (both edges, the ridge, their thickness twins) are
+# relaxed along the length, so no edge waves or bends sharply (the seam pulls edge vertices and the
+# floor pushes the path; both left small sharp ripples). The roots (over the head) are left as they
+# are, and the tip keeps its point.
+def smooth_tracks(ob, passes=12):
+    vs = ob.data.vertices
+    n = len(vs) // 6
+    for _ in range(passes):
+        for j in range(6):
+            co = [vs[6 * i + j].co.copy() for i in range(n)]
+            for i in range(1, n - 1):
+                w = smooth((i / (n - 1) - 0.1) / 0.1) * (1 - smooth((i / (n - 1) - 0.9) / 0.08))
+                if w > 0:
+                    vs[6 * i + j].co = co[i].lerp((co[i - 1] + co[i] * 2 + co[i + 1]) / 4, w)
+    ob.data.update()
+
+
+for ob in list(col.objects):
+    if ob.name != "W4_C":
+        smooth_tracks(ob)
 
 # 4. the root cut on the centre line, last
 for ob in list(col.objects):
