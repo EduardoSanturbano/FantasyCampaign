@@ -257,6 +257,24 @@ outward and uneven, not mirrored (a lock ending below its neighbour would lose i
   just above the shoulder; the floor behind the body follows the same ramp). Gluing it back right
   after leaving the head looked stiff. Close side view: `art/hair/wavy/check_side_close.py`.
 
+**Rebuilt from the back lock on EXACT edges** (study `art/hair/wavy/W4_rebuild.py`, the current one).
+- Glue to the neighbour's edge taken from its own RINGS (each ring of a folded lock is: left edge,
+  ridge, right edge; read them before the cut), not measured from the mesh by height bins: on narrow,
+  turning locks the bins picked the wrong edge and gaps opened between locks after they were thinned.
+  The outer edge is the one further out on that side and further forward.
+- The new lock's ridge = neighbour's edge + half its width along the neighbour's surface (`cos` of
+  the wing slope) + up the wing (`sin`): its inner edge lands exactly on the neighbour's edge.
+- **Above the shoulder the sheet wraps AROUND the head** (each lock placed by angle around the
+  vertical axis at the neighbour's radius), so the side locks hang down the sides of the head; **from
+  the shoulder down it continues flat behind the back**. Continuing the surface flat everywhere
+  would leave the side locks floating behind the head.
+- **Gravity, the user's drawing on the reference**: the side locks fall straight down the side of the
+  head and curve back only over the shoulder (`SHOULDER_TURN` 4.28 -> 4.04; behind the body by the
+  top of the torso). The 1st stays with the 2nd and goes over the shoulder to the front.
+- My W3 "second lock falls" change looked like nothing changed: the glue chain still pulled the
+  whole side back right after the head. The fix had to be in the sheet (wrap around the head), not in
+  one lock.
+
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over
 the arms); side locks of different lengths; the 3-piece asymmetric fringe last (it even changes the lock).
 
