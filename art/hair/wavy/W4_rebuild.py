@@ -151,7 +151,7 @@ SHOULDER_TURN = (4.28, 4.04)   # the side hair falls straight until here, then c
 
 
 def glued_lock(name, y_root, phi_dir, width, tip_z, tone, edge, widen=1.15, gap_extra=0.0, cap=0.8,
-               front=False, split_z=4.36):
+               front=False, split_z=4.36, straight=0.0):
     side = 1 if phi_dir < 180 else -1
     gap = wing_gap(width, WAVY_FOLD) + 0.02 + gap_extra
     head, leave = band_head(y_root, phi_dir, width, gap)
@@ -171,7 +171,8 @@ def glued_lock(name, y_root, phi_dir, width, tip_z, tone, edge, widen=1.15, gap_
         r = r_e + w / 2 * math.sin(B)
         round_ = Vector((r * math.sin(a), -r * math.cos(a), z))
         glued = flat.lerp(round_, smooth((z - SHOULDER_TURN[1]) / (SHOULDER_TURN[0] - SHOULDER_TURN[1])))
-        q = Vector((leave.x, leave.y, z)).lerp(glued, smooth(f / 0.12))
+        # `straight`: how far (in f) it keeps falling straight down before joining the others
+        q = Vector((leave.x, leave.y, z)).lerp(glued, smooth((f - straight) / 0.12))
         q.z = z
         if front:   # the 1st: leaves the 2nd only at the shoulder, over it to the front
             fr = Vector((side * (abs(leave.x) * 0.92 + 0.04 * math.sin(math.pi * f)), -0.8, z))
@@ -205,43 +206,6 @@ PAIRS = [(0.40, 142, 0.32, 3), (0.24, 116, 0.26, 1), (None, 116, 0.22, 2), (None
 TIPS_R = [2.15, 2.32, 2.47, 2.63, 3.05]
 TIPS_L = [2.08, 2.26, 2.42, 2.57, 3.18]
 
-def falling_lock(name, y_root, phi_dir, width, tip_z, tone, gap_extra=0.0):
-    """The 2nd lock with gravity (the user's blue line): the same band over the head, then it FALLS
-    straight down the side of the head, lands on the top of the shoulder, slides back over it and
-    hangs down behind, with a gentle S. Not glued to anything for now (gluing comes later)."""
-    side = 1 if phi_dir < 180 else -1
-    gap = wing_gap(width, WAVY_FOLD) + 0.02 + gap_extra
-    head, leave = band_head(y_root, phi_dir, width, gap)
-    x0 = abs(leave.x)
-    key = [                                                   # (x, y, z) on the right side
-        (x0 * 1.02, leave.y + 0.01, 4.45),                    # straight down the side of the head
-        (x0 * 1.04, leave.y + 0.05, 4.28),
-        (x0 * 1.05, leave.y + 0.16, 4.16),                    # lands on the shoulder...
-        (x0 * 1.04, 0.36, 4.1),                               # ...slides back over it, softly
-        (x0 * 1.01, 0.6, 4.02),
-        (x0 * 0.98, 0.76, 3.84),                              # round the back edge of the shoulder
-        (x0 * 0.95, 0.83, 3.5),                               # hangs behind, gentle S
-        (x0 * 0.93, 0.9, 3.0),
-        (x0 * 0.9, 0.86, (3.0 + tip_z) / 2),
-        (x0 * 0.9, 0.92, tip_z),
-    ]
-    fall = [Vector((side * x, y, z)) for x, y, z in key]
-    def clear_torso(p):   # rests ON the shoulder / behind the back, never inside the torso
-        if abs(p.x) < 1.1 and p.y < 0.68 and p.z < 4.14:
-            up, back = 4.14 - p.z, 0.68 - p.y
-            if up < back:
-                p.z = 4.14
-            else:
-                p.y = 0.68
-        return p
-    pts = head + fall
-    for _ in range(8):
-        pts = relax_on_dome(pts, len(head) - 3, gap, passes=5)
-        pts = pts[:len(head)] + [clear_torso(p.copy()) for p in pts[len(head):]]
-    ms = [1.0] * len(head) + [1.0 + 0.12 * smooth(i / len(fall)) for i in range(len(fall))]
-    return ring_lock(name, pts, width, ms, tone, side, len(head))
-
-
 y = None
 for k, (yr, heading, w, tone) in enumerate(PAIRS):
     if yr is None:
@@ -249,16 +213,16 @@ for k, (yr, heading, w, tone) in enumerate(PAIRS):
     y = yr
     g = 0.006 * (k % 2)
     front = k == len(PAIRS) - 1
+    prev_edge_r, prev_edge_l = edge_r, edge_l
     _, edge_r = glued_lock(f"W4_R{k}", yr, heading, w, TIPS_R[k], tone, edge_r, gap_extra=g, front=front)
     _, edge_l = glued_lock(f"W4_L{k}", yr, 360 - heading, w, TIPS_L[k], (tone + 1) % 4, edge_l,
                            gap_extra=g + 0.003, front=front)
     if k == len(PAIRS) - 2:
-        # the 2nd: the glued version is kept only to give the 1st its edge (the 1st stays exactly as
-        # it was); the visible 2nd is rebuilt with gravity
+        # the 2nd: it already starts straight; keep it straight a little longer before it goes over
+        # the shoulder. (The 1st keeps the edge of the original 2nd, so it does not change.)
         for nm in (f"W4_R{k}", f"W4_L{k}"):
-            ob = bpy.data.objects[nm]
-            bpy.data.objects.remove(ob, do_unlink=True)
-        # it leaves the head at its SIDE (more sideways band), then falls straight down
-        falling_lock(f"W4_R{k}", yr, 100, w, TIPS_R[k], tone, gap_extra=g)
-        falling_lock(f"W4_L{k}", yr, 260, w, TIPS_L[k], (tone + 1) % 4, gap_extra=g + 0.003)
+            bpy.data.objects.remove(bpy.data.objects[nm], do_unlink=True)
+        glued_lock(f"W4_R{k}", yr, heading, w, TIPS_R[k], tone, prev_edge_r, gap_extra=g, straight=0.09)
+        glued_lock(f"W4_L{k}", yr, 360 - heading, w, TIPS_L[k], (tone + 1) % 4, prev_edge_l,
+                   gap_extra=g + 0.003, straight=0.09)
     bpy.context.view_layer.update()
