@@ -343,9 +343,11 @@ Check view: `check_front_W5.py` (A orange, B green, C blue).
   not enough: the side blocks have to be WIDENED toward the middle (outer edges kept) so they lie
   over it for most of its length (A 0.72, C 0.56 over B 0.3). No seam here: seaming cannot give the
   look of locks lying over each other.
-- **The middle block comes OUT FROM BETWEEN the two side blocks**: it no longer starts on the line;
-  it starts hidden under them, lower on the forehead (`from_under` theta 58, pointed root), and hangs
-  lower (tip z 4.48). The side blocks meet over it at the line.
+- **The middle block comes OUT FROM BETWEEN the two side blocks**: it does not start on the line; it
+  starts hidden under their meeting point (`from_under` theta 42, pointed root), hangs lower (tip z
+  4.48) and fills the gap as they part, its edges under theirs (connected to both).
+- **The two side blocks do NOT overlap each other**: they meet edge to edge on the line (A [-0.58,
+  0], C [0, 0.58]); the right one must be wide enough to leave no notch on the head.
 - Orientation: in our front view +X is on the image's right; the reference shows the big piece on
   the left, so A is at negative phi.
 

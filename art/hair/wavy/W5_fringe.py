@@ -82,9 +82,9 @@ def fringe_block(name, x_root, phi_tip, tip_z, width, gap_extra, tone, bow=0.0, 
 # over it toward the middle; that also closes the two notches the roots made between the blocks.
 # the middle one comes OUT FROM BETWEEN the two side blocks: it starts hidden under them, lower on
 # the forehead, and hangs lower
-fringe_block("W5_FB", 0.04, -4, 4.48, 0.3, 0.0, 2, bow=0.02, from_under=58)
-# The side blocks are WIDENED toward the middle (their outer edges stay where they were), so they lie
-# over the middle one for more of its length; the seam is not used here: it cannot give the look of
-# locks lying over each other.
-fringe_block("W5_FA", -0.2, -60, 4.2, 0.72, 0.014, 1, bow=0.05)    # over it from the left
-fringe_block("W5_FC", 0.27, 56, 4.35, 0.56, 0.024, 3, bow=0.04)    # over it from the right
+fringe_block("W5_FB", 0.0, -2, 4.48, 0.42, 0.0, 2, bow=0.02, from_under=42)
+# The two side blocks meet EDGE TO EDGE on the line at x = 0 (they do not overlap each other) and
+# part going down; the middle one starts under their meeting point and fills the gap between them,
+# its edges under theirs (connected to both). The right block is wide enough to leave no notch.
+fringe_block("W5_FA", -0.29, -60, 4.2, 0.58, 0.014, 1, bow=0.05)    # [-0.58, 0.0]
+fringe_block("W5_FC", 0.29, 56, 4.35, 0.58, 0.018, 3, bow=0.04)     # [0.0, 0.58]
