@@ -351,6 +351,17 @@ Check view: `check_front_W5.py` (A orange, B green, C blue).
 - Orientation: in our front view +X is on the image's right; the reference shows the big piece on
   the left, so A is at negative phi.
 
+**Fringe split into locks** (study `art/hair/wavy/W6_fringe_locks.py`, on W4). Left and right blocks:
+4 locks each; middle block: 3. Each lock follows its block (same root line and sweep) at its own
+place across the block's width (places closing in a little toward the tip), its own length (tips at
+different heights) and a gentle sideways wave of its own (the front checklist: lots of movement),
+sagging with the head's curve. SEAM (strong at the roots, fading downward, nearest point): inside
+each side block, between the middle locks, middle to the side blocks' inner locks, and the two side
+blocks where they meet on the line. Side lock roots are cut on the line, TUCKED a little under the
+back's front band (`Y_FRONT + 0.15`: the band's real edge sits behind the computed line, and a strip
+of scalp showed). Check view: `check_front_W6.py`. Still rough: curves are smoothed next; the
+whole hair is over 20k triangles (split into two mesh parts for Roblox).
+
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over
 the arms); side locks of different lengths; the 3-piece asymmetric fringe last (it even changes the lock).
 
