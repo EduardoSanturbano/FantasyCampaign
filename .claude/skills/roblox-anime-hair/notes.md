@@ -316,8 +316,8 @@ previous lock's OUTER edge (the first one onto the back lock's edge).
 **Fringe (study `art/hair/wavy/W5_fringe.py`, built on W4).** The reference's side locks come out
 from BEHIND the fringe, so the fringe comes first. Step 1 (draft, size and position only): 3 big
 blocks, to be split into locks later. Not symmetric: A (left of the front view) the biggest and
-longest, sweeping to its side down past the eye; B in the middle on top, down between the eyes to
-about the nose; C (right of the front view) medium, shorter than A. Each block starts at its own
+longest, sweeping to its side down past the eye; B in the middle, narrower and shorter, UNDER the
+other two; C (right of the front view) medium, shorter than A. Each block starts at its own
 place along the front edge of the roots, right in front of the back's last band (from all one
 point they left wedges of scalp between them; too far forward left scalp between the fringe and the
 back), over the round dome, one crescent turn toward its side, full width to ~60% then narrowing.
@@ -337,6 +337,9 @@ Check view: `check_front_W5.py` (A orange, B green, C blue).
   head's curve without a crease, and a wide block turning toward its side early folds its inner edge
   (the "claw"). Spread the turn along the block; the outer ends of the line belong to the side locks.
   Tried and rejected: facing the blocks from a lower centre (made folded flaps).
+- **Personality: the MIDDLE block is narrower, shorter and lies UNDER the two side blocks**, which
+  reach over it toward the middle (layers: B lowest, then A, then C). That also closes the two
+  notches ("entradas") the three cut roots made between them, instead of seaming them.
 - Orientation: in our front view +X is on the image's right; the reference shows the big piece on
   the left, so A is at negative phi.
 

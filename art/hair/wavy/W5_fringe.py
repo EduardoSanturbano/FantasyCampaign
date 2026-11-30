@@ -5,7 +5,7 @@ The reference (front view): the side locks come out from BEHIND the fringe, so t
 Three pieces, NOT symmetric, from a part slightly off centre at the front end of the root line:
 - A (left of the front view, as in the reference): the biggest, sweeping to that side, long, down past the eye
   to the cheek;
-- B (middle): narrower, down between the eyes to about the nose, on top of the other two;
+- B (middle): narrower and shorter, UNDER the other two (they reach over it);
 - C (right of the front view): medium, sweeping to its side, shorter than A.
 
     blender -b --python ../../../.claude/skills/roblox-anime-hair/kit/run_hair.py -- W5_fringe.py W5 study
@@ -73,6 +73,8 @@ def fringe_block(name, x_root, phi_tip, tip_z, width, gap_extra, tone, bow=0.0):
 # A big and long, C medium and shorter than A.
 # (not wider than ~0.5: a flat block wider than that cannot bend round the head's curve without a
 # crease; the outer ends of the line are for the side locks, which come out from behind the fringe)
-fringe_block("W5_FA", -0.36, -60, 4.2, 0.5, 0.0, 1, bow=0.05)
-fringe_block("W5_FC", 0.42, 56, 4.35, 0.36, 0.012, 3, bow=0.04)
-fringe_block("W5_FB", 0.06, -8, 4.45, 0.4, 0.026, 2, bow=0.03)
+# Personality: the MIDDLE block is narrower, shorter and lies UNDER the two side blocks, which reach
+# over it toward the middle; that also closes the two notches the roots made between the blocks.
+fringe_block("W5_FB", 0.06, -6, 4.62, 0.3, 0.0, 2, bow=0.02)       # under, narrow, short
+fringe_block("W5_FA", -0.3, -60, 4.2, 0.52, 0.014, 1, bow=0.05)    # over it from the left
+fringe_block("W5_FC", 0.36, 56, 4.35, 0.38, 0.024, 3, bow=0.04)    # over it from the right
