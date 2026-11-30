@@ -359,8 +359,13 @@ sagging with the head's curve. SEAM (strong at the roots, fading downward, neare
 each side block, between the middle locks, middle to the side blocks' inner locks, and the two side
 blocks where they meet on the line. Side lock roots are cut on the line, TUCKED a little under the
 back's front band (`Y_FRONT + 0.15`: the band's real edge sits behind the computed line, and a strip
-of scalp showed). Check view: `check_front_W6.py`. Still rough: curves are smoothed next; the
-whole hair is over 20k triangles (split into two mesh parts for Roblox).
+of scalp showed). Check view: `check_front_W6.py`.
+- Cleanup: the part of each root behind the line DIVES under the back's front band (it stuck up
+  through the band as jagged ends); the middle locks start right under the side blocks' meeting
+  point and the two side blocks seam longer there (no gap at the centre); lines smoothed with
+  `smooth_tracks` BEFORE the seam (smoothing after the seam pulled the joined edges apart again).
+- Roblox: at most 20k triangles per mesh part: two joined parts in the hidden "Roblox_parts"
+  collection, Hair_Back (~17.5k) and Hair_Fringe (~5.9k); the separate locks stay for editing.
 
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over
 the arms); side locks of different lengths; the 3-piece asymmetric fringe last (it even changes the lock).

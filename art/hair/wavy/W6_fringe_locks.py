@@ -79,8 +79,8 @@ def split_block(prefix, x_root, phi_tip, tip_z, width, gap_extra, tones, fracs, 
         off = -width / 2 + width / n * (j + 0.5)
         pts = []
         prev_side = None
-        for i in range(18):
-            s = fracs[j] * i / 17
+        for i in range(30):
+            s = fracs[j] * i / 29
             p = at(path, s)
             tan = (at(path, min(s + 0.01, 1)) - at(path, max(s - 0.01, 0))).normalized()
             nrm = (p - FACE_C).normalized()
@@ -94,10 +94,14 @@ def split_block(prefix, x_root, phi_tip, tip_z, width, gap_extra, tones, fracs, 
             o = off * (1 - 0.3 * smooth((s - 0.4) / 0.6))
             w = wave * math.sin(2 * math.pi * (1.1 * s / max(fracs[j], 0.3) + phases[j])) * math.sin(math.pi * s / fracs[j])
             pts.append(p + side * (o + w) + nrm * (o * o / 1.6))
-        if from_under is None:   # built from behind the line, cut on it later
-            back = Vector((pts[0].x, pts[0].y + 0.26, 0.0))
-            back.z = dome_z(back.x, back.y, gap)
-            pts = [back] + pts
+        if from_under is None:   # built from behind the line, cut on it later; the part behind the
+            # line DIVES under the back's front band (it stuck up through it as jagged ends)
+            tuck = []
+            for dy, sink in ((0.26, 0.07), (0.14, 0.05), (0.06, 0.025)):
+                q = Vector((pts[0].x, pts[0].y + dy, 0.0))
+                q.z = dome_z(q.x, q.y, gap - sink)
+                tuck.append(q)
+            pts = tuck + pts
         ob = strand(f"{prefix}{j}", col, MAT, pts, lw, thick=0.02, fold=WAVY_FOLD, swell=1.0, peak=0.05,
                     taper_from=0.55, taper_pow=1.0, segs=48, root_round=0.2 if from_under else 0.0,
                     tone=tones[j % len(tones)])
@@ -109,10 +113,15 @@ def split_block(prefix, x_root, phi_tip, tip_z, width, gap_extra, tones, fracs, 
 A = split_block("W6_A", -0.29, -60, 4.2, 0.58, 0.014, (1, 2, 3, 1), (0.82, 1.0, 0.9, 0.74),
                 (0.0, 0.35, 0.7, 0.15), bow=0.05)
 B = split_block("W6_B", 0.0, -2, 4.48, 0.42, 0.0, (2, 3, 1), (0.86, 1.0, 0.8),
-                (0.5, 0.1, 0.8), bow=0.02, from_under=42)
+                (0.5, 0.1, 0.8), bow=0.02, from_under=32)   # starts right under their meeting point
 Cb = split_block("W6_C", 0.29, 56, 4.35, 0.58, 0.018, (3, 1, 2, 3), (0.76, 0.92, 0.84, 1.0),
                  (0.25, 0.6, 0.05, 0.4), bow=0.04)
 
+
+# --- smooth lines FIRST: every fringe lock's vertex tracks relaxed along its length (the waves left
+# small sharp ripples); smoothing AFTER the seam pulled the joined edges apart again
+for ob, _cut in A + B + Cb:
+    smooth_tracks(ob, passes=14)
 
 # --- SEAM (strong at the roots, fading downward), by nearest point
 def lock_edges(ob):
@@ -160,7 +169,7 @@ def join_to_right(left, right, **kw):
 for blk in (A, Cb):                       # inside each side block
     for a_, b_ in zip(blk, blk[1:]):
         join(a_, b_)
-join(A[-1], Cb[0], hold=0.12, reach=0.25)  # the side blocks meet at the line (over the head only)
+join(A[-1], Cb[0], hold=0.25, reach=0.3)   # the side blocks meet at the line (no gap between them)
 join(A[-1], B[0], hold=0.5, reach=0.3)     # the middle ones: connected to the left block...
 for a_, b_ in zip(B, B[1:]):              # ...to each other...
     join(a_, b_, hold=0.5, reach=0.25)
@@ -171,3 +180,30 @@ for ob, cut in A + Cb:
     if cut:
         cut_at_front_line(ob, Y_FRONT + 0.15)   # tucked a little under the back's front band (its real edge
                                                 # sits behind the computed line): no strip of scalp
+
+# --- Roblox: at most 20k triangles per mesh part. Two parts, joined copies in their own collection
+# ("Roblox_parts", hidden): the back (W4) and the fringe (W6). The separate locks stay for editing.
+def tris(obs):
+    return sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in obs)
+
+
+parts_col = bpy.data.collections.get("Roblox_parts") or bpy.data.collections.new("Roblox_parts")
+if parts_col.name not in bpy.context.scene.collection.children:
+    bpy.context.scene.collection.children.link(parts_col)
+for part, pre in (("Hair_Back", "W4_"), ("Hair_Fringe", "W6_")):
+    obs = [o for o in col.objects if o.name.startswith(pre)]
+    me = bpy.data.meshes.new(part)
+    bm = bmesh.new()
+    for o in obs:
+        tmp = o.data.copy()
+        tmp.transform(o.matrix_world)
+        bm.from_mesh(tmp)
+        bpy.data.meshes.remove(tmp)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(MAT)
+    ob = bpy.data.objects.new(part, me)
+    parts_col.objects.link(ob)
+    print("PART", part, tris([ob]), "triangles")
+parts_col.hide_viewport = True
+parts_col.hide_render = True
