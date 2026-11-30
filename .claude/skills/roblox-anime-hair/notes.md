@@ -400,6 +400,11 @@ instead of joining, and the long sweep was on the wrong side. The drawing over t
   rebuilt ONE LOCK AT A TIME, starting next to the middle locks (study `W8_side1.py`, which runs
   `W7_fringe.py` with `BUILD_SIDE`): step 1, the hatched lock next to the middle (from the part to the
   cheek, the middle of the drawn band between its two outlines), seamed to the middle fringe.
+- **NO MORE OVERLAPPING (user's rule from here on)**: a new lock's root sits BESIDE its neighbour's
+  root on the line (edge to edge), never on the same point; seamed edge to edge. Check: x-ranges
+  per height seen from the front (`check_overlap_W8.py`): ~-0.01 = touching.
+- The hatched lock is a band of about EVEN width (the hatching runs across it), narrowing only near
+  the tip (`taper_from` 0.72, square root on the line).
 
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over
 the arms); side locks of different lengths; the 3-piece asymmetric fringe last (it even changes the lock).

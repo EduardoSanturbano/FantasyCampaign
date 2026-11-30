@@ -56,7 +56,8 @@ def to_model(px, py, out):
     return Vector((x, head_front_y(x, min(z, 5.08)) - out * (1 - 0.5 * up), z + 0.5 * out * up))
 
 
-def fringe_lock(name, pts_px, width_px, layer, tone, lift=0.08, in_front=False):
+def fringe_lock(name, pts_px, width_px, layer, tone, lift=0.08, in_front=False, root_x=None,
+                taper_from=0.55, root_round=0.04):
     """One lock from the part along the drawn path: a small natural lift near the part, then over the
     forehead/face on the head surface; it only moves forward from the part (never forward and back)."""
     width = width_px * S
@@ -75,11 +76,11 @@ def fringe_lock(name, pts_px, width_px, layer, tone, lift=0.08, in_front=False):
         elif p.y > Y_FRONT - 0.22 and p.z > 5.0:   # on top of the head only
             p.z = max(p.z, dome_z(p.x, p.y, 0.13 + layer))
     # the root on the back's front edge (on top of it), at the part
-    r = Vector((pts[0].x, Y_FRONT - 0.01, 0.0))
+    r = Vector((pts[0].x if root_x is None else root_x, Y_FRONT - 0.01, 0.0))
     r.z = dome_z(r.x, r.y, gap + 0.02)
     pts[0] = r
     ob = strand(name, col, MAT, pts, width, thick=0.02, fold=WAVY_FOLD, swell=1.0, peak=0.05,
-                taper_from=0.55, taper_pow=1.0, segs=48, root_round=0.04, tone=tone)
+                taper_from=taper_from, taper_pow=1.0, segs=48, root_round=root_round, tone=tone)
     LOCKS[name] = ob
     return ob
 
@@ -98,8 +99,11 @@ SIDE_DONE = globals().get("BUILD_SIDE", ["W7_S2h", "W7_S3h", "W7_S4", "W7_S5", "
 if "W7_S2h" in SIDE_DONE:
     # the one next to the middle locks (hatched, under): from the part down to the cheek, the middle of
     # the drawn band between its two outlines
-    fringe_lock("W7_S2h", [P, (446, 124), (474, 160), (506, 206), (536, 256), (556, 296), (566, 318)],
-                40, 0.0, 1, lift=0.08)
+    # NO OVERLAP: its root sits BESIDE the middle locks' root on the line (edge to edge), not on the
+    # part; the drawn band (hatching across it): about even width, narrowing only near the tip
+    m3_right = (PART[0] - PX0) * S + 28 * S / 2                 # the right edge of the last middle lock
+    fringe_lock("W7_S2h", [P, (470, 140), (500, 200), (527, 250), (548, 290), (562, 314)],
+                40, 0.012, 1, lift=0.08, root_x=m3_right + 40 * S / 2, taper_from=0.72, root_round=0.0)
 if "W7_S3h" in SIDE_DONE:
     fringe_lock("W7_S3h", [P, (520, 92), (575, 150), (620, 228), (662, 296), (680, 312)], 46, 0.004, 3, lift=0.14)
 if "W7_S4" in SIDE_DONE:
