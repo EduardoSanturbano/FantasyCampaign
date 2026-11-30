@@ -330,6 +330,13 @@ Check view: `check_front_W5.py` (A orange, B green, C blue).
 - The fringe roots sit ON that line (`Y_FRONT`), each block at its own place along it; each path
   starts exactly where its root meets the line (starting behind it made the big block double back
   and twist at the root).
+- **The fringe roots are a CUT on the line too** (like the back locks on the centre line): each block
+  is built from behind the line and cut there (`cut_at_front_line`, a hair under the back's front
+  band so no scalp shows), full width at the root; the three roots tile the line side by side.
+- A block can't be too wide or turn too early: a flat block wider than ~0.5 cannot bend round the
+  head's curve without a crease, and a wide block turning toward its side early folds its inner edge
+  (the "claw"). Spread the turn along the block; the outer ends of the line belong to the side locks.
+  Tried and rejected: facing the blocks from a lower centre (made folded flaps).
 - Orientation: in our front view +X is on the image's right; the reference shows the big piece on
   the left, so A is at negative phi.
 
