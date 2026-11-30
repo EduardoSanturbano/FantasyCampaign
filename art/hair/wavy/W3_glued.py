@@ -128,7 +128,8 @@ class Edge:
         return rows[0][3] if z >= rows[0][0] else rows[-1][3]
 
 
-def glued_lock(name, y_root, phi_dir, width, tip_z, tone, edge, widen=1.15, gap_extra=0.0, cap=0.8):
+def glued_lock(name, y_root, phi_dir, width, tip_z, tone, edge, widen=1.15, gap_extra=0.0, cap=0.8,
+               drop_z=None):
     """Root cut on the line, straight band over the head, then glued to `edge` all the way down:
     its inner edge on the neighbour's edge, its body continuing the neighbour's cross-section."""
     side = 1 if phi_dir < 180 else -1
@@ -153,12 +154,20 @@ def glued_lock(name, y_root, phi_dir, width, tip_z, tone, edge, widen=1.15, gap_
         # of the neighbour's width at this height
         w = min(w, cap * edge.width(z))
         glued = e + dr * (w / 2 * 0.96)                     # inner edge on the neighbour's edge
-        free = Vector((leave.x, leave.y)).lerp(glued, 0.0)
-        q = free.lerp(glued, smooth(f / 0.3))               # glues soon after leaving the head
+        if drop_z is None:
+            free = Vector((leave.x, leave.y))
+            q = free.lerp(glued, smooth(f / 0.3))           # glues soon after leaving the head
+            ramp = smooth((4.6 - z) / 0.6)
+        else:
+            # more physics: it FALLS straight down the side of the head (gravity), and only near the
+            # shoulder curves back around it to join the others
+            free = Vector((leave.x * (1.0 + 0.05 * smooth((leave.z - z) / 0.3)), leave.y))
+            q = free.lerp(glued, smooth((drop_z - z) / (drop_z - 4.06)))
+            ramp = smooth((drop_z - z) / (drop_z - 4.06))
         # behind the body: each lock continues its neighbour's fold, which slopes a little inward, and
         # that curl adds up pair after pair until the outer locks enter the torso and arms
         # (the lock's own edges reach in by half its width along the slant it hangs at)
-        floor = (0.62 + w / 2 * abs(dr.y) + 0.04) * smooth((4.6 - z) / 0.6)   # gradual, by the shoulder
+        floor = (0.62 + w / 2 * abs(dr.y) + 0.04) * ramp   # gradual, by the shoulder
         if q.y < floor + 0.06:                               # soft floor (no kink)
             q.y = floor + 0.06 * math.exp((q.y - floor - 0.06) / 0.06) if q.y > floor - 1 else floor
         fall.append(Vector((q.x, q.y, z)))
@@ -269,7 +278,8 @@ for k, (yr, heading, w, tone) in enumerate(PAIRS):
                    gap_extra=g + 0.003)
         break
     er, el = Edge(prev_r, 1), Edge(prev_l, -1)
-    prev_r = glued_lock(f"W3_R{k}", yr, heading, w, TIPS_R[k], tone, er, gap_extra=g)
+    drop = 4.42 if k == len(PAIRS) - 2 else None   # the second: falls first, turns back at the shoulder
+    prev_r = glued_lock(f"W3_R{k}", yr, heading, w, TIPS_R[k], tone, er, gap_extra=g, drop_z=drop)
     prev_l = glued_lock(f"W3_L{k}", yr, 360 - heading, w, TIPS_L[k], (tone + 1) % 4, el,
-                        gap_extra=g + 0.003)
+                        gap_extra=g + 0.003, drop_z=drop)
     bpy.context.view_layer.update()

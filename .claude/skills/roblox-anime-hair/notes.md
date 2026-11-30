@@ -252,6 +252,10 @@ outward and uneven, not mirrored (a lock ending below its neighbour would lose i
 - **Smoothing must stay on the dome.** Plain smoothing cuts the corner where a lock wraps over the
   round head: that stretch sank under the scalp and the sides of the head looked bare. Alternate
   short smoothing with pushing points back out onto the hair dome (`relax_on_dome`).
+- **The second lock has more physics: it FALLS** straight down the side of the head (gravity) and only
+  near the shoulder curves back around it to join the others (`drop_z` 4.42, turn finished by z 4.06,
+  just above the shoulder; the floor behind the body follows the same ramp). Gluing it back right
+  after leaving the head looked stiff. Close side view: `art/hair/wavy/check_side_close.py`.
 
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over
 the arms); side locks of different lengths; the 3-piece asymmetric fringe last (it even changes the lock).
