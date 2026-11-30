@@ -367,6 +367,20 @@ of scalp showed). Check view: `check_front_W6.py`.
 - Roblox: at most 20k triangles per mesh part: two joined parts in the hidden "Roblox_parts"
   collection, Hair_Back (~17.5k) and Hair_Fringe (~5.9k); the separate locks stay for editing.
 
+**Fringe, redone from the user's drawing** (study `art/hair/wavy/W7_fringe.py`, on W4). The 3-blocks
+draft (W5/W6) was wrong: the locks came out from INSIDE the back, did not look like a fringe, piled up
+instead of joining, and the long sweep was on the wrong side. The drawing over the reference shows:
+- ONE part on top of the head (slightly right of centre) where every fringe lock comes out, ON TOP of
+  the back, with a natural LIFT (the hair rises off the head before it falls).
+- Middle fringe: 3 different locks falling from the part toward the centre-left (the left one bows
+  out, the middle one runs down, the right one is short and narrow).
+- Side fringe: 5 locks sweeping to the right of the front view: the top one arcs up over the head
+  and comes down by the temple with a hooked tip; 2 hatched ones lie UNDER; 2 long ones go down past
+  the cheek.
+- How: the drawn paths are taken in pixels and mapped onto the head (`to_model`): the round dome on
+  top easing onto the REAL head surface over the forehead and face (mapped on the dome alone the
+  fringe floated ~0.2 in front of the face); scale measured from the head in the drawing.
+
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over
 the arms); side locks of different lengths; the 3-piece asymmetric fringe last (it even changes the lock).
 
