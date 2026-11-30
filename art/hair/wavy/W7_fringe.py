@@ -92,12 +92,23 @@ fringe_lock("W7_M2", [P, (421, 160), (420, 228), (432, 288), (455, 330)], 40, 0.
 fringe_lock("W7_M3", [P, (444, 150), (458, 218), (470, 278), (484, 318)], 28, 0.004, 3)
 
 # SIDE fringe (green): two hatched ones UNDER, three normal ones over them
-fringe_lock("W7_S2h", [P, (456, 128), (492, 182), (526, 242), (552, 296), (565, 316)], 46, 0.0, 1, lift=0.1)
-fringe_lock("W7_S3h", [P, (520, 92), (575, 150), (620, 228), (662, 296), (680, 312)], 46, 0.004, 3, lift=0.14)
-fringe_lock("W7_S4", [P, (480, 122), (540, 182), (570, 262), (560, 340), (530, 424)], 56, 0.02, 2, lift=0.12)
-fringe_lock("W7_S5", [P, (492, 100), (580, 152), (630, 240), (640, 330), (630, 404)], 56, 0.026, 1, lift=0.14)
-fringe_lock("W7_S1", [P, (446, 66), (505, 52), (565, 78), (612, 128), (640, 182), (652, 230)],
-            50, 0.034, 3, lift=0.1, in_front=True)   # the top arc, over everything (clean arc: the hook distorted it)
+# the side locks are done ONE BY ONE (the user's plan): BUILD_SIDE (set by the study script that runs
+# this one) says which are built so far; by default all of them
+SIDE_DONE = globals().get("BUILD_SIDE", ["W7_S2h", "W7_S3h", "W7_S4", "W7_S5", "W7_S1"])
+if "W7_S2h" in SIDE_DONE:
+    # the one next to the middle locks (hatched, under): from the part down to the cheek, the middle of
+    # the drawn band between its two outlines
+    fringe_lock("W7_S2h", [P, (446, 124), (474, 160), (506, 206), (536, 256), (556, 296), (566, 318)],
+                40, 0.0, 1, lift=0.08)
+if "W7_S3h" in SIDE_DONE:
+    fringe_lock("W7_S3h", [P, (520, 92), (575, 150), (620, 228), (662, 296), (680, 312)], 46, 0.004, 3, lift=0.14)
+if "W7_S4" in SIDE_DONE:
+    fringe_lock("W7_S4", [P, (480, 122), (540, 182), (570, 262), (560, 340), (530, 424)], 56, 0.02, 2, lift=0.12)
+if "W7_S5" in SIDE_DONE:
+    fringe_lock("W7_S5", [P, (492, 100), (580, 152), (630, 240), (640, 330), (630, 404)], 56, 0.026, 1, lift=0.14)
+if "W7_S1" in SIDE_DONE:
+  fringe_lock("W7_S1", [P, (446, 66), (505, 52), (565, 78), (612, 128), (640, 182), (652, 230)],
+              50, 0.034, 3, lift=0.1, in_front=True)   # the top arc, over everything (clean arc: the hook distorted it)
 
 
 # --- smooth lines first, then SEAM neighbours edge to edge down to where they shorten (they only come
@@ -138,7 +149,7 @@ def seam_pair(prev, ob, hold=0.55, reach=0.3):
 
 for ob in LOCKS.values():
     smooth_tracks(ob, passes=10)
-ORDER = ["W7_M1", "W7_M2", "W7_M3", "W7_S2h", "W7_S4", "W7_S5", "W7_S3h", "W7_S1"]
+ORDER = [n for n in ["W7_M1", "W7_M2", "W7_M3", "W7_S2h", "W7_S4", "W7_S5", "W7_S3h", "W7_S1"] if n in LOCKS]
 for a_, b_ in zip(ORDER, ORDER[1:]):
     seam_pair(LOCKS[a_], LOCKS[b_])
 

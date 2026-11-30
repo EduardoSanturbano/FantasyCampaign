@@ -396,7 +396,10 @@ instead of joining, and the long sweep was on the wrong side. The drawing over t
     it over the band crumpled it; the hook at its tip also distorted it (clean arc instead);
   - lift over the top of the head goes UP (half of it), not forward; too much made a tuft.
   Checks: `check_cross_W7.py` (fringe vertices within 0.01 of the side back locks).
-- One side first, then it is copied to the other side (the user's plan).
+- One side first, then it is copied to the other side (the user's plan). The side fringe is then
+  rebuilt ONE LOCK AT A TIME, starting next to the middle locks (study `W8_side1.py`, which runs
+  `W7_fringe.py` with `BUILD_SIDE`): step 1, the hatched lock next to the middle (from the part to the
+  cheek, the middle of the drawn band between its two outlines), seamed to the middle fringe.
 
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over
 the arms); side locks of different lengths; the 3-piece asymmetric fringe last (it even changes the lock).
