@@ -275,23 +275,12 @@ outward and uneven, not mirrored (a lock ending below its neighbour would lose i
   whole side back right after the head. The fix had to be in the sheet (wrap around the head), not in
   one lock.
 
-**W4, second round: one SECTION surface, slots by arc length** (`Section`, `slot_lock`).
-- At each height a curve: round around the head down to the shoulder (side locks FALL down the
-  sides of the head), turning softly (`TURN` 4.5 -> 4.03) into a U behind the back over the shoulder;
-  its back follows the centre lock's EDGES (not its ridge: the wings sit lower, that left a 0.04 gap).
-- The centre lock keeps its real width (from its rings); each lock then takes the next slot along
-  the curve by arc length; neighbours share their edge exactly. Widths may change along the way
-  (the slot decides; a little wider going down).
-- **Facing matters**: the kit faces a lock away from the head's centre; on the U behind the back
-  that tilts each strip off the surface and its folded edges stop meeting the neighbour's (slits of
-  0.1 that angle checks did not show). Face each hanging lock away from the section surface,
-  looked up BY HEIGHT (`out_hint=facing`); my earlier facing attempt indexed by curve parameter and
-  failed. Measure gaps as nearest distance between neighbours per height (`gaps` check): ~0.01.
-- **Smooth the inputs, not the result**: 80 passes of Laplacian smoothing pulled each curved path
-  toward its chord by a different amount (slits again); the section is smooth, so only the head
-  joint is relaxed (15 passes).
-- The 1st leaves the 2nd at the side of the head just above the shoulder (`split_z` 4.34) and goes
-  OVER the top of the shoulder (lifted to z 4.06 until in front of the chest), then down the front.
+**Rejected, reverted: W4 "section surface with slots"** (commit 011b9bb). One curve per height with
+each lock in an arc-length slot, locks facing the surface: the numbers looked good (gaps ~0.01), but
+it changed the whole look of the back for the worse and I reworked the 1st lock more than the 2nd,
+which was the one the user asked about. W4 is back to the exact-edge version (499ec42).
+Lessons: change only what the user points at (here: the 2nd lock's fall and the abrupt S); do not
+rebuild a part the user did not question; judge by the look, not only by measurements.
 
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over
 the arms); side locks of different lengths; the 3-piece asymmetric fringe last (it even changes the lock).
