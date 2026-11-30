@@ -249,47 +249,75 @@ for k, (yr, heading, w, tone) in enumerate(PAIRS):
     bpy.context.view_layer.update()
 
 
-# 3. SNAP the edges, like an artist pulling vertices: each of the four locks after the back one
-# (not the 1st, which is right) gets its INNER edge moved exactly onto the previous lock's OUTER
-# edge (the first onto the back lock's edge), ring by ring, from below the head down to where either
-# lock starts to shorten. The two edges then coincide: no space and no overlap, by construction.
-# Widening alone did not guarantee it (the folded edges never land exactly where they are aimed).
-def ring_z(ob, t):
+# 3. SNAP the edges (the seam), like an artist pulling vertices: each of the four locks after the
+# back one (not the 1st) gets its INNER edge moved onto the previous lock's OUTER edge (the first one
+# onto the back lock's edge). The seam is STRONG AT THE ROOTS, where it must hide the scalp, and
+# fades out by the middle of the lock (below, the locks fall freely; seaming down there distorted the
+# 2nd lock's end). Edges are matched by NEAREST POINT (over the head the bands run sideways, so
+# height does not say which points face each other).
+def edge_verts(ob, j):
     vs = ob.data.vertices
-    n = len(vs) // 6
-    return vs[6 * min(int(t * (n - 1)), n - 1) + 1].co.z
+    return [vs[6 * i + j].co.copy() for i in range(len(vs) // 6)]
 
 
-def snap_inner_edge(ob, side, prev_edge, prev_ob):
+def nearest_on_polyline(p, line):
+    best, bd = None, 1e9
+    for a, b in zip(line, line[1:]):
+        ab = b - a
+        t_ = max(0.0, min(1.0, (p - a).dot(ab) / max(ab.length_squared, 1e-12)))
+        q = a + ab * t_
+        d = (p - q).length
+        if d < bd:
+            best, bd = q, d
+    return best, bd
+
+
+def edge_index_toward(ob, side, outward):
+    """Ring index (0 = left, 2 = right) of the edge further out (outward=True) or further in."""
     vs = ob.data.vertices
     n = len(vs) // 6
-    fall = [i for i in range(n) if vs[6 * i + 1].co.z < 4.55]
+    fall = [i for i in range(n) if vs[6 * i + 1].co.z < 4.55] or list(range(n))
     score = [sum(side * vs[6 * i + j].co.x - vs[6 * i + j].co.y for i in fall) for j in (0, 2)]
-    inner = (2, 3) if score[0] > score[1] else (0, 5)     # the edge facing the previous lock
-    z_stop = max(ring_z(ob, 0.86), ring_z(prev_ob, 0.86))  # where either starts to shorten
+    out_j = 0 if score[0] > score[1] else 2
+    return out_j if outward else 2 - out_j
+
+
+def seam(ob, side, prev_ob, prev_is_centre):
+    vs = ob.data.vertices
+    n = len(vs) // 6
+    j_in = edge_index_toward(ob, side, False)
+    pairs = {0: 5, 2: 3}                                  # outer-face edge vertex -> thickness twin
+    if prev_is_centre:
+        js = (0, 2)
+        j_prev = max(js, key=lambda j: sum(side * v.x for v in edge_verts(prev_ob, j)))
+    else:
+        j_prev = edge_index_toward(prev_ob, side, True)
+    line = edge_verts(prev_ob, j_prev)
     moved = 0
     for i in range(n):
-        e, e_in = vs[6 * i + inner[0]], vs[6 * i + inner[1]]
-        z = e.co.z
-        s = smooth((4.55 - z) / 0.15) * smooth((z - z_stop) / 0.12)
+        t_ = i / (n - 1)
+        s = 1.0 - smooth((t_ - 0.3) / 0.3)               # full at the roots, gone by ~60% of the lock
         if s <= 0:
             continue
-        target = prev_edge.at(z)[0]
-        d = (target - e.co) * s
-        e.co += d
-        e_in.co += d
+        e, e_in = vs[6 * i + j_in], vs[6 * i + pairs[j_in]]
+        q, d = nearest_on_polyline(e.co, line)
+        s *= 1.0 - smooth((d - 0.15) / 0.1)               # never drag from far away
+        if s <= 0:
+            continue
+        dlt = (q - e.co) * s
+        e.co += dlt
+        e_in.co += dlt
         moved += 1
     ob.data.update()
     return moved
 
 
 for side in (1, -1):
-    s = "R" if side > 0 else "L"
+    s_ = "R" if side > 0 else "L"
     for k in range(len(PAIRS) - 1):
-        ob = bpy.data.objects[f"W4_{s}{k}"]
-        prev_ob = C if k == 0 else bpy.data.objects[f"W4_{s}{k - 1}"]
-        prev_edge = centre_edges[side] if k == 0 else EDGES[(k - 1, side)]
-        print("SNAP", ob.name, snap_inner_edge(ob, side, prev_edge, prev_ob))
+        ob = bpy.data.objects[f"W4_{s_}{k}"]
+        prev_ob = C if k == 0 else bpy.data.objects[f"W4_{s_}{k - 1}"]
+        print("SEAM", ob.name, seam(ob, side, prev_ob, k == 0))
 
 # 4. the root cut on the centre line, last
 for ob in list(col.objects):

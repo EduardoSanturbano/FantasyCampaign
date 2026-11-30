@@ -289,14 +289,18 @@ The 1st is built from the original 2nd's edge, so it does not change.
   hand-made path over the shoulder: "clearly wrong". The user asked for ONE thing (keep the straight
   start a bit longer); do exactly that, as a small parameter on what already exists.
 
-**W4: SNAP the edges** (like an artist pulling vertices). Widening locks did not guarantee they
-touch: the folded edges never land exactly where they are aimed, so widening either left spaces or
-made locks overlap again (the user saw both). Instead, after all locks are built (and BEFORE the
-root cut, which reorders vertices), each of the four locks after the back one (not the 1st) has its
-INNER edge vertices (outer face and the matching thickness vertex, ring by ring) moved exactly onto
-the previous lock's OUTER edge at the same height (the first lock onto the back lock's edge), from
-below the head down to where either lock starts to shorten (soft in and out). The edges then
-coincide by construction.
+**W4: the SEAM** (snap edges like an artist pulling vertices). Widening locks did not guarantee they
+touch: the folded edges never land where they are aimed (spaces, or overlaps again). Instead, after
+all locks are built and BEFORE the root cut (which reorders vertices), each of the four locks after
+the back one (not the 1st) has its INNER edge vertices (outer face + thickness twin) moved onto the
+previous lock's OUTER edge (the first one onto the back lock's edge).
+- **The seam is for hiding the scalp: STRONG AT THE ROOTS, fading out by ~60% of the lock** (`seam`:
+  full to t 0.3, gone by t 0.6). My first version did the opposite (from below the head down to the
+  shortening): it missed the roots and, near the bottom, distorted the 2nd lock's end.
+- Match edges by NEAREST POINT on the neighbour's edge polyline, not by height: over the head the
+  bands run sideways, so height does not tell which points face each other. Never drag from far
+  (fade out beyond 0.15).
+- Scalp check: `check_scalp_W4.py` (head red, 2nd lock blue): any red between locks is bare scalp.
 - Check by ANGLE per height (`check_cover_W4.py`, >0 = gap, <0 = overlap, degrees): after snapping
   the neighbours meet at 0 to -0.5 (touching); measuring by nearest distance cannot tell a gap from
   two locks lying over each other.
