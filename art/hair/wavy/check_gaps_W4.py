@@ -3,7 +3,7 @@ names = ["W4_C", "W4_R0", "W4_R1", "W4_R2", "W4_R3", "W4_R4"]
 def sl(nm, z0):
     ob = bpy.data.objects[nm]; m = ob.matrix_world
     return [m @ v.co for v in ob.data.vertices if abs((m @ v.co).z - z0) < 0.03]
-for z0 in (4.45, 4.3, 4.15, 3.9, 3.5, 3.0):
+for z0 in (4.4, 4.2, 4.0, 3.7, 3.4, 3.1, 2.9):
     row = []
     for a, b in zip(names, names[1:]):
         A, Bv = sl(a, z0), sl(b, z0)

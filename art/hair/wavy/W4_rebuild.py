@@ -81,7 +81,7 @@ class Edge:
         # the outer edge: the one further out on this side and further forward (its neighbour lies there)
         score = [sum(side * r[k].x - r[k].y for r in fall) for k in (0, 2)]
         k = 0 if score[0] > score[1] else 2
-        self.rows = []
+        self.rows, self.inner = [], []
         last_z = 99.0
         for l, ridge, r in fall:
             e, other = (l, r) if k == 0 else (r, l)
@@ -91,6 +91,7 @@ class Edge:
             u = (u - n * u.dot(n)).normalized()               # along its surface, outward
             if e.z < last_z - 1e-4:                           # by height, going down
                 self.rows.append((e.z, e, u, n, (e - other).length))
+                self.inner.append((e.z, other))
                 last_z = e.z
         run = 0.0                                             # its widest so far, going down
         self.rows = [(z, e, u, n, (run := max(run, w))) for (z, e, u, n, w) in self.rows]
@@ -105,6 +106,18 @@ class Edge:
                 return (a[1].lerp(b[1], t), a[2].lerp(b[2], t).normalized(),
                         a[3].lerp(b[3], t).normalized(), a[4] + (b[4] - a[4]) * t)
         return rows[-1][1:]
+
+    def inner_at(self, z):
+        rows = self.inner
+        if z >= rows[0][0]:
+            return rows[0][1]
+        for a, b in zip(rows, rows[1:]):
+            if b[0] <= z <= a[0]:
+                return a[1].lerp(b[1], (a[0] - z) / (a[0] - b[0]))
+        return rows[-1][1]
+
+    def bottom(self):
+        return self.rows[-1][0]
 
 
 def ring_lock(name, pts, width, ms, tone, side, head_n):
@@ -185,6 +198,8 @@ def glued_lock(name, y_root, phi_dir, width, tip_z, tone, edge, widen=1.15, gap_
         if not front and q.y < floor:
             q.y = floor
         fall.append(q)
+    REC[name] = dict(head=head, leave=leave, width=width, tip_z=tip_z, tone=tone, side=side, gap=gap,
+                     straight=straight)
     pts = relax_on_dome(head + fall, len(head) - 5, gap)
     ms = [1.0] * len(head) + ms
     for _ in range(12):
@@ -192,6 +207,8 @@ def glued_lock(name, y_root, phi_dir, width, tip_z, tone, edge, widen=1.15, gap_
                                for i in range(len(head), len(ms) - 1)] + ms[-1:]
     return ring_lock(name, pts, width, ms, tone, side, len(head))
 
+
+REC = {}
 
 # 1. the back lock (approved), the widest
 wavy_back_lock(col, MAT, "W4_C", 180, 0.62, 1.95, 30, wave=0.38, tone=2)
@@ -206,6 +223,8 @@ PAIRS = [(0.40, 142, 0.32, 3), (0.24, 116, 0.26, 1), (None, 116, 0.22, 2), (None
 TIPS_R = [2.15, 2.32, 2.47, 2.63, 3.05]
 TIPS_L = [2.08, 2.26, 2.42, 2.57, 3.18]
 
+EDGES = {}
+centre_edges = {1: edge_r, -1: edge_l}
 y = None
 for k, (yr, heading, w, tone) in enumerate(PAIRS):
     if yr is None:
@@ -214,6 +233,7 @@ for k, (yr, heading, w, tone) in enumerate(PAIRS):
     g = 0.006 * (k % 2)
     front = k == len(PAIRS) - 1
     prev_edge_r, prev_edge_l = edge_r, edge_l
+    EDGES[(k, 1)], EDGES[(k, -1)] = None, None
     _, edge_r = glued_lock(f"W4_R{k}", yr, heading, w, TIPS_R[k], tone, edge_r, gap_extra=g, front=front)
     _, edge_l = glued_lock(f"W4_L{k}", yr, 360 - heading, w, TIPS_L[k], (tone + 1) % 4, edge_l,
                            gap_extra=g + 0.003, front=front)
@@ -222,7 +242,55 @@ for k, (yr, heading, w, tone) in enumerate(PAIRS):
         # the shoulder. (The 1st keeps the edge of the original 2nd, so it does not change.)
         for nm in (f"W4_R{k}", f"W4_L{k}"):
             bpy.data.objects.remove(bpy.data.objects[nm], do_unlink=True)
-        glued_lock(f"W4_R{k}", yr, heading, w, TIPS_R[k], tone, prev_edge_r, gap_extra=g, straight=0.15)
-        glued_lock(f"W4_L{k}", yr, 360 - heading, w, TIPS_L[k], (tone + 1) % 4, prev_edge_l,
-                   gap_extra=g + 0.003, straight=0.15)
+        _, EDGES[(k, 1)] = glued_lock(f"W4_R{k}", yr, heading, w, TIPS_R[k], tone, prev_edge_r,
+                                      gap_extra=g, straight=0.15)
+        _, EDGES[(k, -1)] = glued_lock(f"W4_L{k}", yr, 360 - heading, w, TIPS_L[k], (tone + 1) % 4,
+                                       prev_edge_l, gap_extra=g + 0.003, straight=0.15)
+    if EDGES[(k, 1)] is None:
+        EDGES[(k, 1)], EDGES[(k, -1)] = edge_r, edge_l
     bpy.context.view_layer.update()
+
+
+# 3. widths: the four locks after the back one (not the 1st, which is right) widen so each meets its
+# outer neighbour edge to edge down to the shortening (no space between them). Each lock keeps its
+# own inner edge (the lock before it reaches it) and extends its outer edge to the next lock's inner
+# edge; the first one also reaches the back lock's edge. Built from the edges measured above.
+def refill(k, side):
+    name = f"W4_{'R' if side > 0 else 'L'}{k}"
+    r = REC[name]
+    own = EDGES[(k, side)]
+    nxt = EDGES[(k + 1, side)] if k + 1 < len(PAIRS) - 1 else None
+    leave, width, tip_z = r["leave"], r["width"], r["tip_z"]
+    fall, ms = [], []
+    for i in range(1, 49):
+        f = i / 48
+        z = leave.z + (tip_z - leave.z) * f
+        e, u, n, _w = own.at(z)
+        a = centre_edges[side].at(z)[0] if k == 0 else own.inner_at(z)
+        b = e
+        if nxt is not None:
+            reach = smooth((z - (nxt.bottom() + 0.35)) / 0.2)     # stops where the next one shortens
+            b = e.lerp(nxt.inner_at(z), reach)
+        w = max((b - a).length * 1.15, width * 0.5)   # a little overlap: the folded edges sit lower
+        ridge = (a + b) / 2 + n * (w / 2 * math.sin(B))
+        bl = smooth((f - r["straight"]) / 0.12)
+        q = Vector((leave.x, leave.y, z)).lerp(ridge, bl)
+        q.z = z
+        floor = (0.62 + w / 2 * abs(u.y) + 0.04) * smooth((SHOULDER_TURN[0] - z) / (SHOULDER_TURN[0] - SHOULDER_TURN[1]))
+        if q.y < floor:                                    # behind the body, as before
+            q.y = floor
+        fall.append(q)
+        ms.append(1.0 + (w / width - 1.0) * bl)
+    head = r["head"]
+    pts = relax_on_dome(head + fall, len(head) - 5, r["gap"])
+    ms = [1.0] * len(head) + ms
+    for _ in range(12):
+        ms = ms[:len(head)] + [(ms[i - 1] + 2 * ms[i] + ms[i + 1]) / 4
+                               for i in range(len(head), len(ms) - 1)] + ms[-1:]
+    bpy.data.objects.remove(bpy.data.objects[name], do_unlink=True)
+    ring_lock(name, pts, width, ms, r["tone"], side, len(head))
+
+
+for k in range(len(PAIRS) - 1):
+    for side in (1, -1):
+        refill(k, side)
