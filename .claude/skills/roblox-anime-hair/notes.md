@@ -339,7 +339,10 @@ Check view: `check_front_W5.py` (A orange, B green, C blue).
   Tried and rejected: facing the blocks from a lower centre (made folded flaps).
 - **Personality: the MIDDLE block is narrower, shorter and lies UNDER the two side blocks**, which
   reach over it toward the middle (layers: B lowest, then A, then C). That also closes the two
-  notches ("entradas") the three cut roots made between them, instead of seaming them.
+  notches ("entradas") the three cut roots made between them. Making the middle one smaller was
+  not enough: the side blocks have to be WIDENED toward the middle (outer edges kept) so they lie
+  over it for most of its length (A 0.72, C 0.56 over B 0.3). No seam here: seaming cannot give the
+  look of locks lying over each other.
 - Orientation: in our front view +X is on the image's right; the reference shows the big piece on
   the left, so A is at negative phi.
 

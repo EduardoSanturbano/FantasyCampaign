@@ -76,5 +76,8 @@ def fringe_block(name, x_root, phi_tip, tip_z, width, gap_extra, tone, bow=0.0):
 # Personality: the MIDDLE block is narrower, shorter and lies UNDER the two side blocks, which reach
 # over it toward the middle; that also closes the two notches the roots made between the blocks.
 fringe_block("W5_FB", 0.06, -6, 4.62, 0.3, 0.0, 2, bow=0.02)       # under, narrow, short
-fringe_block("W5_FA", -0.3, -60, 4.2, 0.52, 0.014, 1, bow=0.05)    # over it from the left
-fringe_block("W5_FC", 0.36, 56, 4.35, 0.38, 0.024, 3, bow=0.04)    # over it from the right
+# The side blocks are WIDENED toward the middle (their outer edges stay where they were), so they lie
+# over the middle one for more of its length; the seam is not used here: it cannot give the look of
+# locks lying over each other.
+fringe_block("W5_FA", -0.2, -60, 4.2, 0.72, 0.014, 1, bow=0.05)    # over it from the left
+fringe_block("W5_FC", 0.27, 56, 4.35, 0.56, 0.024, 3, bow=0.04)    # over it from the right
