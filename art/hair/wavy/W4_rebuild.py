@@ -192,7 +192,7 @@ def glued_lock(name, y_root, phi_dir, width, tip_z, tone, edge, widen=1.15, gap_
         else:
             ms.append(w / width)
         # behind the body below the shoulder: falls first, curves back over the shoulder
-        floor = (0.62 + w / 2 * abs(u.y) + 0.04) * smooth((SHOULDER_TURN[0] - z) / (SHOULDER_TURN[0] - SHOULDER_TURN[1]))
+        floor = (0.66 + w / 2 * abs(u.y) + 0.04) * smooth((SHOULDER_TURN[0] - z) / (SHOULDER_TURN[0] - SHOULDER_TURN[1]))
         if not front:   # SOFT floor (a smooth maximum): a hard clamp left a sharp bend at the shoulder
             q.y = (q.y + floor + math.sqrt((q.y - floor) ** 2 + 0.08 ** 2)) / 2
         fall.append(q)
@@ -216,8 +216,11 @@ edge_r, edge_l = Edge(C, 1), Edge(C, -1)
 
 # 2. outward, two at a time, each glued to the previous pair's exact edge.
 # (root y on the line or None = next band, heading, width, tone); the 5th about half of the 1st
-PAIRS = [(0.40, 142, 0.32, 3), (0.24, 116, 0.26, 1), (None, 116, 0.22, 2), (None, 116, 0.19, 3),
-         (None, 116, 0.16, 1)]
+# The FRONT edge of the back must be a STRAIGHT line across the head (the fringe connects to it):
+# the most forward band goes straight sideways (heading 90, so its front edge is a straight line);
+# the ones behind it turn toward that gradually (less and less), and the seam closes the wedges.
+PAIRS = [(0.40, 142, 0.32, 3), (0.24, 116, 0.26, 1), (None, 110, 0.22, 2), (None, 100, 0.19, 3),
+         (None, 90, 0.16, 1)]
 TIPS_R = [2.15, 2.32, 2.47, 2.63, 3.05]
 TIPS_L = [2.08, 2.26, 2.42, 2.57, 3.18]
 
@@ -282,7 +285,7 @@ def edge_index_toward(ob, side, outward):
     return out_j if outward else 2 - out_j
 
 
-def seam(ob, side, prev_ob, prev_is_centre):
+def seam(ob, side, prev_ob, prev_is_centre, front=False):
     vs = ob.data.vertices
     n = len(vs) // 6
     j_in = edge_index_toward(ob, side, False)
@@ -296,12 +299,16 @@ def seam(ob, side, prev_ob, prev_is_centre):
     moved = 0
     for i in range(n):
         t_ = i / (n - 1)
-        s = 1.0 - smooth((t_ - 0.3) / 0.3)               # full at the roots, gone by ~60% of the lock
+        if front:   # the front band: only over the head (its fall is right as it is)
+            s = 1.0 - smooth((t_ - 0.2) / 0.12)
+        else:
+            s = 1.0 - smooth((t_ - 0.3) / 0.3)           # full at the roots, gone by ~60% of the lock
         if s <= 0:
             continue
         e, e_in = vs[6 * i + j_in], vs[6 * i + pairs[j_in]]
         q, d = nearest_on_polyline(e.co, line)
-        s *= 1.0 - smooth((d - 0.15) / 0.1)               # never drag from far away
+        reach = 0.45 if front else 0.15                   # the front band fills a wedge
+        s *= 1.0 - smooth((d - reach) / 0.1)              # never drag from far away
         if s <= 0:
             continue
         dlt = (q - e.co) * s
@@ -314,10 +321,10 @@ def seam(ob, side, prev_ob, prev_is_centre):
 
 for side in (1, -1):
     s_ = "R" if side > 0 else "L"
-    for k in range(len(PAIRS) - 1):
+    for k in range(len(PAIRS)):
         ob = bpy.data.objects[f"W4_{s_}{k}"]
         prev_ob = C if k == 0 else bpy.data.objects[f"W4_{s_}{k - 1}"]
-        print("SEAM", ob.name, seam(ob, side, prev_ob, k == 0))
+        print("SEAM", ob.name, seam(ob, side, prev_ob, k == 0, front=k == len(PAIRS) - 1))
 
 # 3b. smooth LINES: every lock's six vertex tracks (both edges, the ridge, their thickness twins) are
 # relaxed along the length, so no edge waves or bends sharply (the seam pulls edge vertices and the

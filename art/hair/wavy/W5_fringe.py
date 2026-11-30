@@ -14,7 +14,10 @@ from pathlib import Path
 
 exec(Path(r"C:/Users/Eduardo/Documents/FantasyCampaign/art/hair/wavy/W4_rebuild.py").read_text(encoding="utf-8"))
 
-PART_THETA = 22        # the roots: right in front of the last band of the back (no scalp between)
+PART_THETA = 30        # where the blocks go on over the dome after their roots
+# the back ends in a STRAIGHT line across the head (its front band goes straight sideways): the
+# fringe roots sit on that line, each block at its own place along it
+Y_FRONT = y - PAIRS[-1][2] / 2
 
 
 def theta_for_z(phi, z, gap):
@@ -25,16 +28,23 @@ def theta_for_z(phi, z, gap):
     return th
 
 
-def fringe_block(name, phi_root, phi_tip, tip_z, width, gap_extra, tone, bow=0.0):
+def fringe_block(name, x_root, phi_root, phi_tip, tip_z, width, gap_extra, tone, bow=0.0):
     """One big block: from the part over the front of the dome and down in front of the face. One
     crescent sweep (the turn toward its side fades toward the tip), full width to about half, then
     narrowing to the tip."""
     gap = wing_gap(width, WAVY_FOLD) + 0.02 + gap_extra
     th_tip = theta_for_z(phi_tip, tip_z, gap)
+    # start exactly ON the line: the angle down the head where this block's root meets the line,
+    # and its side angle from where it sits along the line (no doubling back = no twist)
+    phi_root = math.degrees(math.atan2(x_root, -Y_FRONT))
+    th0 = 5.0
+    while round_out(head_point(th0, phi_root, gap), gap).y > Y_FRONT + 0.03 and th0 < 80:
+        th0 += 0.5
+    print("FRINGE", name, "root at theta", th0, "phi", round(phi_root, 1), "line y", round(Y_FRONT, 3))
     pts = []
     for i in range(13):
         s = i / 12
-        th = PART_THETA + (th_tip - PART_THETA) * s
+        th = th0 + (th_tip - th0) * s
         ph = phi_root + (phi_tip - phi_root) * math.sin(math.pi / 2 * s)   # crescent: turns early
         p = head_point(th, ph, gap + bow * math.sin(math.pi * s))
         if th < 70:   # over the top: on the round hair dome (no square silhouette)
@@ -48,6 +58,6 @@ def fringe_block(name, phi_root, phi_tip, tip_z, width, gap_extra, tone, bow=0.0
 # own place along the front edge of the roots (side by side, the part slightly to the character's
 # left, between B and C); A big and long, B in the middle on top, C medium and shorter than A
 # (mirrored so A shows on the LEFT of the front view, as in the reference)
-fringe_block("W5_FA", -28, -60, 4.2, 0.72, 0.0, 1, bow=0.05)
-fringe_block("W5_FC", 40, 56, 4.35, 0.6, 0.012, 3, bow=0.04)
-fringe_block("W5_FB", 6, -8, 4.45, 0.46, 0.026, 2, bow=0.03)
+fringe_block("W5_FA", -0.3, None, -60, 4.2, 0.72, 0.0, 1, bow=0.05)
+fringe_block("W5_FC", 0.3, None, 56, 4.35, 0.6, 0.012, 3, bow=0.04)
+fringe_block("W5_FB", 0.02, None, -8, 4.45, 0.46, 0.026, 2, bow=0.03)

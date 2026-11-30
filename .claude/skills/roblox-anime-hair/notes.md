@@ -319,6 +319,14 @@ place along the front edge of the roots, right in front of the back's last band 
 point they left wedges of scalp between them; too far forward left scalp between the fringe and the
 back), over the round dome, one crescent turn toward its side, full width to ~60% then narrowing.
 Check view: `check_front_W5.py` (A orange, B green, C blue).
+- **The back must END IN A STRAIGHT LINE across the head** (its front edge), or the fringe has
+  nothing clean to connect to: the bands' chevrons ended in a V. Fix (most on the front band, less
+  on the ones behind): headings 116, 116, 110, 100, 90 from the crown forward, so the front band goes
+  straight sideways and its front edge is a straight line; the wedges this opens over the head are
+  closed by seaming the front band onto the next one (over the head only, reaching further).
+- The fringe roots sit ON that line (`Y_FRONT`), each block at its own place along it; each path
+  starts exactly where its root meets the line (starting behind it made the big block double back
+  and twist at the root).
 - Orientation: in our front view +X is on the image's right; the reference shows the big piece on
   the left, so A is at negative phi.
 
