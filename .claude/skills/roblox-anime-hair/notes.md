@@ -388,6 +388,14 @@ instead of joining, and the long sweep was on the wrong side. The drawing over t
 - **Seam the fringe locks across the fan** (middle 1-2-3, then the side ones from the middle to the
   top arc), joined down to where they shorten (`hold` 0.55): they only come apart at the tips.
   Smooth first, seam after.
+- **The side fringe must not cross the face or the back locks**:
+  - past the face edge the drawn x is compressed (the side of the head is where the 1st and 2nd
+    back locks come down); any vertex inside the head is pushed out to its surface (`push_out_of_head`);
+  - fringe vertices touching a back lock go to its OUTER side (`push_over`, BVH nearest);
+  - the top arc is kept IN FRONT of the back's front band by construction (y <= line - 0.12): pushing
+    it over the band crumpled it; the hook at its tip also distorted it (clean arc instead);
+  - lift over the top of the head goes UP (half of it), not forward; too much made a tuft.
+  Checks: `check_cross_W7.py` (fringe vertices within 0.01 of the side back locks).
 - One side first, then it is copied to the other side (the user's plan).
 
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over

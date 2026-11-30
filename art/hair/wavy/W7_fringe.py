@@ -42,16 +42,21 @@ def to_model(px, py, out):
     easing onto the real head surface over the forehead and face (the dome stands ~0.2 off the
     face; mapped on it the fringe floated in front of the face)."""
     x = (px - PX0) * S
+    if abs(x) > 0.45:   # past the face edge: kept in front (the 1st back lock passes the side of
+        x = math.copysign(0.45 + (abs(x) - 0.45) * 0.3, x)   # the head there; it was crossed)
     z = 5.27 - (py - PY0) * S
     # on the REAL head surface all the way (the round dome stands ~0.15 further forward at the
     # forehead: easing from dome to face made the fringe go forward from the part and then come
     # back, seen from the side)
     # drawn points ABOVE the head (the top arc rising over it) stay over the FRONT of the head,
     # lifted: their depth is taken at the top of the forehead (else they sank back into the back)
-    return Vector((x, head_front_y(x, min(z, 5.08)) - out, z))
+    # over the top of the head the lift goes UP (outward there), so the arc lies over the back's front
+    # band instead of crossing it
+    up = smooth((z - 4.98) / 0.2)
+    return Vector((x, head_front_y(x, min(z, 5.08)) - out * (1 - 0.5 * up), z + 0.5 * out * up))
 
 
-def fringe_lock(name, pts_px, width_px, layer, tone, lift=0.08):
+def fringe_lock(name, pts_px, width_px, layer, tone, lift=0.08, in_front=False):
     """One lock from the part along the drawn path: a small natural lift near the part, then over the
     forehead/face on the head surface; it only moves forward from the part (never forward and back)."""
     width = width_px * S
@@ -62,6 +67,13 @@ def fringe_lock(name, pts_px, width_px, layer, tone, lift=0.08):
         s = i / (n - 1)
         up = lift * math.sin(math.pi * min(s / 0.5, 1.0)) * (1 - 0.7 * s)
         pts.append(to_model(px, py, gap + up))
+    # where it crosses the back's front band (it runs straight across the top on the front line),
+    # it passes OVER it, never through
+    for p in pts[1:]:
+        if in_front:   # the top arc: rises and falls IN FRONT of the back's front band, never over it
+            p.y = min(p.y, Y_FRONT - 0.12)
+        elif p.y > Y_FRONT - 0.22 and p.z > 5.0:   # on top of the head only
+            p.z = max(p.z, dome_z(p.x, p.y, 0.13 + layer))
     # the root on the back's front edge (on top of it), at the part
     r = Vector((pts[0].x, Y_FRONT - 0.01, 0.0))
     r.z = dome_z(r.x, r.y, gap + 0.02)
@@ -84,8 +96,8 @@ fringe_lock("W7_S2h", [P, (456, 128), (492, 182), (526, 242), (552, 296), (565, 
 fringe_lock("W7_S3h", [P, (520, 92), (575, 150), (620, 228), (662, 296), (680, 312)], 46, 0.004, 3, lift=0.14)
 fringe_lock("W7_S4", [P, (480, 122), (540, 182), (570, 262), (560, 340), (530, 424)], 56, 0.02, 2, lift=0.12)
 fringe_lock("W7_S5", [P, (492, 100), (580, 152), (630, 240), (640, 330), (630, 404)], 56, 0.026, 1, lift=0.14)
-fringe_lock("W7_S1", [P, (442, 62), (500, 46), (560, 70), (610, 120), (640, 176), (655, 222), (646, 236)],
-            50, 0.034, 3, lift=0.2)   # the top arc, over everything, hooked tip
+fringe_lock("W7_S1", [P, (446, 66), (505, 52), (565, 78), (612, 128), (640, 182), (652, 230)],
+            50, 0.034, 3, lift=0.1, in_front=True)   # the top arc, over everything (clean arc: the hook distorted it)
 
 
 # --- smooth lines first, then SEAM neighbours edge to edge down to where they shorten (they only come
@@ -129,3 +141,57 @@ for ob in LOCKS.values():
 ORDER = ["W7_M1", "W7_M2", "W7_M3", "W7_S2h", "W7_S4", "W7_S5", "W7_S3h", "W7_S1"]
 for a_, b_ in zip(ORDER, ORDER[1:]):
     seam_pair(LOCKS[a_], LOCKS[b_])
+
+
+# --- nothing inside the head: any vertex inside the R6 head is pushed out (in plan) to its surface
+# plus a small gap (wide side locks bending round the head cut through the face)
+def push_out_of_head(ob, gap=0.025):
+    moved = 0
+    for v in ob.data.vertices:
+        p = v.co
+        dz = abs(p.z - HEAD_C) / HEAD_R
+        if dz >= 1:
+            continue
+        rho = math.hypot(p.x, p.y)
+        r_s = HEAD_R * max(1 - dz ** HEAD_P, 0.0) ** (1 / HEAD_P)   # head radius in plan at this height
+        if rho < r_s + gap and rho > 1e-6:
+            k = (r_s + gap) / rho
+            v.co.x, v.co.y = p.x * k, p.y * k
+            moved += 1
+    ob.data.update()
+    return moved
+
+
+for ob in LOCKS.values():
+    print("PUSH", ob.name, push_out_of_head(ob))
+
+
+# --- the fringe lies OVER the back's locks it meets (the 1st back lock comes down the side of the
+# head in front of the ear, right where the long side-fringe locks hang): any fringe vertex closer
+# than 0.03 to a back lock, or behind it, goes to its outer side
+from mathutils.bvhtree import BVHTree
+
+
+def push_over(ob, backs, clear=0.03):
+    moved = 0
+    for b in backs:
+        tree = BVHTree.FromObject(b, bpy.context.evaluated_depsgraph_get())
+        for v in ob.data.vertices:
+            loc, nrm, _i, d = tree.find_nearest(v.co)
+            if loc is None or d > clear:
+                continue
+            out = Vector((loc.x, loc.y, 0.0))
+            if nrm.dot(out) < 0:
+                nrm = -nrm                                   # the back lock's outer side
+            side = (v.co - loc).dot(nrm)
+            v.co = loc + nrm * clear + (v.co - loc - nrm * side)
+            moved += 1
+    ob.data.update()
+    return moved
+
+
+bpy.context.view_layer.update()
+BACKS = [bpy.data.objects[n] for n in ("W4_R4", "W4_R3", "W4_L4", "W4_L3")]
+for ob in LOCKS.values():
+    if ob.name != "W7_S1":   # the top arc is kept in front by construction (pushing crumpled it)
+        print("OVER", ob.name, push_over(ob, BACKS))
