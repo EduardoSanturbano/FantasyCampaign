@@ -222,7 +222,7 @@ for k, (yr, heading, w, tone) in enumerate(PAIRS):
         # the shoulder. (The 1st keeps the edge of the original 2nd, so it does not change.)
         for nm in (f"W4_R{k}", f"W4_L{k}"):
             bpy.data.objects.remove(bpy.data.objects[nm], do_unlink=True)
-        glued_lock(f"W4_R{k}", yr, heading, w, TIPS_R[k], tone, prev_edge_r, gap_extra=g, straight=0.09)
+        glued_lock(f"W4_R{k}", yr, heading, w, TIPS_R[k], tone, prev_edge_r, gap_extra=g, straight=0.15)
         glued_lock(f"W4_L{k}", yr, 360 - heading, w, TIPS_L[k], (tone + 1) % 4, prev_edge_l,
-                   gap_extra=g + 0.003, straight=0.09)
+                   gap_extra=g + 0.003, straight=0.15)
     bpy.context.view_layer.update()

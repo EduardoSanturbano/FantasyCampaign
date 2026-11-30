@@ -282,7 +282,7 @@ which was the one the user asked about. W4 is back to the exact-edge version (49
 Lessons: change only what the user points at (here: the 2nd lock's fall and the abrupt S); do not
 rebuild a part the user did not question; judge by the look, not only by measurements.
 
-**W4: the 2nd lock stays straight a little longer** (`straight=0.09`: it keeps falling straight down
+**W4: the 2nd lock stays straight longer** (`straight=0.15`, asked twice: 0.09 then more: it keeps falling straight down
 from where it leaves the head before joining the others, then goes over the shoulder as before).
 The 1st is built from the original 2nd's edge, so it does not change.
 - Rejected before it (commit bc19a69): a rebuilt "falling" 2nd with a new band direction and a
