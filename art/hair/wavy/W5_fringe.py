@@ -38,7 +38,7 @@ def cut_at_front_line(ob, y_cut):
     bm.free()
 
 
-def fringe_block(name, x_root, phi_tip, tip_z, width, gap_extra, tone, bow=0.0):
+def fringe_block(name, x_root, phi_tip, tip_z, width, gap_extra, tone, bow=0.0, from_under=None):
     """One big block: its root a full-width CUT on the straight line, then over the front of the dome
     and down in front of the face, one crescent turn toward its side, full width to ~60%, then
     narrowing to the tip."""
@@ -48,6 +48,8 @@ def fringe_block(name, x_root, phi_tip, tip_z, width, gap_extra, tone, bow=0.0):
     th0 = 5.0
     while round_out(head_point(th0, phi_root, gap), gap).y > Y_FRONT and th0 < 80:
         th0 += 0.5
+    if from_under is not None:   # starts hidden under other blocks, further down (no cut on the line)
+        th0 = from_under
     pts = []
     for i in range(13):
         s = i / 12
@@ -59,6 +61,9 @@ def fringe_block(name, x_root, phi_tip, tip_z, width, gap_extra, tone, bow=0.0):
         if th < 95:   # over the top: on the round hair dome, easing onto the face (no square look, no step)
             p = p.lerp(round_out(p, gap), 1 - smooth((th - 35) / 60))
         pts.append(p)
+    if from_under is not None:
+        return strand(name, col, MAT, pts, width, thick=0.022, fold=WAVY_FOLD, swell=1.0, peak=0.05,
+                      taper_from=0.62, taper_pow=1.0, segs=64, root_round=0.25, tone=tone)
     # built from BEHIND the line (straight back over the dome), then cut on the line: full width there
     back = Vector((pts[0].x, pts[0].y + 0.16, 0.0))
     back.z = dome_z(back.x, back.y, gap)
@@ -75,7 +80,9 @@ def fringe_block(name, x_root, phi_tip, tip_z, width, gap_extra, tone, bow=0.0):
 # crease; the outer ends of the line are for the side locks, which come out from behind the fringe)
 # Personality: the MIDDLE block is narrower, shorter and lies UNDER the two side blocks, which reach
 # over it toward the middle; that also closes the two notches the roots made between the blocks.
-fringe_block("W5_FB", 0.06, -6, 4.62, 0.3, 0.0, 2, bow=0.02)       # under, narrow, short
+# the middle one comes OUT FROM BETWEEN the two side blocks: it starts hidden under them, lower on
+# the forehead, and hangs lower
+fringe_block("W5_FB", 0.04, -4, 4.48, 0.3, 0.0, 2, bow=0.02, from_under=58)
 # The side blocks are WIDENED toward the middle (their outer edges stay where they were), so they lie
 # over the middle one for more of its length; the seam is not used here: it cannot give the look of
 # locks lying over each other.
