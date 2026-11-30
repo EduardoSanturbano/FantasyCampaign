@@ -285,7 +285,7 @@ def edge_index_toward(ob, side, outward):
     return out_j if outward else 2 - out_j
 
 
-def seam(ob, side, prev_ob, prev_is_centre, front=False):
+def seam(ob, side, prev_ob, prev_is_centre, front=False, reach=0.15, hold=0.3):
     vs = ob.data.vertices
     n = len(vs) // 6
     j_in = edge_index_toward(ob, side, False)
@@ -302,13 +302,13 @@ def seam(ob, side, prev_ob, prev_is_centre, front=False):
         if front:   # the front band: only over the head (its fall is right as it is)
             s = 1.0 - smooth((t_ - 0.2) / 0.12)
         else:
-            s = 1.0 - smooth((t_ - 0.3) / 0.3)           # full at the roots, gone by ~60% of the lock
+            s = 1.0 - smooth((t_ - hold) / 0.3)          # full at the roots, then fades out
         if s <= 0:
             continue
         e, e_in = vs[6 * i + j_in], vs[6 * i + pairs[j_in]]
         q, d = nearest_on_polyline(e.co, line)
-        reach = 0.45 if front else 0.15                   # the front band fills a wedge
-        s *= 1.0 - smooth((d - reach) / 0.1)              # never drag from far away
+        r_ = 0.45 if front else reach                     # the front band fills a wedge
+        s *= 1.0 - smooth((d - r_) / 0.1)                 # never drag from far away
         if s <= 0:
             continue
         dlt = (q - e.co) * s
@@ -324,7 +324,11 @@ for side in (1, -1):
     for k in range(len(PAIRS)):
         ob = bpy.data.objects[f"W4_{s_}{k}"]
         prev_ob = C if k == 0 else bpy.data.objects[f"W4_{s_}{k - 1}"]
-        print("SEAM", ob.name, seam(ob, side, prev_ob, k == 0, front=k == len(PAIRS) - 1))
+        # the 2nd falls straight for a while (further from the 3rd): the seam has to reach it there,
+        # or it lets go of the 3rd too early
+        second = k == len(PAIRS) - 2
+        print("SEAM", ob.name, seam(ob, side, prev_ob, k == 0, front=k == len(PAIRS) - 1,
+                                    reach=0.45 if second else 0.15, hold=0.5 if second else 0.3))
 
 # 3b. smooth LINES: every lock's six vertex tracks (both edges, the ridge, their thickness twins) are
 # relaxed along the length, so no edge waves or bends sharply (the seam pulls edge vertices and the
