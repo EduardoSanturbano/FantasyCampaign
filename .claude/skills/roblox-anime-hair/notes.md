@@ -282,6 +282,14 @@ which was the one the user asked about. W4 is back to the exact-edge version (49
 Lessons: change only what the user points at (here: the 2nd lock's fall and the abrupt S); do not
 rebuild a part the user did not question; judge by the look, not only by measurements.
 
+**W4: only the 2nd lock with gravity** (`falling_lock`; connection rule set aside for now, the user's
+call). The 1st stays exactly as it was: the old glued 2nd is still built only to give the 1st its
+edge, then removed. The visible 2nd leaves the head at its SIDE (its band heads 100 instead of 116),
+falls straight down the side of the head, lands on the top of the shoulder, slides back over it
+softly and hangs behind with a gentle S. Smoothing alternates with keeping it out of the torso (on
+the shoulder top or behind the back, whichever is closer). Highlight view: `check_highlight_W4.py`
+(2nd in blue, 1st in orange).
+
 **Still to do** (in this order): contour of the elbow (the outer locks' S currently swings out over
 the arms); side locks of different lengths; the 3-piece asymmetric fringe last (it even changes the lock).
 
