@@ -69,9 +69,16 @@ function CharacterService.BuildDescription(appearance: Appearance): HumanoidDesc
 	return description
 end
 
--- Recolors the body directly, without rebuilding anything.
+local RACE_ATTRIBUTE = "RacePart"
+
+-- Recolors the body directly, without rebuilding anything. Race parts (elf ears...) are skin.
 local function paintBody(character: Model, appearance: Appearance)
 	local colors = bodyColorsOf(appearance)
+	for _, child in character:GetChildren() do
+		if child:IsA("BasePart") and child:GetAttribute(RACE_ATTRIBUTE) then
+			child.Color = colors.head
+		end
+	end
 	local bodyColors = character:FindFirstChildOfClass("BodyColors")
 	if bodyColors then
 		bodyColors.HeadColor3 = colors.head
@@ -114,10 +121,10 @@ local function rebuildHair(character: Model, humanoid: Humanoid, appearance: App
 	end
 	local assetId = assetIdOf(CharacterOptions.Hair, appearance.hair)
 	if assetId ~= 0 then
-		local accessory = AccessoryLibrary.Create(assetId, CharacterOptions.ScaleFor(appearance.heightLevel))
+		local accessory = AccessoryLibrary.Create(assetId, CharacterOptions.ScaleFor(appearance))
 		if accessory then
 			accessory:SetAttribute(LOOK_ATTRIBUTE, true)
-			tint(accessory, colorOf(CharacterOptions.HairColors, appearance.hairColor))
+			tint(accessory, colorOf(CharacterOptions.ColorsFor(appearance.race, "hairColors"), appearance.hairColor))
 			humanoid:AddAccessory(accessory)
 		end
 	end
@@ -201,10 +208,10 @@ local function applyFace(character: Model, appearance: Appearance)
 	end
 	decals.FaceBase.Texture = image(layers and layers.base)
 	decals.FaceIris.Texture = image(layers and layers.iris)
-	decals.FaceIris.Color3 = colorOf(CharacterOptions.EyeColors, appearance.eyeColor)
+	decals.FaceIris.Color3 = colorOf(CharacterOptions.ColorsFor(appearance.race, "eyeColors"), appearance.eyeColor)
 	decals.FaceInk.Texture = image(layers and layers.ink)
 	decals.FacialHair.Texture = image(beard and beard.image)
-	decals.FacialHair.Color3 = colorOf(CharacterOptions.HairColors, appearance.hairColor)
+	decals.FacialHair.Color3 = colorOf(CharacterOptions.ColorsFor(appearance.race, "hairColors"), appearance.hairColor)
 end
 
 -- Keeps the character in place while the creator is open.
@@ -297,6 +304,43 @@ local function dressOutfit(character: Model, appearance: Appearance)
 	end
 end
 
+-- Adds the race's own body parts (elf ears...) from ServerStorage/RaceParts/<race id>: MeshParts
+-- named after the R6 part they belong to, with their "Offset" from it, like outfit pieces.
+local function dressRace(character: Model, appearance: Appearance)
+	for _, child in character:GetChildren() do
+		if child:GetAttribute(RACE_ATTRIBUTE) then
+			child:Destroy()
+		end
+	end
+	local raceParts = game:GetService("ServerStorage"):FindFirstChild("RaceParts")
+	local folder = raceParts and raceParts:FindFirstChild(appearance.race)
+	if not folder then
+		return
+	end
+	local scale = character:GetScale()
+	for _, template in folder:GetChildren() do
+		local part = character:FindFirstChild(template.Name)
+		local offset = template:GetAttribute("Offset")
+		if template:IsA("BasePart") and part and part:IsA("BasePart") and typeof(offset) == "CFrame" then
+			local piece = template:Clone()
+			piece.Name = "Race_" .. template.Name
+			piece:SetAttribute(RACE_ATTRIBUTE, true)
+			piece.Size *= scale
+			piece.Anchored = false
+			piece.CanCollide = false
+			piece.CanQuery = false
+			piece.CanTouch = false
+			piece.Massless = true
+			piece.CFrame = part.CFrame * (offset - offset.Position + offset.Position * scale)
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = part
+			weld.Part1 = piece
+			weld.Parent = piece
+			piece.Parent = character
+		end
+	end
+end
+
 -- Brings the character from its applied look to `appearance`, touching only what changed.
 local function applyLook(character: Model, humanoid: Humanoid, appearance: Appearance, locked: boolean)
 	local previous = appliedLooks[character]
@@ -315,16 +359,19 @@ local function applyLook(character: Model, humanoid: Humanoid, appearance: Appea
 	if changed("bodyType") then
 		setTorsoMesh(character, appearance)
 	end
-	if changed("skinTone") then
+	if changed("race") then
+		dressRace(character, appearance)
+	end
+	if changed("race", "skinTone") then
 		paintBody(character, appearance)
 	end
-	if changed("face", "eyeColor", "beard", "hairColor") then
+	if changed("race", "face", "eyeColor", "beard", "hairColor") then
 		applyFace(character, appearance)
 	end
 
-	if changed("heightLevel") then
+	if changed("race", "heightLevel") then
 		-- Existing accessories scale along with the body.
-		character:ScaleTo(CharacterOptions.ScaleFor(appearance.heightLevel))
+		character:ScaleTo(CharacterOptions.ScaleFor(appearance))
 		-- ScaleTo also scales walk speed and jump; height must not change movement.
 		setMovementLocked(humanoid, locked)
 	end
@@ -338,8 +385,8 @@ local function applyLook(character: Model, humanoid: Humanoid, appearance: Appea
 
 	if changed("hair") then
 		rebuildHair(character, humanoid, appearance)
-	elseif changed("hairColor") then
-		local color = colorOf(CharacterOptions.HairColors, appearance.hairColor)
+	elseif changed("race", "hairColor") then
+		local color = colorOf(CharacterOptions.ColorsFor(appearance.race, "hairColors"), appearance.hairColor)
 		for _, accessory in lookAccessories(character) do
 			tint(accessory, color)
 		end
@@ -350,6 +397,54 @@ end
 
 -- Applies the newest requested look. Requests can arrive faster than a rebuild finishes,
 -- so only the most recent one is applied.
+-- Figures for the race screen: one per race and body type, built with the same look code
+-- as players (so they show exactly what the creator makes), published in
+-- ReplicatedStorage/RaceShowcase/<race>_<bodyType> once all are ready. They are built in the
+-- workspace (accessories and welds need it), out of sight, frozen, then moved.
+local function buildShowcases()
+	local stage = Instance.new("Folder")
+	stage.Name = "RaceShowcaseBuild"
+	stage.Parent = workspace
+	local built = {}
+	for i, race in CharacterOptions.Races do
+		for j, bodyType in CharacterOptions.BodyTypes do
+			local appearance = CharacterOptions.Showcase(race.id, bodyType.id)
+			local ok, model = pcall(function()
+				return Players:CreateHumanoidModelFromDescription(
+					CharacterService.BuildDescription(appearance),
+					Enum.HumanoidRigType.R6
+				)
+			end)
+			if not ok then
+				warn(`[CharacterService] Showcase {race.id}_{bodyType.id} failed: {model}`)
+				continue
+			end
+			model.Name = `{race.id}_{bodyType.id}`
+			local root = model:FindFirstChild("HumanoidRootPart") :: BasePart
+			root.Anchored = true
+			model:PivotTo(CFrame.new(i * 12, -400, j * 12))
+			model.Parent = stage
+			local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
+			humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+			applyLook(model, humanoid, appearance, true)
+			table.insert(built, model)
+		end
+	end
+	task.wait(0.5) -- let welds settle before freezing the pose
+	local folder = Instance.new("Folder")
+	folder.Name = "RaceShowcase"
+	for _, model in built do
+		for _, part in model:GetDescendants() do
+			if part:IsA("BasePart") then
+				part.Anchored = true
+			end
+		end
+		model.Parent = folder
+	end
+	stage:Destroy()
+	folder.Parent = ReplicatedStorage
+end
+
 local function processPending(player: Player, state: State)
 	if state.applying then
 		return
@@ -529,6 +624,7 @@ function CharacterService.Start()
 	-- character in the background, on top of the look we build.
 	game:GetService("StarterPlayer").LoadCharacterAppearance = false
 	createRemotes()
+	task.spawn(buildShowcases)
 
 	Players.PlayerAdded:Connect(onPlayerAdded)
 	Players.PlayerRemoving:Connect(function(player)

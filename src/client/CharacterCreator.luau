@@ -8,32 +8,20 @@ local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 
 local CharacterOptions = require(ReplicatedStorage.Shared.CharacterOptions)
+local UiKit = require(script.Parent.UiKit)
 
 type Appearance = CharacterOptions.Appearance
 type Row = CharacterOptions.Row
 
 local player = Players.LocalPlayer
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
-local getStateRemote = remotes:WaitForChild("GetCreatorState") :: RemoteFunction
 local previewRemote = remotes:WaitForChild("PreviewAppearance") :: RemoteEvent
 local confirmRemote = remotes:WaitForChild("ConfirmAppearance") :: RemoteFunction
 
-local THEME = {
-	panel = Color3.fromRGB(18, 15, 14),
-	row = Color3.fromRGB(32, 27, 24),
-	button = Color3.fromRGB(48, 40, 34),
-	buttonHover = Color3.fromRGB(70, 58, 46),
-	gold = Color3.fromRGB(186, 150, 92),
-	text = Color3.fromRGB(226, 214, 192),
-	muted = Color3.fromRGB(150, 138, 120),
-	titleFont = Font.fromEnum(Enum.Font.Fondamento),
-	bodyFont = Font.fromEnum(Enum.Font.Fondamento),
-	arrowFont = Font.fromEnum(Enum.Font.Merriweather), -- Fondamento's ‹ › are too small
-}
+local THEME = UiKit.THEME
 
 local PANEL_WIDTH = 310
 -- Layout is designed for a 620px-tall screen and scaled to the actual height.
@@ -59,48 +47,7 @@ local DRAG_SENSITIVITY = 0.01 -- radians per pixel
 
 local CharacterCreator = {}
 
-local function corner(parent: Instance, radius: number)
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, radius)
-	c.Parent = parent
-end
-
-local function stroke(parent: Instance, color: Color3, thickness: number): UIStroke
-	local s = Instance.new("UIStroke")
-	s.Color = color
-	s.Thickness = thickness
-	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	s.Parent = parent
-	return s
-end
-
-local function label(text: string, font: Font, size: number, color: Color3): TextLabel
-	local l = Instance.new("TextLabel")
-	l.BackgroundTransparency = 1
-	l.Text = text
-	l.FontFace = font
-	l.TextSize = size
-	l.TextColor3 = color
-	return l
-end
-
-local function button(text: string): TextButton
-	local b = Instance.new("TextButton")
-	b.AutoButtonColor = false
-	b.BackgroundColor3 = THEME.button
-	b.Text = text
-	b.FontFace = THEME.bodyFont
-	b.TextSize = 24
-	b.TextColor3 = THEME.gold
-	corner(b, 4)
-	b.MouseEnter:Connect(function()
-		b.BackgroundColor3 = THEME.buttonHover
-	end)
-	b.MouseLeave:Connect(function()
-		b.BackgroundColor3 = THEME.button
-	end)
-	return b
-end
+local corner, stroke, label, button = UiKit.corner, UiKit.stroke, UiKit.label, UiKit.button
 
 local function vertical(parent: Instance, padding: number): UIListLayout
 	local layout = Instance.new("UIListLayout")
@@ -134,9 +81,7 @@ local function makePanel(gui: ScreenGui, side: "left" | "right"): Frame
 end
 
 -- Hides Roblox's chat, player list and backpack while the creator is open.
-local function setCoreGuiVisible(visible: boolean)
-	pcall(StarterGui.SetCoreGuiEnabled, StarterGui, Enum.CoreGuiType.All, visible)
-end
+local setCoreGuiVisible = UiKit.setCoreGuiVisible
 
 -- Face and beard layers otherwise download on first pick, leaving a blank face for
 -- seconds. Preloading needs Decal instances: plain content strings report failure.
@@ -163,7 +108,9 @@ local function preloadFaceImages()
 	ContentProvider:PreloadAsync(decals)
 end
 
-function CharacterCreator.Open(initial: Appearance)
+-- onBack, if given, adds a back arrow (top left) that closes the creator and hands back the
+-- current look (to return to the race screen).
+function CharacterCreator.Open(initial: Appearance, onBack: ((Appearance) -> ())?)
 	task.spawn(preloadFaceImages)
 	local appearance: Appearance = CharacterOptions.Sanitize(initial)
 	local refreshers: { () -> () } = {}
@@ -535,14 +482,7 @@ function CharacterCreator.Open(initial: Appearance)
 		end
 	end
 
-	local confirm = button("Confirmar")
-	confirm.Name = "Confirm"
-	confirm.AnchorPoint = Vector2.new(0.5, 1)
-	confirm.Position = UDim2.new(0.5, 0, 1, -28)
-	confirm.Size = UDim2.new(0, 220, 0, 48)
-	confirm.FontFace = THEME.titleFont
-	confirm.TextSize = 28
-	stroke(confirm, THEME.gold, 1.5)
+	local confirm = UiKit.confirmButton()
 	confirm.Parent = gui
 
 	-- Scale the UI with the screen and keep the panels close to the character.
@@ -641,6 +581,30 @@ function CharacterCreator.Open(initial: Appearance)
 		end)
 	)
 
+	local function close()
+		for _, connection in connections do
+			connection:Disconnect()
+		end
+		layoutConnection:Disconnect()
+		gui:Destroy()
+	end
+
+	if onBack then
+		local back = button("‹")
+		back.Name = "Back"
+		back.FontFace = THEME.arrowFont
+		back.TextSize = 30
+		-- below Roblox's top bar (its menu button always sits in the top-left corner)
+		back.Position = UDim2.new(0, 20, 0, 72)
+		back.Size = UDim2.new(0, 44, 0, 44)
+		stroke(back, THEME.gold, 1.5)
+		back.Parent = gui
+		back.Activated:Connect(function()
+			close()
+			onBack(appearance)
+		end)
+	end
+
 	local busy = false
 	confirm.Activated:Connect(function()
 		if busy then
@@ -650,13 +614,9 @@ function CharacterCreator.Open(initial: Appearance)
 		confirm.Text = "..."
 		local ok, accepted = pcall(confirmRemote.InvokeServer, confirmRemote, appearance)
 		if ok and accepted then
-			for _, connection in connections do
-				connection:Disconnect()
-			end
-			layoutConnection:Disconnect()
+			close()
 			camera.CameraType = Enum.CameraType.Custom
 			setCoreGuiVisible(true)
-			gui:Destroy()
 		else
 			confirm.Text = "Confirmar"
 			busy = false
@@ -665,17 +625,6 @@ function CharacterCreator.Open(initial: Appearance)
 
 	gui.Parent = player:WaitForChild("PlayerGui")
 	previewRemote:FireServer(appearance)
-end
-
-function CharacterCreator.Start()
-	local state = getStateRemote:InvokeServer()
-	if state and state.creating then
-		-- Wait for the first character so the camera has something to look at.
-		if not player.Character then
-			player.CharacterAdded:Wait()
-		end
-		CharacterCreator.Open(state.appearance)
-	end
 end
 
 return CharacterCreator

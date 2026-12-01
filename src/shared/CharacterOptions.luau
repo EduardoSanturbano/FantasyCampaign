@@ -23,7 +23,25 @@ export type StyleOption = {
 
 export type BodyType = { id: string, name: string, torsoAssetId: number, torsoMeshId: number }
 
-export type Race = { id: string, name: string, skinTones: { ColorOption } }
+-- A race has its own skin tones and may add colors only it can pick (e.g. silver elf hair)
+-- on top of the shared hair and eye color lists.
+export type Race = {
+	id: string,
+	name: string,
+	skinTones: { ColorOption },
+	hairColors: { ColorOption }?, -- extra hair colors for this race
+	eyeColors: { ColorOption }?, -- extra eye colors for this race
+	scale: number?, -- body size relative to a human (multiplies the height slider)
+	-- Race screen (client/RaceSelect): emblem image (white, tinted by the UI), the color of
+	-- the light over the race's figure and a few lines of lore (RichText; the race's traits
+	-- are the <b>bold</b> passages). The lore and traits are PLACEHOLDERS: nothing in them is
+	-- an approved trait or mechanic of the game yet.
+	symbol: number?,
+	light: Color3,
+	lore: string,
+	-- The figures shown on the race screen, per body type: fields over the default look.
+	showcase: { [string]: { [string]: any } },
+}
 
 export type Appearance = {
 	race: string,
@@ -54,6 +72,7 @@ CharacterOptions.Races = {
 	{
 		id = "Human",
 		name = "Humano",
+		symbol = 75901022592363, -- art/races/symbols.py
 		skinTones = {
 			{ id = "Pale", color = Color3.fromRGB(234, 206, 180) },
 			{ id = "Fair", color = Color3.fromRGB(218, 180, 145) },
@@ -61,6 +80,110 @@ CharacterOptions.Races = {
 			{ id = "Tan", color = Color3.fromRGB(160, 115, 80) },
 			{ id = "Brown", color = Color3.fromRGB(120, 82, 55) },
 			{ id = "Dark", color = Color3.fromRGB(80, 54, 38) },
+		},
+		light = Color3.fromRGB(255, 214, 160),
+		lore = "Vivem pouco e por isso querem muito. <b>Aprendem qualquer ofício</b>, <b>adaptam-se a qualquer terra</b> e carregam uma <b>ambição que move reinos</b>, para deixar seus nomes gravados na pedra antes que o tempo os leve.",
+		showcase = {
+			Masculine = { skinTone = "Olive", face = "M_Resolute", hair = "BlackShort", hairColor = "SoftBlack", beard = "Stubble", outfit = "M3_Veteran" },
+			Feminine = { skinTone = "Fair", face = "F_Resolute", hair = "Auburn", hairColor = "Chestnut", outfit = "F2_Scout" },
+		},
+	},
+	{
+		id = "Elf",
+		name = "Elfo",
+		symbol = 140511527130788, -- art/races/symbols.py
+		skinTones = {
+			{ id = "ElfPorcelain", color = Color3.fromRGB(238, 222, 206) },
+			{ id = "ElfFair", color = Color3.fromRGB(226, 198, 168) },
+			{ id = "ElfGolden", color = Color3.fromRGB(206, 170, 122) },
+			{ id = "ElfBronze", color = Color3.fromRGB(168, 124, 88) },
+			{ id = "ElfDusk", color = Color3.fromRGB(150, 138, 150) },
+			{ id = "ElfNight", color = Color3.fromRGB(82, 74, 96) },
+		},
+		hairColors = {
+			{ id = "Silver", color = Color3.fromRGB(196, 198, 204) },
+			{ id = "Platinum", color = Color3.fromRGB(232, 226, 204) },
+			{ id = "Moonlight", color = Color3.fromRGB(178, 196, 214) },
+		},
+		eyeColors = {
+			{ id = "Green", color = Color3.fromRGB(70, 124, 78) },
+			{ id = "Violet", color = Color3.fromRGB(118, 84, 150) },
+			{ id = "Gold", color = Color3.fromRGB(196, 156, 70) },
+			{ id = "Ice", color = Color3.fromRGB(160, 200, 220) },
+		},
+		light = Color3.fromRGB(200, 232, 214),
+		lore = "Antigos como as florestas onde nasceram, vivem séculos. <b>Não dormem: meditam em transe</b>, <b>resistem a encantamentos</b> e seus olhos <b>enxergam no escuro</b> como se fosse dia.",
+		showcase = {
+			Masculine = { skinTone = "ElfFair", face = "M_Keen", hair = "BrownSwept", hairColor = "Silver", eyeColor = "Green", outfit = "M4_Pilgrim" },
+			Feminine = { skinTone = "ElfPorcelain", face = "F_Serene", hair = "BlondStraight", hairColor = "Platinum", eyeColor = "Violet", outfit = "F4_Healer" },
+		},
+	},
+	{
+		id = "Dwarf",
+		name = "Anão",
+		symbol = 80144772990297, -- art/races/symbols.py
+		scale = 0.8,
+		skinTones = {
+			{ id = "DwarfPale", color = Color3.fromRGB(232, 196, 170) },
+			{ id = "DwarfRuddy", color = Color3.fromRGB(214, 160, 128) },
+			{ id = "DwarfTan", color = Color3.fromRGB(176, 128, 92) },
+			{ id = "DwarfBrown", color = Color3.fromRGB(130, 88, 60) },
+			{ id = "DwarfDeep", color = Color3.fromRGB(92, 62, 44) },
+			{ id = "DwarfAsh", color = Color3.fromRGB(150, 140, 136) },
+		},
+		light = Color3.fromRGB(255, 164, 96),
+		lore = "Nascidos sob as montanhas, teimosos como a pedra que escavam. <b>Resistem a venenos</b>, <b>sentem a pedra sob os pés</b> e são <b>mestres da forja</b>: para um anão, a palavra dada vale mais que ouro.",
+		showcase = {
+			Masculine = { skinTone = "DwarfRuddy", face = "M_Broad", hair = "Messy", hairColor = "Copper", beard = "Wanderer", outfit = "M1_Worker" },
+			Feminine = { skinTone = "DwarfTan", face = "F_Bright", hair = "RedLong", hairColor = "Auburn", outfit = "F3_Brawler" },
+		},
+	},
+	{
+		id = "Dragonborn",
+		name = "Draconato",
+		symbol = 131920683129781, -- art/races/symbols.py
+		-- Scales, by draconic lineage.
+		skinTones = {
+			{ id = "ScaleRed", color = Color3.fromRGB(150, 52, 40) },
+			{ id = "ScaleGold", color = Color3.fromRGB(196, 150, 64) },
+			{ id = "ScaleBronze", color = Color3.fromRGB(150, 104, 58) },
+			{ id = "ScaleCopper", color = Color3.fromRGB(170, 96, 62) },
+			{ id = "ScaleGreen", color = Color3.fromRGB(64, 110, 66) },
+			{ id = "ScaleBlue", color = Color3.fromRGB(52, 84, 140) },
+			{ id = "ScaleBlack", color = Color3.fromRGB(44, 42, 48) },
+			{ id = "ScaleWhite", color = Color3.fromRGB(214, 218, 222) },
+		},
+		light = Color3.fromRGB(255, 120, 80),
+		lore = "Filhos dos dragões, carregam nas escamas a cor de seus ancestrais e no peito o seu <b>sopro dracônico</b>. <b>Resistem ao elemento do seu sangue</b> e vivem pela <b>honra do clã</b>.",
+		showcase = {
+			Masculine = { skinTone = "ScaleRed", face = "M_Stoic", hair = "None", outfit = "M3_Veteran" },
+			Feminine = { skinTone = "ScaleBronze", face = "F_Resolute", hair = "None", outfit = "F3_Brawler" },
+		},
+	},
+	{
+		id = "Aasimar",
+		name = "Aasimar",
+		symbol = 92575079398085, -- art/races/symbols.py
+		skinTones = {
+			{ id = "AasimarPearl", color = Color3.fromRGB(240, 228, 214) },
+			{ id = "AasimarDawn", color = Color3.fromRGB(226, 196, 160) },
+			{ id = "AasimarGold", color = Color3.fromRGB(204, 166, 112) },
+			{ id = "AasimarBronze", color = Color3.fromRGB(160, 116, 80) },
+			{ id = "AasimarDusk", color = Color3.fromRGB(110, 78, 60) },
+		},
+		hairColors = {
+			{ id = "Radiant", color = Color3.fromRGB(240, 210, 130) },
+			{ id = "Pearl", color = Color3.fromRGB(236, 232, 222) },
+		},
+		eyeColors = {
+			{ id = "Gold", color = Color3.fromRGB(214, 172, 74) },
+			{ id = "Silver", color = Color3.fromRGB(200, 204, 212) },
+		},
+		light = Color3.fromRGB(255, 240, 200),
+		lore = "Mortais tocados pelos céus, com sangue celestial nas veias. <b>Curam com o toque</b>, <b>resistem à luz e às trevas</b> e, quando chamam seu poder, <b>asas de luz se abrem</b>.",
+		showcase = {
+			Masculine = { skinTone = "AasimarGold", face = "M_Youthful", hair = "BrownSwept", hairColor = "Radiant", eyeColor = "Gold", outfit = "M4_Pilgrim" },
+			Feminine = { skinTone = "AasimarPearl", face = "F_Gentle", hair = "BlondStraight", hairColor = "Pearl", eyeColor = "Silver", outfit = "F4_Healer" },
 		},
 	},
 } :: { Race }
@@ -155,8 +278,8 @@ CharacterOptions.Pants = {
 	{ id = "Trousers", name = "Calças" },
 } :: { StyleOption }
 
--- Natural hair colors, darkest to lightest. Unusual colors (e.g. for elves or magical
--- races) can later be added with a race restriction.
+-- Natural hair colors, darkest to lightest. Unusual colors (silver elf hair...) live on
+-- the race (Race.hairColors) and are appended for that race only.
 CharacterOptions.HairColors = {
 	{ id = "Black", color = Color3.fromRGB(22, 20, 20) },
 	{ id = "SoftBlack", color = Color3.fromRGB(40, 33, 30) },
@@ -202,6 +325,7 @@ export type Row = {
 	colorField: string?,
 	colors: { ColorOption }?,
 	perRace: boolean?, -- colors come from the race's skin tones
+	raceExtra: ("hairColors" | "eyeColors")?, -- `colors` plus the race's extra colors of this kind
 	outfitSlot: string?, -- colors are the cloth palette plus the outfit's original color for this slot
 	colorField2: string?, -- optional second color on the same row
 	outfitSlot2: string?,
@@ -219,6 +343,7 @@ CharacterOptions.Rows = {
 		options = CharacterOptions.Faces,
 		colorField = "eyeColor",
 		colors = CharacterOptions.EyeColors,
+		raceExtra = "eyeColors",
 	},
 	{
 		field = "outfit",
@@ -239,6 +364,7 @@ CharacterOptions.Rows = {
 		options = CharacterOptions.Hair,
 		colorField = "hairColor",
 		colors = CharacterOptions.HairColors,
+		raceExtra = "hairColors",
 	},
 	{ field = "beard", label = "Barba", side = "right", kind = "style", options = CharacterOptions.Beards },
 } :: { Row }
@@ -254,6 +380,18 @@ end
 
 function CharacterOptions.GetRace(id: string): Race
 	return CharacterOptions.Find(CharacterOptions.Races, id) or CharacterOptions.Races[1]
+end
+
+-- Hair or eye colors a race can pick: the shared list followed by the race's own extras.
+function CharacterOptions.ColorsFor(raceId: string, kind: "hairColors" | "eyeColors"): { ColorOption }
+	local shared = if kind == "hairColors" then CharacterOptions.HairColors else CharacterOptions.EyeColors
+	local extra = (CharacterOptions.GetRace(raceId) :: any)[kind] :: { ColorOption }?
+	if not extra then
+		return shared
+	end
+	local result = table.clone(shared)
+	table.move(extra, 1, #extra, #result + 1, result)
+	return result
 end
 
 local function availableFor(option: StyleOption, bodyType: string): boolean
@@ -279,6 +417,9 @@ function CharacterOptions.GetColors(row: Row, appearance: Appearance, second: bo
 	if row.perRace then
 		return CharacterOptions.GetRace(appearance.race).skinTones
 	end
+	if row.raceExtra then
+		return CharacterOptions.ColorsFor(appearance.race, row.raceExtra)
+	end
 	local slot = if second then row.outfitSlot2 else row.outfitSlot
 	if slot then
 		local outfit = CharacterOptions.Find(CharacterOptions.Outfits, appearance.outfit) or CharacterOptions.Outfits[1]
@@ -291,8 +432,26 @@ function CharacterOptions.GetColors(row: Row, appearance: Appearance, second: bo
 	return row.colors :: { ColorOption }
 end
 
-function CharacterOptions.ScaleFor(heightLevel: number): number
-	return CharacterOptions.Heights[heightLevel] or 1
+-- Character scale: the height slider step times the race's size (dwarves are smaller).
+function CharacterOptions.ScaleFor(appearance: Appearance): number
+	local race = CharacterOptions.GetRace(appearance.race)
+	return (CharacterOptions.Heights[appearance.heightLevel] or 1) * (race.scale or 1)
+end
+
+-- The look a race's figure wears on the race screen, also where the creator starts for it.
+function CharacterOptions.Showcase(raceId: string, bodyType: string): Appearance
+	local look = CharacterOptions.Default() :: any
+	look.race = raceId
+	look.bodyType = bodyType
+	look.outfit = if bodyType == "Feminine" then "F1_Miller" else "M1_Worker"
+	look.face = if bodyType == "Feminine" then "F_Serene" else "M_Stoic"
+	local fields = CharacterOptions.GetRace(raceId).showcase[bodyType]
+	if fields then
+		for field, value in fields do
+			look[field] = value
+		end
+	end
+	return CharacterOptions.Sanitize(look)
 end
 
 function CharacterOptions.Default(): Appearance
