@@ -563,6 +563,15 @@ it into its loose pieces), `view_ref.py` (each piece coloured, mesh edges drawn)
 9. **Headgear (study 9)**: build only what shows below the edge: front locks + a zig-zag ring at the
    back. The way to do helmets and hoods in our game.
 
+**F1: a feminine hair from scratch with the references' method** (`art/hair/new/F1_long_calm.py`).
+Built in a few rounds instead of dozens: a CAP over the scalp (open at the face, middle tone, the
+strand texture running down it, closed at the crown), the BACK in two tiers from the crown, the
+SIDES as a tier from the crown down over the ears, the FRINGE from one part on top, SIDE LOCKS from
+ear level in front of the shoulders, and only 3 thin accents (front and top). Lessons on the way:
+a cap alone on top reads as a HELMET (locks must cover the top from the crown in every direction);
+the darkest texture tone on the cap shows as dark patches; regular fringe tips read as saw teeth
+(uneven lengths, later and softer taper). ~4.9k triangles (a little over the ~4k of the references).
+
 ---------------------------------------------------------------------------------------------------
 
 ## 3. Process
