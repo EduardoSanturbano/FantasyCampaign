@@ -499,6 +499,17 @@ it into its loose pieces), `view_ref.py` (each piece coloured, mesh edges drawn)
 - Volume: top 0.39 (up to 0.59), sides 0.37, front 0.24: a big, airy top over a short hair.
 - 11 thin ribbons (median 0.58 long, 0.12 wide, ~0.03 thick), 8 at the front.
 
+**Study 7: Super Fluffy Loose Cat Ears Hairstyle (97008407638139)**.
+- ~4k triangles, 48 pieces. Same construction as study 2 (Anime Girl White): a main body with the
+  long back to the waist (vertical ridges), a fringe from one part point, and SIDE LOCKS that start
+  at ear level (z 4.4-4.6, x +-0.6-0.73) and hang in front down to the waist.
+- The fringe is two big curtain pieces (1.3-1.4 wide) over the top-front, parting at the centre, with
+  smaller locks under them.
+- "FLUFFY" = MANY THIN RIBBONS: 36 of them (median 0.67 long, 0.19 wide, ~0.04 thick), 20 at the front,
+  9 at the sides, 6 over the back; against 13 on the plain Anime Girl. Fluffiness is how many thin
+  strands are laid over the same base, not a different base.
+- Volume: top 0.2, sides 0.2, front 0.16, back 0.33.
+
 ---------------------------------------------------------------------------------------------------
 
 ## 3. Process
