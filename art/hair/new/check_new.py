@@ -3,7 +3,7 @@ between pieces = scalp showing), torso/arm intersections, triangle count."""
 import bpy, math, os
 s = bpy.context.scene; s.render.engine = "BLENDER_WORKBENCH"
 s.display.shading.light = "STUDIO"; s.display.shading.color_type = "OBJECT"
-groups = {"Cap": (0.6, 0.6, 0.62), "BackU": (0.45, 0.55, 0.9), "BackT": (0.6, 0.75, 1.0), "Fringe": (0.95, 0.65, 0.35),
+groups = {"Body": (0.6, 0.7, 0.95), "Back": (0.45, 0.55, 0.9), "Rib": (0.95, 0.4, 0.8), "Cap": (0.6, 0.6, 0.62), "BackU": (0.45, 0.55, 0.9), "BackT": (0.6, 0.75, 1.0), "Fringe": (0.95, 0.65, 0.35),
           "Sides": (0.75, 0.6, 0.95), "Side": (0.45, 0.85, 0.5), "Acc": (0.95, 0.4, 0.8)}
 tris, inside = 0, 0
 for ob in bpy.data.objects:

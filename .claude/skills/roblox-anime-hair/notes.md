@@ -572,6 +572,14 @@ a cap alone on top reads as a HELMET (locks must cover the top from the crown in
 the darkest texture tone on the cap shows as dark patches; regular fringe tips read as saw teeth
 (uneven lengths, later and softer taper). ~4.9k triangles (a little over the ~4k of the references).
 
+**F2: only the references' method, no older rule** (`art/hair/new/F2_ref_method.py`): a closed body
+with ridges and a zig-zag hem including the long back, thick closed lens-section bundles, back layers,
+a few ribbons. NOT GOOD (the user judged F1 not good either): the fringe bundles crumple where they
+fan out of one point, side locks read as tubes, back layers stand off as slabs, flat shading looked
+crude. Honest limit: the references are hand-modelled shapes; reproducing their statistics in code
+gives the right structure but not their craft. Better paths: model by hand in Blender with the
+references open (I can set up scenes, measure and check), or start from licensed base meshes.
+
 ---------------------------------------------------------------------------------------------------
 
 ## 3. Process
