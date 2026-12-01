@@ -411,6 +411,15 @@ the arms); side locks of different lengths; the 3-piece asymmetric fringe last (
 
 ---------------------------------------------------------------------------------------------------
 
+## Reference models
+
+Well-made catalog hairs chosen by the user (list: `art/hair/reference_models/REFERENCES.md`) are
+exported from Studio as `.obj` into `art/hair/reference_models/` to MEASURE how they are built
+(roots, widths, layering, lift, where locks part). Study only: never copied, never committed. Reading
+real 3D geometry beats rebuilding 3D from a 2D drawing (most of the fringe mistakes came from that).
+
+---------------------------------------------------------------------------------------------------
+
 ## 3. Process
 - Work in **small steps the user can check**: one lock, then one block, then one part, then the whole.
 - Before each step, list which checklist items it covers and which wait for a later step.
