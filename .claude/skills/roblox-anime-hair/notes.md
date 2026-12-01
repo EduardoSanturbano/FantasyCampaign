@@ -510,6 +510,15 @@ it into its loose pieces), `view_ref.py` (each piece coloured, mesh edges drawn)
   strands are laid over the same base, not a different base.
 - Volume: top 0.2, sides 0.2, front 0.16, back 0.33.
 
+**Study 8: Catboy Anime Cat Ear Halloween Hair (132700104935097)**: a short masculine cut.
+- ~3.9k triangles, 30 pieces (the ears among them). Like study 6, built in TWO TIERS at the back:
+  an upper closed shell whose hem is a zig-zag of petal-shaped points, and a lower tier under it
+  (z down to 3.8) with its own zig-zag, peeking out between the upper points.
+- The FRONT gets the detail: the fringe is the densest piece (~600 vertices for 1.3 wide): many thin
+  locks hanging from the top-front, with longer side pieces framing the face.
+- Volume: a high top (0.42 above the head), sides 0.24, back 0.17: full on top, close at the nape.
+- 21 thin ribbons (median 0.67 long, 0.13 wide), mostly at the sides (10) and on top (5).
+
 ---------------------------------------------------------------------------------------------------
 
 ## 3. Process
