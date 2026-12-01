@@ -478,6 +478,17 @@ it into its loose pieces), `view_ref.py` (each piece coloured, mesh edges drawn)
 - Volume: top 0.32 (up to 0.44), back 0.35, sides 0.16, forehead 0.1.
 - 15 thin ribbons (median 0.36 long, 0.13 wide), mostly at the sides (near the knots).
 
+**Study 5: Black Messy Wolfcut w/ Sleepy Cat Face (88771289734076)**.
+- ~3.9k triangles, 56 pieces (the cat on top is one of them).
+- A CLOSED SCALP CAP under everything (P00, 291 vertices, no open edges): a head-shaped shell only
+  ~0.1 off the head all round (top, sides, back), from the nape to the top. It guarantees the scalp
+  never shows between locks (where the face is, its texture must be see-through).
+- On top of it, ~45 thick folded locks (1.0-1.5 long, 0.3-0.6 wide, 0.2-0.5 thick) radiating from the
+  crown (z 5.2-5.5) and falling outward with tips curling out, overlapping like SHINGLES.
+- Layered in tiers: an upper layer falls over the head; a LOWER layer at the nape flares out in spiky
+  tips below it (the wolfcut shape: full on top, flicked out at the bottom).
+- Few thin ribbons (6, at the front); the messiness comes from the many separate thick locks.
+
 ---------------------------------------------------------------------------------------------------
 
 ## 3. Process
