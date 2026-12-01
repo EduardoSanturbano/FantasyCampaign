@@ -454,6 +454,17 @@ it into its loose pieces), `view_ref.py` (each piece coloured, mesh edges drawn)
 - 13 thin ribbons (median 1.0 long, 0.25 wide, 0.08 thick), 10 of them at the front: thin accents over
   the bundles, like study 1.
 
+**Study 3: Hatsune Miku Headphones [New Version] (126335321442619)**, "sharper, more abrupt".
+- ~4k triangles but only 18 pieces, and they are MIRRORED PAIRS: the whole hair is symmetric.
+- A simple, TIGHT cap (P00, only 147 vertices, mean edge 0.25): 0.07 off the forehead, 0.12 at the
+  sides, 0.17 at the back, 0.2 on top. The "abrupt" look = few large flat facets and sharp crescents,
+  not many small pieces.
+- Fringe: pairs of long thin CRESCENTS (1.3 long, 0.38-0.47 wide, only 0.06-0.08 thick) starting
+  together at the top-front centre (x +-0.07) and sweeping down and out to each side, plus a wide
+  thin inner curtain behind them and two short centre locks.
+- Twin tails: two big thick pieces (2.9 long, 1.1 wide, 0.48 thick) from the sides of the head (z
+  5.14) down to the waist; the accessories (headphones) are extra pieces at the ears.
+
 ---------------------------------------------------------------------------------------------------
 
 ## 3. Process
