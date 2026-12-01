@@ -438,6 +438,22 @@ it into its loose pieces), `view_ref.py` (each piece coloured, mesh edges drawn)
   sticking up), 5 at the sides, none at the back. The back stays clean; the detail lives at the front
   and on top.
 
+**Study 2: Anime Girl Hairstyle (White) (17106982150)**, the one used to teach style B.
+- Budget: ~4k triangles; 33 pieces. Not one body this time: a set of BIG PIECES, each a closed,
+  thick bundle (depth 0.2-0.5), not a thin plate.
+- Back: a main shell (P00, ~1k triangles, almost closed: 9 open edges) with vertical ridges, plus two
+  long WIDE back pieces (1.9 and 1.1 wide) from the crown (z 5.5) to the waist (z 2.3), and a few thin
+  ribbons laid over the back to mark the split down the middle.
+- Fringe: 8 bundles rooted on top at the front (z 5.4-5.5) around one part point, 0.4-1.25 wide,
+  hanging to z 4.1-4.8 (eyes to cheeks), each a different size.
+- SIDE LOCKS START HIDDEN AT EAR LEVEL (z 4.26, x +-0.63, a little behind the ear) under the main hair
+  and hang IN FRONT of the body down to the waist: they do not come from the top of the head. (This
+  is how "the side locks come out from behind the fringe" is built.)
+- Volume: about 0.25 off the head all round (top 0.24, sides 0.23, back 0.26); straight sides, about
+  1.6 wide (a bob-like frame around the face), the long hair behind.
+- 13 thin ribbons (median 1.0 long, 0.25 wide, 0.08 thick), 10 of them at the front: thin accents over
+  the bundles, like study 1.
+
 ---------------------------------------------------------------------------------------------------
 
 ## 3. Process

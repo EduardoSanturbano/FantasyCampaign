@@ -21,5 +21,5 @@ for name, loc, rot in (("front", (0, -6, 5.0), (88, 0, 0)), ("34", (3.6, -4.4, 5
                        ("side", (6, 0, 5.0), (88, 0, 90)), ("back", (0, 6, 5.0), (88, 0, 180)),
                        ("top", (0, 0, 9.0), (0, 0, 0))):
     cam.location = loc; cam.rotation_euler = [math.radians(a) for a in rot]; cam.data.lens = 70
-    s.render.filepath = os.path.join(os.getcwd(), "out", f"{tag}_{name}.png")
+    s.render.filepath = os.path.join(os.path.dirname(bpy.data.filepath), f"{tag}_{name}.png")
     bpy.ops.render.render(write_still=True)
