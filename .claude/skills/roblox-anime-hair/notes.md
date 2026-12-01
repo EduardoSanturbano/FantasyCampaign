@@ -529,6 +529,14 @@ it into its loose pieces), `view_ref.py` (each piece coloured, mesh edges drawn)
 - Useful for our game (helmets, hoods): with headgear, build only a ring of hair that comes out under
   the edge (front locks + a zig-zag ring at the back), not the whole hair.
 
+**Study 10: White Anime Cat Hair (77302733250920)**: the same family as studies 2 and 7.
+- ~4k triangles, 68 pieces: a main body with the long back to the waist (z 2.2), two MIRRORED wide
+  back layers over it (2.4 wide, from the crown to the waist), a dense fringe (~400 vertices) with
+  layered curtain pieces over it, and side locks from ear level (z 4.4, x +-0.71) that FLARE OUTWARD
+  as they fall (to x +-1.34).
+- 38 thin ribbons (median 0.67 long, 0.21 wide, ~0.03 thick): 20 front, 10 sides, 5 top, 3 back.
+- Volume: top 0.25, sides 0.17, back 0.27.
+
 ---------------------------------------------------------------------------------------------------
 
 ## 3. Process
