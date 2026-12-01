@@ -489,6 +489,16 @@ it into its loose pieces), `view_ref.py` (each piece coloured, mesh edges drawn)
   tips below it (the wolfcut shape: full on top, flicked out at the bottom).
 - Few thin ribbons (6, at the front); the messiness comes from the many separate thick locks.
 
+**Study 6: Black Messy Windy Hair w/ Scarf (108400620530298)**.
+- ~4k triangles, 34 pieces (the scarf is part of them). Short hair, built in STACKED TIERS: each tier
+  is a shell ring around the head whose bottom edge is a ZIG-ZAG of pointed facets (the lock tips);
+  the tiers overlap like a pine cone: a lower ring at the nape, a middle ring, the top on top.
+- The top (P00, ~2k triangles, finer mesh: mean edge 0.10) is WIND-SWEPT: everything starts at a
+  WHORL (a spiral point) on the crown and sweeps to one side, with thin strands flying off that side
+  (asymmetric on purpose).
+- Volume: top 0.39 (up to 0.59), sides 0.37, front 0.24: a big, airy top over a short hair.
+- 11 thin ribbons (median 0.58 long, 0.12 wide, ~0.03 thick), 8 at the front.
+
 ---------------------------------------------------------------------------------------------------
 
 ## 3. Process
