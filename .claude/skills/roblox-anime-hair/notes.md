@@ -418,6 +418,26 @@ exported from Studio as `.obj` into `art/hair/reference_models/` to MEASURE how 
 (roots, widths, layering, lift, where locks part). Study only: never copied, never committed. Reading
 real 3D geometry beats rebuilding 3D from a 2D drawing (most of the fringe mistakes came from that).
 
+Tools (`art/hair/reference_models/`): `split_obj.py` (one .obj per hair), `attachments.json` (each
+accessory's HairAttachment CFrame, read from Studio: it can be ROTATED, the goggles hair is turned
+90 degrees), `analyze_ref.py` (run through the kit: places the hair on the kit's R6 head and splits
+it into its loose pieces), `view_ref.py` (each piece coloured, mesh edges drawn), `measure_ref.py`.
+
+**Study 1: White Messy Anime Hair w/ Punk Goggles (115731064853500)**, the user's favourite.
+- Budget: ~3.9k triangles in all (Roblox accessories sit around 4k).
+- The hair is ONE MAIN BODY (967 vertices, ~1.6k triangles) plus thin loose ribbons; the rest are
+  the goggles. The body is an open, low-poly surface (mean edge 0.16), not separate folded locks:
+  the locks are FACETS cut into its silhouette, with jagged pointed tips, and layers that touch
+  (many non-manifold edges where layers meet).
+- Volume (how far the body stands off the head): front 0.09 (lies close over the forehead), sides
+  0.25 on average (up to 0.8 where it flares), back 0.26, top 0.37 (up to 0.5 above the head).
+- Silhouette: widest at the temples (z 4.8-5.0, about 2.2 wide against a 1.2 head), narrowing toward
+  the bottom: a short hair ending at the nape (z 3.94), wide on top, tight below.
+- MESSINESS = 43 thin loose ribbons laid OVER the body: curved crescents, median 0.58 long, 0.17
+  wide and only ~0.04 thick (almost flat plates), 28 at the front (fringe strands), 10 on top (curls
+  sticking up), 5 at the sides, none at the back. The back stays clean; the detail lives at the front
+  and on top.
+
 ---------------------------------------------------------------------------------------------------
 
 ## 3. Process
