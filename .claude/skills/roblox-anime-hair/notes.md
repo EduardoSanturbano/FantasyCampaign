@@ -465,6 +465,19 @@ it into its loose pieces), `view_ref.py` (each piece coloured, mesh edges drawn)
 - Twin tails: two big thick pieces (2.9 long, 1.1 wide, 0.48 thick) from the sides of the head (z
   5.14) down to the waist; the accessories (headphones) are extra pieces at the ears.
 
+**Study 4: Cute Girl Pigtails w/ Hairclips & Bows (74826411010068)**, "beautiful".
+- ~4k triangles, 37 pieces. A main shell (~1.26k triangles, almost closed) covers the head AND the
+  long back down to the waist (z 2.38), wide (2.4) at the bottom.
+- Each PIGTAIL is a BUNDLE of 4-5 separate long locks (2.3-2.5 long, 0.35-0.68 wide, 0.13-0.3 thick)
+  that all start at ONE knot point at the side of the head (x +-0.67, y 0.16, z 4.97, under the
+  bow) and fan out and curl downward; the two sides are built differently (not mirrored).
+- The pull toward the knots shows on the head: long locks from the crown (z 5.7) sweep down over the
+  side of the head into the pigtail (2.3 long), with shorter ones from the crown to the sides.
+- Fringe: a blunt, straight-cut block of many narrow straight locks (with grooves) in the middle,
+  framed by long curved crescents from the top-front down to the chin on each side.
+- Volume: top 0.32 (up to 0.44), back 0.35, sides 0.16, forehead 0.1.
+- 15 thin ribbons (median 0.36 long, 0.13 wide), mostly at the sides (near the knots).
+
 ---------------------------------------------------------------------------------------------------
 
 ## 3. Process
