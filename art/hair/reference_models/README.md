@@ -9,3 +9,7 @@ accessory's mesh part (usually "Handle"), right-click > Export Selection..., and
 `<asset id>_<short name>.obj`.
 
 The `.obj` / `.mtl` files are not committed (see .gitignore).
+
+Exporting several at once is fine: Studio writes them into ONE .obj with groups Handle1, Handle2...
+`python split_obj.py <file>.obj` splits it into one centred .obj per hair, named by asset id (it
+tells them apart by their position: they are lined up in Studio in the order of REFERENCES.md).
