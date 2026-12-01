@@ -8,7 +8,7 @@ Study only (see README.md): measured, never copied.
 |---|---|---|
 | 132700104935097 | Catboy Anime Cat Ear Halloween Hair in Ash Blonde | |
 | 13388773290 | Messy Hair w/ Y2K Punk Cat Beanie (Sky Blue) | |
-| 17107484044 | Anime Girl Hairstyle (Blue Pink) | |
+| 17107484044 | Anime Girl Hairstyle (Blue Pink) | same mesh as 17106982150 (only the colour differs): not measured |
 | 77302733250920 | White Anime Cat Hair | |
 | 108400620530298 | Black Messy Windy Hair w/ Scarf (Emo Boy Face) | |
 | 115731064853500 | White Messy Anime Hair w/ Punk Goggles | the user's favourite ("muito foda") |

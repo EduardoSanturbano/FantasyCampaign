@@ -537,6 +537,32 @@ it into its loose pieces), `view_ref.py` (each piece coloured, mesh edges drawn)
 - 38 thin ribbons (median 0.67 long, 0.21 wide, ~0.03 thick): 20 front, 10 sides, 5 top, 3 back.
 - Volume: top 0.25, sides 0.17, back 0.27.
 
+**What the 10 references teach (synthesis)**
+1. **Budget**: every one sits at ~4k triangles, accessories included. Detail is spent where it is
+   seen: the front (fringe) and the top; the back is simple.
+2. **A base first, locks on top.** None is built like our early studies (only separate ribbon
+   locks). Each has a BASE that already covers the head, then locks laid over it:
+   - a closed scalp cap ~0.1 off the head (study 5): the scalp can never show, no seams needed;
+   - or a main shell / body with the long back (studies 1, 2, 4, 7, 10);
+   - or stacked rings with zig-zag hems, like a pine cone (studies 6, 8; study 9 under a hat).
+3. **Three sizes of pieces**: the base; thick folded bundles (0.2-0.5 thick) for fringe, side and
+   back locks; and THIN RIBBONS (~0.03-0.08 thick, 0.1-0.25 wide, 0.4-1.3 long) as accents.
+4. **Fluffy vs calm = how many thin ribbons**, not a different base: 13 on the plain Anime Girl, 36
+   on the Super Fluffy, 43 on the messy goggles hair, 6 on the wolfcut. For our game (less fluffy):
+   a good base + bundles, and only a FEW ribbons, at the front and on top, none on the back.
+5. **Roots**: the fringe comes out of ONE part point on top (most of them); side locks start HIDDEN
+   at ear level under the main hair and hang in front of the body (studies 2, 7, 10); pigtails are
+   bundles fanning from ONE knot, with crown locks sweeping into it (study 4).
+6. **Volume**: about 0.2-0.4 off the head on top and at the back, closer at the sides (0.1-0.25) and
+   closest at the forehead (0.07-0.1): full on top, tight at the face.
+7. **Silhouette**: short cuts are wide at the temples and tight at the nape (studies 1, 8); long cuts
+   keep straight sides about 1.6 wide framing the face, the length behind.
+8. **"Abrupt" (Miku)** = few, large, flat facets and sharp crescents, mirrored; "messy" = many
+   separate thick locks (wolfcut) or many thin ribbons (goggles); "windy" = everything sweeping to
+   one side from a whorl.
+9. **Headgear (study 9)**: build only what shows below the edge: front locks + a zig-zag ring at the
+   back. The way to do helmets and hoods in our game.
+
 ---------------------------------------------------------------------------------------------------
 
 ## 3. Process
