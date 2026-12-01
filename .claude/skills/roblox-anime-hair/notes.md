@@ -519,6 +519,16 @@ it into its loose pieces), `view_ref.py` (each piece coloured, mesh edges drawn)
 - Volume: a high top (0.42 above the head), sides 0.24, back 0.17: full on top, close at the nape.
 - 21 thin ribbons (median 0.67 long, 0.13 wide), mostly at the sides (10) and on top (5).
 
+**Study 9: Messy Hair w/ Y2K Punk Cat Beanie (13388773290)**: hair UNDER A HAT.
+- ~4k triangles, 55 pieces. The beanie (crown + a thick rolled brim, cat ears, pins) covers the whole
+  top; the hair is built ONLY where it shows, below the brim.
+- Front: ~25-30 separate thin curved locks (median 0.73 long, 0.25 wide, ~0.06 thick) spilling out
+  from under the brim over the forehead, fanned and curled at the tips, densely overlapped.
+- Back: one ring under the brim with a zig-zag hem of pointed tips (like the tiers of studies 6 and
+  8), and nothing above it (the hat covers it).
+- Useful for our game (helmets, hoods): with headgear, build only a ring of hair that comes out under
+  the edge (front locks + a zig-zag ring at the back), not the whole hair.
+
 ---------------------------------------------------------------------------------------------------
 
 ## 3. Process
