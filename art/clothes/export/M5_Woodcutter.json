@@ -1,0 +1,79 @@
+{
+ "M5_Woodcutter__Torso__Linen": {
+  "part": "Torso",
+  "slot": "primary",
+  "fabric": "linen",
+  "color": "#96886c",
+  "tris": 4504
+ },
+ "M5_Woodcutter__Torso__Dark": {
+  "part": "Torso",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#362a22",
+  "tris": 1800
+ },
+ "M5_Woodcutter__Torso__Leather": {
+  "part": "Torso",
+  "slot": "secondary",
+  "fabric": "leather",
+  "color": "#5c4432",
+  "tris": 1488
+ },
+ "M5_Woodcutter__LeftArm__Linen": {
+  "part": "Left Arm",
+  "slot": "primary",
+  "fabric": "linen",
+  "color": "#96886c",
+  "tris": 2040
+ },
+ "M5_Woodcutter__LeftArm__Leather": {
+  "part": "Left Arm",
+  "slot": "secondary",
+  "fabric": "leather",
+  "color": "#5c4432",
+  "tris": 300
+ },
+ "M5_Woodcutter__RightArm__Linen": {
+  "part": "Right Arm",
+  "slot": "primary",
+  "fabric": "linen",
+  "color": "#96886c",
+  "tris": 2040
+ },
+ "M5_Woodcutter__RightArm__Leather": {
+  "part": "Right Arm",
+  "slot": "secondary",
+  "fabric": "leather",
+  "color": "#5c4432",
+  "tris": 300
+ },
+ "M5_Woodcutter__LeftLeg__Wool": {
+  "part": "Left Leg",
+  "slot": "tertiary",
+  "fabric": "wool",
+  "color": "#524c3a",
+  "tris": 1452
+ },
+ "M5_Woodcutter__LeftLeg__Dark": {
+  "part": "Left Leg",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#362a22",
+  "tris": 1860
+ },
+ "M5_Woodcutter__RightLeg__Wool": {
+  "part": "Right Leg",
+  "slot": "tertiary",
+  "fabric": "wool",
+  "color": "#524c3a",
+  "tris": 1452
+ },
+ "M5_Woodcutter__RightLeg__Dark": {
+  "part": "Right Leg",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#362a22",
+  "tris": 1860
+ }
+}

@@ -580,6 +580,16 @@ crude. Honest limit: the references are hand-modelled shapes; reproducing their 
 gives the right structure but not their craft. Better paths: model by hand in Blender with the
 references open (I can set up scenes, measure and check), or start from licensed base meshes.
 
+**F3 bob and F4 low ponytail** (`art/hair/new/F3_bob.py`, `F4_ponytail.py`; drafts, NOT reviewed
+by the user yet, made before the user redirected the work to the catalog hairs). New silhouettes
+with the approved builders, since L9/F1/F2 were all the same long straight hair.
+- Bob: the long-hair hanging arc swings the tips back over the shoulders, which reads as a duck
+  tail on short hair; a bob's hem must tuck IN toward the neck (`bob_lock`: tuck and close at the
+  hem). Short locks need fewer segments (36) or the hair passes 20k triangles.
+- Ponytail: locks combed back to a knot must keep full width until near the knot (taper ~0.8), or
+  the back of the head shows between them; side locks must first come DOWN over the temple and
+  only then sweep back, or the hairline sits too high (reads as a receding hairline).
+
 ---------------------------------------------------------------------------------------------------
 
 ## 3. Process

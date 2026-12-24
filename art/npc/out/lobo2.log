@@ -1,0 +1,34 @@
+BlenderMCP addon registered
+INFO Draco mesh compression is available, use library at C:\Program Files\Blender Foundation\Blender 5.1\5.1\scripts\addons_core\io_scene_gltf2\extern_draco.dll
+16:49:38 | INFO: Starting glTF 2.0 export
+16:49:38 | INFO: Extracting primitive: Lobo__Fur
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: Lobo__FurDark
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: Lobo__FurAsh
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: Lobo__FurPale
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: Lobo__Nose
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: Lobo__Gum
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: Lobo__Eye
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: Lobo__Tooth
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: ANCHOR_O
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: ANCHOR_X
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: ANCHOR_Y
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Finished glTF 2.0 export in 0.052167415618896484 s
+00:22.516  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\scenes\out\LoboInteiro.png'
+
+EXPORTED LoboInteiro 1 props 2446 tris; biggest [('Lobo__Fur', 650), ('Lobo__FurAsh', 572), ('Lobo__FurPale', 452)]
+SHEET ['Lobo']
+BlenderMCP addon unregistered
+Blender 5.1.1 (hash b70da489d7f4 built 2026-04-14 01:37:22)
+
+Blender quit

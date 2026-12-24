@@ -18,6 +18,10 @@ export type StyleOption = {
 	layers: { base: number, iris: number, ink: number }?, -- faces: decal image ids
 	image: number?, -- facial hair: decal image id (nil = none)
 	bodyTypes: { string }?, -- nil = available for every body type
+	raceBodyTypes: { [string]: { string } }?, -- extra body types allowed for some races
+	-- catalog accessory fit on our heads: move (studs, head space; +Y = up), resize, thicken
+	-- front to back and tilt (see AccessoryLibrary.Create)
+	fit: { offset: Vector3?, scale: number?, depth: number?, tilt: number? }?,
 	sleeves: boolean?, -- shirts: whether the arms take the shirt color
 }
 
@@ -32,10 +36,15 @@ export type Race = {
 	hairColors: { ColorOption }?, -- extra hair colors for this race
 	eyeColors: { ColorOption }?, -- extra eye colors for this race
 	scale: number?, -- body size relative to a human (multiplies the height slider)
+	-- Glow (Celestial): the eyes and the race's face marks shine with this color (emissive
+	-- decals), and faceMarks is an extra face decal drawn over any face (art/races/).
+	glow: Color3?,
+	faceMarks: number?,
 	-- Race screen (client/RaceSelect): emblem image (white, tinted by the UI), the color of
-	-- the light over the race's figure and a few lines of lore (RichText; the race's traits
-	-- are the <b>bold</b> passages). The lore and traits are PLACEHOLDERS: nothing in them is
-	-- an approved trait or mechanic of the game yet.
+	-- the light over the race's figure and a few lines of lore (RichText; the attributes the
+	-- race favors are in <b>bold</b>, using the game's six: Força, Agilidade, Vigor, Intelecto,
+	-- Percepção, Carisma). A race favors classes, it never locks them. The lore text is a
+	-- PLACEHOLDER: its story and traits are not approved design yet.
 	symbol: number?,
 	light: Color3,
 	lore: string,
@@ -44,6 +53,7 @@ export type Race = {
 }
 
 export type Appearance = {
+	name: string, -- the character's name, set (and text-filtered) by the server; "" = not named yet
 	race: string,
 	bodyType: string,
 	heightLevel: number, -- index into CharacterOptions.Heights
@@ -60,6 +70,9 @@ export type Appearance = {
 	outfit: string,
 	outfitPrimary: string, -- "Default" or a ClothColors id
 	outfitSecondary: string,
+	nivel: number?, -- the character's level (shared/Progression); 1 when absent
+	pontos: { [string]: number }?, -- attribute points spent on levelling up, by attribute key
+	arma: string?, -- the weapon in hand (shared/Equipment), which is the class
 }
 
 local CharacterOptions = {}
@@ -82,7 +95,7 @@ CharacterOptions.Races = {
 			{ id = "Dark", color = Color3.fromRGB(80, 54, 38) },
 		},
 		light = Color3.fromRGB(255, 214, 160),
-		lore = "Vivem pouco e por isso querem muito. <b>Aprendem qualquer ofício</b>, <b>adaptam-se a qualquer terra</b> e carregam uma <b>ambição que move reinos</b>, para deixar seus nomes gravados na pedra antes que o tempo os leve.",
+		lore = "Vivem pouco e por isso querem muito. Erguem reinos, cruzam mares e aprendem qualquer ofício que lhes dê vantagem. Nenhum dom os define: são a raça <b>mais equilibrada</b>, crescem em <b>qualquer atributo</b> que escolherem e servem bem a qualquer caminho, da espada ao grimório, ainda que nunca cheguem tão longe quanto um especialista de outra raça.",
 		showcase = {
 			Masculine = { skinTone = "Olive", face = "M_Resolute", hair = "BlackShort", hairColor = "SoftBlack", beard = "Stubble", outfit = "M3_Veteran" },
 			Feminine = { skinTone = "Fair", face = "F_Resolute", hair = "Auburn", hairColor = "Chestnut", outfit = "F2_Scout" },
@@ -93,12 +106,12 @@ CharacterOptions.Races = {
 		name = "Elfo",
 		symbol = 140511527130788, -- art/races/symbols.py
 		skinTones = {
-			{ id = "ElfPorcelain", color = Color3.fromRGB(238, 222, 206) },
-			{ id = "ElfFair", color = Color3.fromRGB(226, 198, 168) },
-			{ id = "ElfGolden", color = Color3.fromRGB(206, 170, 122) },
-			{ id = "ElfBronze", color = Color3.fromRGB(168, 124, 88) },
-			{ id = "ElfDusk", color = Color3.fromRGB(150, 138, 150) },
-			{ id = "ElfNight", color = Color3.fromRGB(82, 74, 96) },
+			{ id = "ElfPale", color = Color3.fromRGB(237, 215, 195) },
+			{ id = "ElfFair", color = Color3.fromRGB(226, 197, 172) },
+			{ id = "ElfOlive", color = Color3.fromRGB(207, 177, 148) },
+			{ id = "ElfTan", color = Color3.fromRGB(186, 153, 127) },
+			{ id = "ElfBrown", color = Color3.fromRGB(159, 131, 110) },
+			{ id = "ElfDark", color = Color3.fromRGB(132, 112, 99) },
 		},
 		hairColors = {
 			{ id = "Silver", color = Color3.fromRGB(196, 198, 204) },
@@ -112,10 +125,10 @@ CharacterOptions.Races = {
 			{ id = "Ice", color = Color3.fromRGB(160, 200, 220) },
 		},
 		light = Color3.fromRGB(200, 232, 214),
-		lore = "Antigos como as florestas onde nasceram, vivem séculos. <b>Não dormem: meditam em transe</b>, <b>resistem a encantamentos</b> e seus olhos <b>enxergam no escuro</b> como se fosse dia.",
+		lore = "Antigos como as florestas onde nasceram, vivem séculos e não dormem: meditam em transe sob as estrelas. A magia corre no sangue élfico como a seiva nas árvores, e por isso se destacam em <b>Intelecto</b> e <b>Agilidade</b>. Um elfo guerreiro é raro, mas nunca luta só com o aço: encanta a própria lâmina antes do golpe.",
 		showcase = {
-			Masculine = { skinTone = "ElfFair", face = "M_Keen", hair = "BrownSwept", hairColor = "Silver", eyeColor = "Green", outfit = "M4_Pilgrim" },
-			Feminine = { skinTone = "ElfPorcelain", face = "F_Serene", hair = "BlondStraight", hairColor = "Platinum", eyeColor = "Violet", outfit = "F4_Healer" },
+			Masculine = { skinTone = "ElfFair", face = "M_Keen", hair = "Auburn", hairColor = "Silver", eyeColor = "Green", outfit = "M4_Pilgrim" },
+			Feminine = { skinTone = "ElfPale", face = "F_Serene", hair = "BlondStraight", hairColor = "Platinum", eyeColor = "Violet", outfit = "F5_Huntress" },
 		},
 	},
 	{
@@ -124,52 +137,57 @@ CharacterOptions.Races = {
 		symbol = 80144772990297, -- art/races/symbols.py
 		scale = 0.8,
 		skinTones = {
-			{ id = "DwarfPale", color = Color3.fromRGB(232, 196, 170) },
-			{ id = "DwarfRuddy", color = Color3.fromRGB(214, 160, 128) },
-			{ id = "DwarfTan", color = Color3.fromRGB(176, 128, 92) },
-			{ id = "DwarfBrown", color = Color3.fromRGB(130, 88, 60) },
-			{ id = "DwarfDeep", color = Color3.fromRGB(92, 62, 44) },
-			{ id = "DwarfAsh", color = Color3.fromRGB(150, 140, 136) },
+			{ id = "DwarfPale", color = Color3.fromRGB(234, 206, 180) },
+			{ id = "DwarfFair", color = Color3.fromRGB(218, 180, 145) },
+			{ id = "DwarfOlive", color = Color3.fromRGB(190, 150, 110) },
+			{ id = "DwarfTan", color = Color3.fromRGB(160, 115, 80) },
+			{ id = "DwarfBrown", color = Color3.fromRGB(120, 82, 55) },
+			{ id = "DwarfDark", color = Color3.fromRGB(80, 54, 38) },
 		},
 		light = Color3.fromRGB(255, 164, 96),
-		lore = "Nascidos sob as montanhas, teimosos como a pedra que escavam. <b>Resistem a venenos</b>, <b>sentem a pedra sob os pés</b> e são <b>mestres da forja</b>: para um anão, a palavra dada vale mais que ouro.",
+		lore = "Nascidos sob as montanhas, teimosos como a pedra que escavam. Passam a vida entre forjas e túneis, e o corpo endurecido lhes dá <b>Vigor</b> e <b>Força</b> acima das outras raças. Para um anão, a palavra dada vale mais que ouro, e um machado bem forjado passa de pai para filho por gerações.",
 		showcase = {
-			Masculine = { skinTone = "DwarfRuddy", face = "M_Broad", hair = "Messy", hairColor = "Copper", beard = "Wanderer", outfit = "M1_Worker" },
-			Feminine = { skinTone = "DwarfTan", face = "F_Bright", hair = "RedLong", hairColor = "Auburn", outfit = "F3_Brawler" },
+			Masculine = { skinTone = "DwarfFair", face = "M_Broad", hair = "Messy", hairColor = "Copper", beard = "BraidedBeard", outfit = "M1_Worker" },
+			Feminine = { skinTone = "DwarfOlive", face = "F_Bright", hair = "RedLong", hairColor = "Auburn", outfit = "F3_Brawler" },
 		},
 	},
 	{
 		id = "Dragonborn",
 		name = "Draconato",
 		symbol = 131920683129781, -- art/races/symbols.py
-		-- Scales, by draconic lineage.
+		-- Scales: red is the natural color; more pigment darkens it toward brown. It stops short of
+		-- black so the face's black ink lines still read.
 		skinTones = {
-			{ id = "ScaleRed", color = Color3.fromRGB(150, 52, 40) },
-			{ id = "ScaleGold", color = Color3.fromRGB(196, 150, 64) },
-			{ id = "ScaleBronze", color = Color3.fromRGB(150, 104, 58) },
-			{ id = "ScaleCopper", color = Color3.fromRGB(170, 96, 62) },
-			{ id = "ScaleGreen", color = Color3.fromRGB(64, 110, 66) },
-			{ id = "ScaleBlue", color = Color3.fromRGB(52, 84, 140) },
-			{ id = "ScaleBlack", color = Color3.fromRGB(44, 42, 48) },
-			{ id = "ScaleWhite", color = Color3.fromRGB(214, 218, 222) },
+			{ id = "ScaleRed", color = Color3.fromRGB(162, 50, 40) },
+			{ id = "ScaleCrimson", color = Color3.fromRGB(140, 42, 34) },
+			{ id = "ScaleOxblood", color = Color3.fromRGB(120, 40, 34) },
+			{ id = "ScaleMaroon", color = Color3.fromRGB(104, 44, 38) },
+			{ id = "ScaleUmber", color = Color3.fromRGB(94, 52, 42) },
+			{ id = "ScaleBrown", color = Color3.fromRGB(86, 58, 48) },
 		},
 		light = Color3.fromRGB(255, 120, 80),
-		lore = "Filhos dos dragões, carregam nas escamas a cor de seus ancestrais e no peito o seu <b>sopro dracônico</b>. <b>Resistem ao elemento do seu sangue</b> e vivem pela <b>honra do clã</b>.",
+		lore = "Filhos dos dragões, carregam nas escamas a cor do sangue ancestral, do vermelho vivo ao quase negro. Do peito sai o sopro de seus antepassados, e do porte vêm <b>Força</b> e <b>Carisma</b>: um draconato impõe respeito antes de dizer uma palavra. Vivem pela honra do clã e jamais esquecem uma dívida.",
 		showcase = {
-			Masculine = { skinTone = "ScaleRed", face = "M_Stoic", hair = "None", outfit = "M3_Veteran" },
-			Feminine = { skinTone = "ScaleBronze", face = "F_Resolute", hair = "None", outfit = "F3_Brawler" },
+			Masculine = { skinTone = "ScaleRed", face = "M_Stoic", hair = "BlackShort", hairColor = "SoftBlack", outfit = "M5_Woodcutter" },
+			Feminine = { skinTone = "ScaleOxblood", face = "F_Resolute", hair = "Auburn", hairColor = "Black", outfit = "F5_Huntress" },
 		},
 	},
 	{
-		id = "Aasimar",
-		name = "Aasimar",
+		id = "Celestial",
+		name = "Celestial",
+		-- Mana in the skin tints it from light blue to white; it also lights their eyes and the
+		-- marks on their face. The aura (light motes, soft light) is a race part in
+		-- ServerStorage/RaceParts/Celestial.
+		glow = Color3.fromRGB(150, 215, 255),
+		faceMarks = 98257208395587, -- art/races/celestial_marks.py
 		symbol = 92575079398085, -- art/races/symbols.py
 		skinTones = {
-			{ id = "AasimarPearl", color = Color3.fromRGB(240, 228, 214) },
-			{ id = "AasimarDawn", color = Color3.fromRGB(226, 196, 160) },
-			{ id = "AasimarGold", color = Color3.fromRGB(204, 166, 112) },
-			{ id = "AasimarBronze", color = Color3.fromRGB(160, 116, 80) },
-			{ id = "AasimarDusk", color = Color3.fromRGB(110, 78, 60) },
+			{ id = "ManaSky", color = Color3.fromRGB(150, 186, 226) },
+			{ id = "ManaBlue", color = Color3.fromRGB(174, 202, 234) },
+			{ id = "ManaFrost", color = Color3.fromRGB(198, 218, 240) },
+			{ id = "ManaMist", color = Color3.fromRGB(218, 230, 244) },
+			{ id = "ManaPearl", color = Color3.fromRGB(234, 240, 248) },
+			{ id = "ManaWhite", color = Color3.fromRGB(246, 248, 252) },
 		},
 		hairColors = {
 			{ id = "Radiant", color = Color3.fromRGB(240, 210, 130) },
@@ -180,10 +198,10 @@ CharacterOptions.Races = {
 			{ id = "Silver", color = Color3.fromRGB(200, 204, 212) },
 		},
 		light = Color3.fromRGB(255, 240, 200),
-		lore = "Mortais tocados pelos céus, com sangue celestial nas veias. <b>Curam com o toque</b>, <b>resistem à luz e às trevas</b> e, quando chamam seu poder, <b>asas de luz se abrem</b>.",
+		lore = "Mortais tocados pelos céus. A mana corre tão forte em suas veias que tinge a pele, do azul pálido ao branco. Ouvem a voz dos planos superiores e se destacam em <b>Percepção</b> e <b>Carisma</b>; quando chamam seu poder, asas de luz se abrem às suas costas.",
 		showcase = {
-			Masculine = { skinTone = "AasimarGold", face = "M_Youthful", hair = "BrownSwept", hairColor = "Radiant", eyeColor = "Gold", outfit = "M4_Pilgrim" },
-			Feminine = { skinTone = "AasimarPearl", face = "F_Gentle", hair = "BlondStraight", hairColor = "Pearl", eyeColor = "Silver", outfit = "F4_Healer" },
+			Masculine = { skinTone = "ManaBlue", face = "M_Youthful", hair = "BrownSwept", hairColor = "Radiant", eyeColor = "Gold", outfit = "M5_Woodcutter" },
+			Feminine = { skinTone = "ManaMist", face = "F_Gentle", hair = "BlondStraight", hairColor = "Pearl", eyeColor = "Silver", outfit = "F4_Healer" },
 		},
 	},
 } :: { Race }
@@ -237,8 +255,18 @@ CharacterOptions.Hair = {
 	{ id = "Messy", name = "Bagunçado", assetId = 26658141, bodyTypes = MASC },
 	{ id = "Headband", name = "Longo com faixa", assetId = 13745548, bodyTypes = FEM },
 	{ id = "BlondStraight", name = "Liso", assetId = 376526888, bodyTypes = FEM },
-	{ id = "Auburn", name = "Liso longo", assetId = 3814481268, bodyTypes = FEM },
+	-- also open to masculine elves and celestials (long hair suits them)
+	{ id = "Auburn", name = "Liso longo", assetId = 3814481268, bodyTypes = FEM, raceBodyTypes = { Elf = MASC, Celestial = MASC } },
 	{ id = "RedLong", name = "Ondulado", assetId = 2956239660, bodyTypes = FEM },
+	-- More catalog placeholders (Roblox-made, so InsertService can load them), picked to fit a
+	-- medieval look: no glasses, bows, neon or anime spikes.
+	{ id = "Parted", name = "Repartido", assetId = 12270145, bodyTypes = MASC },
+	{ id = "LongBrown", name = "Longo", assetId = 12819292, bodyTypes = MASC },
+	{ id = "Cropped", name = "Rente", assetId = 13655562, bodyTypes = MASC },
+	{ id = "ManBun", name = "Coque", assetId = 343584973, bodyTypes = MASC },
+	{ id = "Ponytail", name = "Rabo de cavalo", assetId = 376527350 },
+	{ id = "BraidBack", name = "Trança", assetId = 2222561889, bodyTypes = FEM },
+	{ id = "MessyBun", name = "Coque", assetId = 81688919, bodyTypes = FEM },
 	{ id = "None", name = "Careca", assetId = 0 },
 } :: { StyleOption }
 
@@ -249,6 +277,13 @@ CharacterOptions.Beards = {
 	{ id = "Wanderer", name = "Andarilho", image = 85421570023964, bodyTypes = MASC },
 	{ id = "Goatee", name = "Cavanhaque", image = 97068011186942, bodyTypes = MASC },
 	{ id = "Moustache", name = "Bigode", image = 98418331208983, bodyTypes = MASC },
+	-- 3D beards: catalog accessories (assetId), tinted with the hair color like hair.
+	-- Beards are thin plates that hang flat against the chest, so the outfits (0.06-0.18 in front
+	-- of the torso) swallowed most of them. Tilted forward from the chin and thickened, they rest
+	-- on the clothes: no visible part of either beard sits under any masculine outfit (checked
+	-- against M1-M5 in Blender with the catalog meshes).
+	{ id = "BraidedBeard", name = "Trançada", assetId = 461491285, bodyTypes = MASC, fit = { offset = Vector3.new(0, -0.14, -0.05), depth = 2.2, tilt = -14 } },
+	{ id = "PointedGoatee", name = "Cavanhaque pontudo", assetId = 3711336972, bodyTypes = MASC, fit = { offset = Vector3.new(0, 0, -0.05), scale = 1.1, depth = 1.6, tilt = -10 } },
 } :: { StyleOption }
 
 -- Casual outfits modeled in Blender (art/clothes). Their pieces live in
@@ -262,10 +297,14 @@ CharacterOptions.Outfits = {
 	{ id = "M2_Shepherd", name = "Pastor", bodyTypes = MASC, primary = Color3.fromHex("#806850"), secondary = Color3.fromHex("#68625a") },
 	{ id = "M3_Veteran", name = "Veterano", bodyTypes = MASC, primary = Color3.fromHex("#80684d"), secondary = Color3.fromHex("#504a3c") },
 	{ id = "M4_Pilgrim", name = "Peregrino", bodyTypes = MASC, primary = Color3.fromHex("#968f7f"), secondary = Color3.fromHex("#706350") },
+	-- bare forearms, so the race skins show
+	{ id = "M5_Woodcutter", name = "Lenhador", bodyTypes = MASC, primary = Color3.fromHex("#96886c"), secondary = Color3.fromHex("#5c4432") },
 	{ id = "F1_Miller", name = "Moleira", bodyTypes = FEM, primary = Color3.fromHex("#5e6248"), secondary = Color3.fromHex("#b0a68e") },
 	{ id = "F2_Scout", name = "Batedora", bodyTypes = FEM, primary = Color3.fromHex("#767a68"), secondary = Color3.fromHex("#604d3c") },
 	{ id = "F3_Brawler", name = "Brigona", bodyTypes = FEM, primary = Color3.fromHex("#6c4e3a"), secondary = Color3.fromHex("#a69a82") },
 	{ id = "F4_Healer", name = "Curandeira", bodyTypes = FEM, primary = Color3.fromHex("#5e4e58"), secondary = Color3.fromHex("#b4aa92") },
+	-- bare arms (archer's bracer on the left forearm only), so the race skins show
+	{ id = "F5_Huntress", name = "Caçadora", bodyTypes = FEM, primary = Color3.fromHex("#565c42"), secondary = Color3.fromHex("#a89c82") },
 	-- F4_Exile ("Exilada", winter) is archived in ServerStorage/ArchivedOutfits as a future mythic reward.
 } :: { any }
 
@@ -394,8 +433,12 @@ function CharacterOptions.ColorsFor(raceId: string, kind: "hairColors" | "eyeCol
 	return result
 end
 
-local function availableFor(option: StyleOption, bodyType: string): boolean
-	return option.bodyTypes == nil or table.find(option.bodyTypes, bodyType) ~= nil
+local function availableFor(option: StyleOption, bodyType: string, race: string): boolean
+	if option.bodyTypes == nil or table.find(option.bodyTypes, bodyType) ~= nil then
+		return true
+	end
+	local extra = option.raceBodyTypes and option.raceBodyTypes[race]
+	return extra ~= nil and table.find(extra, bodyType) ~= nil
 end
 
 -- Style options a row offers for the current appearance (filters by body type).
@@ -405,7 +448,7 @@ function CharacterOptions.GetStyles(row: Row, appearance: Appearance): { any }
 	end
 	local result = {}
 	for _, option in row.options :: { StyleOption } do
-		if availableFor(option, appearance.bodyType) then
+		if availableFor(option, appearance.bodyType, appearance.race) then
 			table.insert(result, option)
 		end
 	end
@@ -456,6 +499,7 @@ end
 
 function CharacterOptions.Default(): Appearance
 	return {
+		name = "",
 		race = "Human",
 		bodyType = "Masculine",
 		heightLevel = CharacterOptions.DefaultHeight,
@@ -475,6 +519,29 @@ function CharacterOptions.Default(): Appearance
 	}
 end
 
+-- Character names: 2 to NAME_MAX letters (accents included), spaces, apostrophes and hyphens.
+CharacterOptions.NAME_MIN = 2
+CharacterOptions.NAME_MAX = 20
+
+-- The name as it would be stored, or nil if it is not a valid character name.
+function CharacterOptions.CleanName(input: unknown): string?
+	if type(input) ~= "string" then
+		return nil
+	end
+	local name = input:gsub("^%s+", ""):gsub("%s+$", ""):gsub("%s+", " ")
+	local length = utf8.len(name)
+	if not length or length < CharacterOptions.NAME_MIN or length > CharacterOptions.NAME_MAX then
+		return nil
+	end
+	for _, code in utf8.codes(name) do
+		local letter = (code >= 65 and code <= 90) or (code >= 97 and code <= 122) or (code >= 192 and code ~= 215 and code ~= 247)
+		if not (letter or code == 32 or code == 39 or code == 45) then
+			return nil
+		end
+	end
+	return name
+end
+
 -- Returns a clean Appearance from untrusted input (client requests, old saves).
 -- Unknown values, or styles not available for the chosen body type, fall back to a valid one.
 function CharacterOptions.Sanitize(input: any): Appearance
@@ -483,6 +550,10 @@ function CharacterOptions.Sanitize(input: any): Appearance
 		return result
 	end
 
+	-- the name is only kept here (it was filtered when it was set; clients can't change it this way)
+	if type(input.name) == "string" then
+		result.name = input.name:sub(1, CharacterOptions.NAME_MAX * 2)
+	end
 	if type(input.race) == "string" and CharacterOptions.Find(CharacterOptions.Races, input.race) then
 		result.race = input.race
 	end
@@ -491,6 +562,23 @@ function CharacterOptions.Sanitize(input: any): Appearance
 	end
 	if type(input.heightLevel) == "number" and CharacterOptions.Heights[input.heightLevel] then
 		result.heightLevel = input.heightLevel
+	end
+	-- the level and the points spent (only the server changes them: CharacterService.SetProgress)
+	if type(input.nivel) == "number" and input.nivel >= 1 and input.nivel <= 20 then
+		result.nivel = math.floor(input.nivel)
+	end
+	if type(input.pontos) == "table" then
+		local pontos = {}
+		for _, key in { "str", "agi", "vig", "int", "per", "cha" } do
+			local v = input.pontos[key]
+			if type(v) == "number" and v > 0 and v <= 40 then
+				pontos[key] = math.floor(v)
+			end
+		end
+		result.pontos = pontos
+	end
+	if type(input.arma) == "string" and #input.arma <= 20 then
+		result.arma = input.arma -- checked against the weapons owned where it is used (shared/Equipment)
 	end
 
 	for _, row in CharacterOptions.Rows do

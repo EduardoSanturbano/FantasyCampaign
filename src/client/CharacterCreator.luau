@@ -1,7 +1,8 @@
 --!strict
 -- Character creation screen: body options on the left, looks on the right and the
 -- player's own character in the middle, previewed live (the server restyles it).
--- Drag anywhere outside the panels to turn the character. No instructional text.
+-- Drag anywhere outside the panels to turn the character (the camera stays). No instructional text.
+-- The character stands in its race's own set (CreatorStage), far from the map.
 -- Shown on first join until the player confirms; the server saves the result.
 
 local ContentProvider = game:GetService("ContentProvider")
@@ -12,6 +13,8 @@ local UserInputService = game:GetService("UserInputService")
 
 local CharacterOptions = require(ReplicatedStorage.Shared.CharacterOptions)
 local UiKit = require(script.Parent.UiKit)
+local CreatorStage = require(script.Parent.CreatorStage)
+local NamePrompt = require(script.Parent.NamePrompt)
 
 type Appearance = CharacterOptions.Appearance
 type Row = CharacterOptions.Row
@@ -110,7 +113,9 @@ end
 
 -- onBack, if given, adds a back arrow (top left) that closes the creator and hands back the
 -- current look (to return to the race screen).
-function CharacterCreator.Open(initial: Appearance, onBack: ((Appearance) -> ())?)
+-- onConfirmed (optional) takes over after the player confirms: the screen is black (the
+-- Blackout it receives) and the character is free; the caller lifts the cover when its scene is set.
+function CharacterCreator.Open(initial: Appearance, onBack: ((Appearance) -> ())?, onConfirmed: ((UiKit.Blackout) -> ())?)
 	task.spawn(preloadFaceImages)
 	local appearance: Appearance = CharacterOptions.Sanitize(initial)
 	local refreshers: { () -> () } = {}
@@ -511,7 +516,11 @@ function CharacterCreator.Open(initial: Appearance, onBack: ((Appearance) -> ())
 
 	refreshAll()
 
-	-- Camera: orbit in front of the character; drag outside the panels to turn it.
+	-- Stage: the race's own set, far from the map (CreatorStage). The character is carried there
+	-- and held still (its root anchored on this client only); dragging outside the panels turns
+	-- the character while the camera stays in front of it. close() brings it back.
+	local stage = CreatorStage.Build(appearance.race)
+	local home: CFrame? = nil
 	local camera = workspace.CurrentCamera
 	camera.CameraType = Enum.CameraType.Scriptable
 	local yaw = 0
@@ -548,7 +557,7 @@ function CharacterCreator.Open(initial: Appearance, onBack: ((Appearance) -> ())
 			local isMouse = input.UserInputType == Enum.UserInputType.MouseMovement
 				and dragInput.UserInputType == Enum.UserInputType.MouseButton1
 			if isMouse or input == dragInput then
-				yaw -= (input.Position.X - lastX) * DRAG_SENSITIVITY
+				yaw += (input.Position.X - lastX) * DRAG_SENSITIVITY
 				lastX = input.Position.X
 			end
 		end)
@@ -569,24 +578,41 @@ function CharacterCreator.Open(initial: Appearance, onBack: ((Appearance) -> ())
 			if not (character and root) then
 				return
 			end
+			if not home then
+				home = root.CFrame
+			end
+			-- an R6 root sits at the torso's centre, 3 studs (scaled) above the feet; the stage's
+			-- origin is the feet, facing the camera
+			local scale = character:GetScale()
+			local stand = stage.origin * CFrame.new(0, 3 * scale, 0)
+			root.Anchored = true
+			root.CFrame = stand * CFrame.Angles(0, yaw, 0)
 			distance += (targetDistance - distance) * math.min(1, dt * ZOOM_SPEED)
 			-- the closer the camera, the more the focus moves from the body to the head
 			local closeness = math.clamp((FAR_DISTANCE - distance) / (FAR_DISTANCE - NEAR_DISTANCE), 0, 1)
 			local head = character:FindFirstChild("Head") :: BasePart?
-			local bodyFocus = root.Position + Vector3.new(0, CAMERA_HEIGHT, 0)
+			local bodyFocus = stand.Position + Vector3.new(0, CAMERA_HEIGHT, 0)
 			local focus = if head then bodyFocus:Lerp(head.Position, closeness) else bodyFocus
-			local turned = root.CFrame * CFrame.Angles(0, yaw, 0)
-			local scale = character:GetScale()
-			camera.CFrame = CFrame.lookAt(focus + turned.LookVector * distance * scale, focus)
+			camera.CFrame = CFrame.lookAt(focus + stand.LookVector * distance * scale, focus)
 		end)
 	)
 
-	local function close()
+	local function close(goHome: boolean?)
 		for _, connection in connections do
 			connection:Disconnect()
 		end
 		layoutConnection:Disconnect()
 		gui:Destroy()
+		stage.destroy()
+		-- back to where the character stood, free to move again
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if character and root then
+			root.Anchored = false
+			if home and goHome ~= false then
+				character:PivotTo(home)
+			end
+		end
 	end
 
 	if onBack then
@@ -611,14 +637,40 @@ function CharacterCreator.Open(initial: Appearance, onBack: ((Appearance) -> ())
 			return
 		end
 		busy = true
-		confirm.Text = "..."
+		-- the character's name first, over the scene with the panels hidden; cancelling it
+		-- brings the panels back
+		local shown = {}
+		for _, child in gui:GetChildren() do
+			if child:IsA("GuiObject") and child.Visible then
+				child.Visible = false
+				table.insert(shown, child)
+			end
+		end
+		local name = NamePrompt.Ask(if appearance.name ~= "" then appearance.name else nil, true)
+		if not name then
+			for _, child in shown do
+				child.Visible = true
+			end
+			busy = false
+			return
+		end
+		appearance.name = name
 		local ok, accepted = pcall(confirmRemote.InvokeServer, confirmRemote, appearance)
 		if ok and accepted then
-			close()
-			camera.CameraType = Enum.CameraType.Custom
-			setCoreGuiVisible(true)
+			local cover = UiKit.blackout(player:WaitForChild("PlayerGui"))
+			if onConfirmed then
+				close(false) -- the next scene places the character itself
+				onConfirmed(cover)
+			else
+				close()
+				camera.CameraType = Enum.CameraType.Custom
+				setCoreGuiVisible(true)
+				cover.fadeOut()
+			end
 		else
-			confirm.Text = "Confirmar"
+			for _, child in shown do
+				child.Visible = true
+			end
 			busy = false
 		end
 	end)

@@ -1,0 +1,86 @@
+BlenderMCP addon registered
+INFO Draco mesh compression is available, use library at C:\Program Files\Blender Foundation\Blender 5.1\5.1\scripts\addons_core\io_scene_gltf2\extern_draco.dll
+16:49:38 | INFO: Starting glTF 2.0 export
+16:49:38 | INFO: Extracting primitive: Corpo__Fur
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: Corpo__FurDark
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: Corpo__FurAsh
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: Corpo__FurPale
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: Cabeca__Fur
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: Cabeca__FurDark
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: Cabeca__Nose
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: Cabeca__Gum
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: Cabeca__Eye
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: Cabeca__FurPale
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: Cabeca__Tooth
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: Boca__FurPale
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: Boca__Gum
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: Boca__Tooth
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: Cauda__Fur
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: Cauda__FurAsh
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: Cauda__FurDark
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: FE__Fur
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: FE__FurPale
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: FE2__FurPale
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: FE2__FurDark
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: FE2__Nose
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: TE__Fur
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: TE2__FurPale
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: TE2__FurDark
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: TE2__Nose
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: FD__Fur
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: FD__FurPale
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: FD2__FurPale
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: FD2__FurDark
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: FD2__Nose
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: TD__Fur
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: TD2__FurPale
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: TD2__FurDark
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: TD2__Nose
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: ANCHOR_O
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: ANCHOR_X
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Extracting primitive: ANCHOR_Y
+16:49:38 | INFO: Primitives created: 1
+16:49:38 | INFO: Finished glTF 2.0 export in 0.12672972679138184 s
+
+EXPORTED Lobo 12 props 2446 tris; biggest [('Corpo__FurAsh', 546), ('Corpo__FurDark', 290), ('Corpo__Fur', 264)]
+BlenderMCP addon unregistered
+Blender 5.1.1 (hash b70da489d7f4 built 2026-04-14 01:37:22)
+
+Blender quit

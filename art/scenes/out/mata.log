@@ -1,0 +1,134 @@
+BlenderMCP addon registered
+INFO Draco mesh compression is available, use library at C:\Program Files\Blender Foundation\Blender 5.1\5.1\scripts\addons_core\io_scene_gltf2\extern_draco.dll
+16:47:22 | INFO: Starting glTF 2.0 export
+16:47:22 | INFO: Extracting primitive: ArvoreElfica1__Bark
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: ArvoreElfica1__Leaf2
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: ArvoreElfica1__Leaf
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: ArvoreElfica2__Bark
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: ArvoreElfica2__Leaf2
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: ArvoreElfica2__Leaf
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: ArvoreMae__Bark
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: ArvoreMae__Glow
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: CopaMae__Leaf
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: CopaMae__Leaf2
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: RaizArco__Bark
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: RaizArco__Leaf
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: RaizArco__Moss
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: PedraElfa__Stone
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: PedraElfa__Moss
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: PedraElfa__Glow
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: LanternaElfa__Bark
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: LanternaElfa__Glow
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: Samambaia__Moss
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: Samambaia__Leaf
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: FloresElfas__Leaf
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: FloresElfas__Flower
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: PinheiroNeve1__BarkDark
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: PinheiroNeve1__Pine
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: PinheiroNeve1__Snow
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: PinheiroNeve2__BarkDark
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: PinheiroNeve2__Pine
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: PinheiroNeve2__Snow
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: PinheiroNeve3__BarkDark
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: PinheiroNeve3__Pine
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: PinheiroNeve3__Snow
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: RochaNeve__Rock
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: RochaNeve__Snow
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: RochaNeveBaixa__Rock
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: RochaNeveBaixa__Snow
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: PenhascoNeve__Rock
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: PenhascoNeve__Snow
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: PenhascoNeve2__Rock
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: PenhascoNeve2__Snow
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: MonteNeve__Snow
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: PicoNeve__Rock
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: PicoNeve__Snow
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: Marco__Rock
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: Marco__Snow
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: Marco__RuneOff
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: Carcaca__Bone
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: Carcaca__BarkDark
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: Carcaca__Red
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: Carcaca__Snow
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: CarrocaQuebrada__Plank
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: CarrocaQuebrada__Timber
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: CarrocaQuebrada__Leather
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: CarrocaQuebrada__Iron
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: CarrocaQuebrada__Ash
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: Duna__Ash
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: PlacaEstrada__Timber
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: PlacaEstrada__Plank
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: PlacaEstrada__Ash
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: ANCHOR_O
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: ANCHOR_X
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: ANCHOR_Y
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Finished glTF 2.0 export in 0.22929835319519043 s
+00:13.672  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\scenes\out\Mata.png'
+
+EXPORTED Mata 23 props 9188 tris; biggest [('ArvoreMae__Bark', 1488), ('CarrocaQuebrada__Timber', 420), ('Carcaca__Bone', 386)]
+SHEET ['ArvoreElfica1', 'ArvoreElfica2', 'ArvoreMae', 'CopaMae', 'RaizArco', 'PedraElfa', 'LanternaElfa', 'Samambaia', 'FloresElfas', 'PinheiroNeve1', 'PinheiroNeve2', 'PinheiroNeve3', 'RochaNeve', 'RochaNeveBaixa', 'PenhascoNeve', 'PenhascoNeve2', 'MonteNeve', 'PicoNeve', 'Marco', 'Carcaca', 'CarrocaQuebrada', 'Duna', 'PlacaEstrada']
+BlenderMCP addon unregistered
+Blender 5.1.1 (hash b70da489d7f4 built 2026-04-14 01:37:22)
+
+Blender quit

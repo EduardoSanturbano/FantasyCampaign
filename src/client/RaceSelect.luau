@@ -18,6 +18,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local CharacterOptions = require(ReplicatedStorage.Shared.CharacterOptions)
 local UiKit = require(script.Parent.UiKit)
+local Audio = require(script.Parent.Audio)
 
 local THEME = UiKit.THEME
 local player = Players.LocalPlayer
@@ -25,13 +26,14 @@ local player = Players.LocalPlayer
 local DESIGN_HEIGHT = 620 -- layout is designed for this screen height and scaled
 local MIN_UI_SCALE, MAX_UI_SCALE = 0.85, 1.8
 local PANEL_GAP = 0.5 -- center-to-panel distance, fraction of screen height (as the creator)
-local LORE_WIDTH = 310
+local LORE_WIDTH = 340
+local LORE_GAP = 0.62 -- lore distance from center, fraction of the panel gap
 local MEDALLION = 72
 local DRAG_SENSITIVITY = 0.01
 local FADE = TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local NEUTRAL_LIGHT = Color3.fromRGB(120, 104, 88)
 local ROOM = Vector3.new(0, 1500, 0) -- floor center of the figure's room
-local CAMERA_FROM, CAMERA_AT = Vector3.new(0, 3.4, -15), Vector3.new(0, 2.55, 0) -- relative to ROOM
+local CAMERA_FROM, CAMERA_AT = Vector3.new(0, 3.6, -18), Vector3.new(0, 2.55, 0) -- relative to ROOM
 local SPOT_BRIGHTNESS = 6
 
 local RaceSelect = {}
@@ -319,7 +321,7 @@ function RaceSelect.Open(initialRace: string?, onConfirm: (raceId: string, bodyT
 	column.BackgroundTransparency = 1 -- just the medallions, no box
 	column.Active = true
 	local clist = Instance.new("UIListLayout")
-	clist.Padding = UDim.new(0, 14)
+	clist.Padding = UDim.new(0, 24) -- room for a lit medallion's halo, so it never covers a neighbor
 	clist.SortOrder = Enum.SortOrder.LayoutOrder
 	clist.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	clist.Parent = column
@@ -338,14 +340,51 @@ function RaceSelect.Open(initialRace: string?, onConfirm: (raceId: string, bodyT
 	local bodyType = if math.random() < 0.5 then "Masculine" else "Feminine"
 	local yaw = 0
 	local figure: Model? = nil
-	local medallions: { [string]: { button: TextButton, emblem: ImageLabel, ring: UIStroke } } = {}
+	type Medallion = { button: TextButton, emblem: ImageLabel, ring: UIStroke, halo: Frame, glow: UIStroke, hovered: boolean }
+	local medallions: { [string]: Medallion } = {}
+	local QUICK = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	local SPRING = TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 
-	local function paintMedallion(raceId: string, hovered: boolean)
+	-- idle: dim bronze, dark ring. hover: grows, emblem warms to gold, ring and halo light up.
+	-- selected: bright gold, thick ring, the halo stays on and breathes (see RenderStepped).
+	local function paintMedallion(raceId: string, info: TweenInfo?, pressed: boolean?)
 		local m = medallions[raceId]
 		local isOn = raceId == selected
-		tween(m.emblem, { ImageColor3 = if isOn then THEME.brightGold elseif hovered then THEME.gold else THEME.dimBronze })
-		tween(m.ring, { Color = if isOn then THEME.brightGold else THEME.button, Thickness = if isOn then 2.5 else 1.5 })
-		tween(m.button, { BackgroundColor3 = if isOn then THEME.button else THEME.row })
+		local lit = isOn or m.hovered
+		local k = if pressed then 0.9 elseif m.hovered then 1.1 elseif isOn then 1.05 else 1
+		tween(m.button, {
+			Size = UDim2.fromOffset(MEDALLION * k, MEDALLION * k),
+			BackgroundColor3 = if lit then THEME.button else THEME.row,
+		}, info or QUICK)
+		tween(m.emblem, {
+			ImageColor3 = if isOn then THEME.brightGold elseif m.hovered then THEME.gold else THEME.dimBronze,
+			Size = UDim2.fromScale(if lit then 0.8 else 0.74, if lit then 0.8 else 0.74),
+		}, info or QUICK)
+		tween(m.ring, {
+			Color = if isOn then THEME.brightGold elseif m.hovered then THEME.gold else THEME.button,
+			Thickness = if isOn then 2.5 elseif m.hovered then 2 else 1.5,
+		}, info or QUICK)
+		tween(m.halo, { Size = UDim2.fromOffset(MEDALLION * k * 1.14, MEDALLION * k * 1.14) }, info or QUICK)
+		tween(m.glow, { Transparency = if isOn then 0.35 elseif m.hovered then 0.6 else 1 }, info or QUICK)
+	end
+
+	-- a ring of light bursts out of the medallion when its race is chosen
+	local function burst(raceId: string)
+		local m = medallions[raceId]
+		local wave = Instance.new("Frame")
+		wave.AnchorPoint = Vector2.new(0.5, 0.5)
+		wave.Position = UDim2.fromScale(0.5, 0.5)
+		wave.Size = UDim2.fromOffset(MEDALLION, MEDALLION)
+		wave.BackgroundTransparency = 1
+		local round = Instance.new("UICorner")
+		round.CornerRadius = UDim.new(1, 0)
+		round.Parent = wave
+		local line = UiKit.stroke(wave, THEME.brightGold, 3)
+		wave.Parent = m.button.Parent
+		local out = TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		tween(wave, { Size = UDim2.fromOffset(MEDALLION * 1.9, MEDALLION * 1.9) }, out)
+		tween(line, { Transparency = 1, Thickness = 0.5 }, out)
+		task.delay(0.65, wave.Destroy, wave)
 	end
 
 	local function placeFigure()
@@ -388,9 +427,10 @@ function RaceSelect.Open(initialRace: string?, onConfirm: (raceId: string, bodyT
 		local previous = selected
 		selected = raceId
 		if previous then
-			paintMedallion(previous, false)
+			paintMedallion(previous)
 		end
-		paintMedallion(raceId, false)
+		paintMedallion(raceId, SPRING)
+		burst(raceId)
 
 		showFigure(raceId)
 		room.spot.Color = race.light
@@ -411,9 +451,38 @@ function RaceSelect.Open(initialRace: string?, onConfirm: (raceId: string, bodyT
 	end
 
 	for i, race in CharacterOptions.Races do
+		-- a fixed slot, so a growing medallion never pushes its neighbors
+		local slot = Instance.new("Frame")
+		slot.Name = race.id
+		slot.LayoutOrder = i
+		slot.Size = UDim2.fromOffset(MEDALLION, MEDALLION)
+		slot.BackgroundTransparency = 1
+		slot.Parent = column
+		local halo = Instance.new("Frame")
+		halo.Name = "Halo"
+		halo.AnchorPoint = Vector2.new(0.5, 0.5)
+		halo.Position = UDim2.fromScale(0.5, 0.5)
+		halo.Size = UDim2.fromOffset(MEDALLION * 1.14, MEDALLION * 1.14)
+		halo.BackgroundTransparency = 1
+		local haloRound = Instance.new("UICorner")
+		haloRound.CornerRadius = UDim.new(1, 0)
+		haloRound.Parent = halo
+		local glow = UiKit.stroke(halo, THEME.gold, 6)
+		glow.Transparency = 1
+		local fade = Instance.new("UIGradient") -- the halo's stroke softens toward its edges
+		fade.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.6),
+			NumberSequenceKeypoint.new(0.5, 0),
+			NumberSequenceKeypoint.new(1, 0.6),
+		})
+		fade.Rotation = 90
+		fade.Parent = glow
+		halo.Parent = slot
+
 		local button = Instance.new("TextButton")
-		button.Name = race.id
-		button.LayoutOrder = i
+		button.Name = "Button"
+		button.AnchorPoint = Vector2.new(0.5, 0.5)
+		button.Position = UDim2.fromScale(0.5, 0.5)
 		button.Text = ""
 		button.AutoButtonColor = false
 		button.Size = UDim2.fromOffset(MEDALLION, MEDALLION)
@@ -430,13 +499,23 @@ function RaceSelect.Open(initialRace: string?, onConfirm: (raceId: string, bodyT
 		emblem.Image = if race.symbol then `rbxassetid://{race.symbol}` else ""
 		emblem.ImageColor3 = THEME.dimBronze
 		emblem.Parent = button
-		button.Parent = column
-		medallions[race.id] = { button = button, emblem = emblem, ring = ring }
+		button.Parent = slot
+		local m = { button = button, emblem = emblem, ring = ring, halo = halo, glow = glow, hovered = false }
+		medallions[race.id] = m
 		button.MouseEnter:Connect(function()
-			paintMedallion(race.id, true)
+			m.hovered = true
+			paintMedallion(race.id)
 		end)
 		button.MouseLeave:Connect(function()
-			paintMedallion(race.id, false)
+			m.hovered = false
+			paintMedallion(race.id)
+		end)
+		button.MouseButton1Down:Connect(function()
+			paintMedallion(race.id, TweenInfo.new(0.07), true)
+			Audio.click()
+		end)
+		button.MouseButton1Up:Connect(function()
+			paintMedallion(race.id, SPRING)
 		end)
 		button.Activated:Connect(function()
 			select(race.id)
@@ -458,8 +537,10 @@ function RaceSelect.Open(initialRace: string?, onConfirm: (raceId: string, bodyT
 		for _, s in uiScales do
 			s.Scale = scale
 		end
-		column.Position = UDim2.new(0.5, -gap, 0.5, 0)
-		lorePanel.Position = UDim2.new(0.5, gap * 0.62, 0.5, 0)
+		-- and keep the emblems (with their halo) inside the left edge
+		local columnGap = math.min(gap, screen.X / 2 - MEDALLION * 1.3 * scale - 12)
+		column.Position = UDim2.new(0.5, -columnGap, 0.5, 0)
+		lorePanel.Position = UDim2.new(0.5, gap * LORE_GAP, 0.42, 0) -- a little above center
 		confirm.Position = UDim2.new(0.5, 0, 1, -28 * scale)
 	end
 	layout()
@@ -499,6 +580,10 @@ function RaceSelect.Open(initialRace: string?, onConfirm: (raceId: string, bodyT
 		clock += dt
 		if selected then
 			beam.GroupTransparency = 0.08 + 0.08 * math.sin(clock * 1.3)
+			local m = medallions[selected :: string]
+			if not m.hovered then
+				m.glow.Transparency = 0.35 + 0.2 * math.sin(clock * 2.2)
+			end
 		end
 	end))
 
@@ -509,7 +594,7 @@ function RaceSelect.Open(initialRace: string?, onConfirm: (raceId: string, bodyT
 		end
 		closing = true
 		local raceId = selected :: string
-		paintMedallion(raceId, true)
+		burst(raceId)
 		tween(medallions[raceId].ring, { Thickness = 4 })
 		local out = TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 		local cover = Instance.new("Frame")

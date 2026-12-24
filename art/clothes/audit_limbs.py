@@ -9,7 +9,7 @@ any piece covering it is closed on top. A limb is OK when some closed piece rise
 import bpy
 from mathutils import Vector
 
-OUTFITS = ["M1_Worker", "M2_Shepherd", "M3_Veteran", "M4_Pilgrim", "F1_Miller", "F2_Scout", "F3_Brawler", "F4_Healer"]
+OUTFITS = ["M1_Worker", "M2_Shepherd", "M3_Veteran", "M4_Pilgrim", "M5_Woodcutter", "F1_Miller", "F2_Scout", "F3_Brawler", "F4_Healer", "F5_Huntress"]
 LIMB_TOP = {"Left Leg": 2.0, "Right Leg": 2.0, "Left Arm": 4.0, "Right Arm": 4.0, "Torso": 4.0}
 
 # Excluded collections keep stale matrices in the saved file; include them and re-evaluate.

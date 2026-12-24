@@ -135,7 +135,7 @@ def dragonborn():
     return svg(eye + spikes + scales, defs)
 
 
-def aasimar():
+def celestial():
     parts = [f'<ellipse cx="128" cy="44" rx="46" ry="15" fill="none" stroke="{W}" stroke-width="9"/>']
     for side in (-1, 1):
         root = (128 + side * 16, 156)
@@ -157,7 +157,7 @@ def aasimar():
     return svg("".join(parts) + star)
 
 
-SYMBOLS = {"Human": human, "Elf": elf, "Dwarf": dwarf, "Dragonborn": dragonborn, "Aasimar": aasimar}
+SYMBOLS = {"Human": human, "Elf": elf, "Dwarf": dwarf, "Dragonborn": dragonborn, "Celestial": celestial}
 
 
 def render(svg_path: Path, png_path: Path, size=(SIZE, SIZE)):

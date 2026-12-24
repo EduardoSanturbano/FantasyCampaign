@@ -7,21 +7,25 @@
 -- hair decals, hair and height are handled here, and a change only touches what it affects, so the
 -- character doesn't flicker while the player edits it.
 
+local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local StarterPlayer = game:GetService("StarterPlayer")
+local TextService = game:GetService("TextService")
 
 local CharacterOptions = require(ReplicatedStorage.Shared.CharacterOptions)
-local AppearanceStore = require(script.Parent.AppearanceStore)
+local ProfileStore = require(script.Parent.ProfileStore)
 local AccessoryLibrary = require(script.Parent.AccessoryLibrary)
 
 type Appearance = CharacterOptions.Appearance
 
 type State = {
 	appearance: Appearance,
-	creating: boolean, -- true while the player is in the character creator
+	creating: boolean, -- true until the player has a finished character in the chosen slot
 	canSave: boolean, -- false if loading failed, so we never overwrite data we couldn't read
+	profile: ProfileStore.Profile,
+	slot: number?, -- the character slot chosen on the slots screen (nil = still on the menu)
 	applying: boolean,
 	pending: Appearance?,
 }
@@ -71,11 +75,12 @@ end
 
 local RACE_ATTRIBUTE = "RacePart"
 
--- Recolors the body directly, without rebuilding anything. Race parts (elf ears...) are skin.
+-- Recolors the body directly, without rebuilding anything. Race parts take the skin color
+-- (elf ears) unless their template says Skin = false (dragonborn horns keep their own color).
 local function paintBody(character: Model, appearance: Appearance)
 	local colors = bodyColorsOf(appearance)
 	for _, child in character:GetChildren() do
-		if child:IsA("BasePart") and child:GetAttribute(RACE_ATTRIBUTE) then
+		if child:IsA("BasePart") and child:GetAttribute(RACE_ATTRIBUTE) and child:GetAttribute("Skin") ~= false then
 			child.Color = colors.head
 		end
 	end
@@ -115,23 +120,32 @@ local function lookAccessories(character: Model): { Accessory }
 	return result
 end
 
+-- Hair and 3D beards are catalog accessories (placeholders until the Blender ones exist), both
+-- tinted with the hair color. Decal beards are drawn by applyFace instead.
 local function rebuildHair(character: Model, humanoid: Humanoid, appearance: Appearance)
 	for _, accessory in lookAccessories(character) do
 		accessory:Destroy()
 	end
-	local assetId = assetIdOf(CharacterOptions.Hair, appearance.hair)
-	if assetId ~= 0 then
-		local accessory = AccessoryLibrary.Create(assetId, CharacterOptions.ScaleFor(appearance))
-		if accessory then
-			accessory:SetAttribute(LOOK_ATTRIBUTE, true)
-			tint(accessory, colorOf(CharacterOptions.ColorsFor(appearance.race, "hairColors"), appearance.hairColor))
-			humanoid:AddAccessory(accessory)
+	local color = colorOf(CharacterOptions.ColorsFor(appearance.race, "hairColors"), appearance.hairColor)
+	local picks = {
+		CharacterOptions.Find(CharacterOptions.Hair, appearance.hair),
+		CharacterOptions.Find(CharacterOptions.Beards, appearance.beard),
+	}
+	for _, option in picks do
+		local assetId = option and option.assetId or 0
+		if assetId ~= 0 then
+			local accessory = AccessoryLibrary.Create(assetId, CharacterOptions.ScaleFor(appearance), option.fit)
+			if accessory then
+				accessory:SetAttribute(LOOK_ATTRIBUTE, true)
+				tint(accessory, color)
+				humanoid:AddAccessory(accessory)
+			end
 		end
 	end
 end
 
 -- Face layers stacked on the front of the head, bottom to top.
-local FACE_DECALS = { "FaceBase", "FaceIris", "FaceInk", "FacialHair" }
+local FACE_DECALS = { "FaceBase", "FaceIris", "FaceInk", "FacialHair", "RaceMarks" }
 
 -- Decals on the Head itself get baked into the character's low-resolution texture
 -- (sharp only once the camera enters the head). They live on a separate invisible
@@ -204,6 +218,11 @@ local function applyFace(character: Model, appearance: Appearance)
 		if stale then
 			stale:Destroy()
 		end
+		-- rebuilt every time: a glowing (PBR) decal can't be turned back into a plain one
+		local old = shell:FindFirstChild(name)
+		if old then
+			old:Destroy()
+		end
 		decals[name] = faceDecal(shell, name, i)
 	end
 	decals.FaceBase.Texture = image(layers and layers.base)
@@ -212,6 +231,31 @@ local function applyFace(character: Model, appearance: Appearance)
 	decals.FaceInk.Texture = image(layers and layers.ink)
 	decals.FacialHair.Texture = image(beard and beard.image)
 	decals.FacialHair.Color3 = colorOf(CharacterOptions.ColorsFor(appearance.race, "hairColors"), appearance.hairColor)
+
+	-- Glowing races: the iris and the race's marks are emissive decals. Game scripts can't set
+	-- a decal's emissive mask, so the glowing versions are made in Studio
+	-- (art/races/build_glow_decals.luau -> ServerStorage/GlowDecals) and cloned here; the
+	-- runtime only tints them (Color3), and the glow takes that color.
+	local race = CharacterOptions.GetRace(appearance.race)
+	local glowDecals = game:GetService("ServerStorage"):FindFirstChild("GlowDecals")
+	local function useGlow(name: string, templateName: string, color: Color3)
+		local template = glowDecals and glowDecals:FindFirstChild(templateName)
+		if not (template and template:IsA("Decal")) then
+			return
+		end
+		local plain = decals[name]
+		local glowing = template:Clone()
+		glowing.Name = name
+		glowing.Face = Enum.NormalId.Front
+		glowing.ZIndex = plain.ZIndex
+		glowing.Color3 = color
+		plain:Destroy()
+		glowing.Parent = shell
+	end
+	if race.glow then
+		useGlow("FaceIris", `Iris_{face.id}`, decals.FaceIris.Color3)
+		useGlow("RaceMarks", `Marks_{race.id}`, race.glow)
+	end
 end
 
 -- Keeps the character in place while the creator is open.
@@ -240,6 +284,7 @@ local function setTorsoMesh(character: Model, appearance: Appearance)
 end
 
 local OUTFIT_ATTRIBUTE = "OutfitPiece"
+local buildPortraits: (Player, any) -> ()
 
 -- Colors the outfit pieces: the primary and secondary slots take the player's colors
 -- (multiplied by each piece's Shade, so darker patches stay darker); everything else, and
@@ -383,7 +428,7 @@ local function applyLook(character: Model, humanoid: Humanoid, appearance: Appea
 		paintOutfit(character, appearance)
 	end
 
-	if changed("hair") then
+	if changed("hair", "beard") then
 		rebuildHair(character, humanoid, appearance)
 	elseif changed("race", "hairColor") then
 		local color = colorOf(CharacterOptions.ColorsFor(appearance.race, "hairColors"), appearance.hairColor)
@@ -426,7 +471,11 @@ local function buildShowcases()
 			model.Parent = stage
 			local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
 			humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
-			applyLook(model, humanoid, appearance, true)
+			-- one broken look must not leave the race screen without figures
+			local looked, err = pcall(applyLook, model, humanoid, appearance, true)
+			if not looked then
+				warn(`[CharacterService] Showcase {model.Name} look failed: {err}`)
+			end
 			table.insert(built, model)
 		end
 	end
@@ -499,6 +548,8 @@ end
 
 local function onCharacterAdded(player: Player, character: Model)
 	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
+	-- no Roblox name over the head: the game shows character names its own way
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	local state = states[player]
 	if not state then
 		return
@@ -535,16 +586,40 @@ local function onCharacterAdded(player: Player, character: Model)
 	end)
 end
 
+-- A slot's campaign (the story's progress, saved by the campaign place's CampaignStore under
+-- Campaign_v1 / campaign_<userId>_<slot>) belongs to the character in it: a new character in the
+-- slot starts the story from the beginning.
+local function forgetCampaign(player: Player, slot: number)
+	task.spawn(function()
+		local ok, err = pcall(function()
+			DataStoreService:GetDataStore("Campaign_v1"):RemoveAsync(`campaign_{player.UserId}_{slot}`)
+		end)
+		if not ok then
+			warn(`[CharacterService] could not clear the campaign of slot {slot}: {err}`)
+		end
+	end)
+end
+
+-- Set by Start: in the campaign place, which slot each arriving player plays (from the teleport
+-- data); nil in the lobby, where the menu picks it.
+local slotForPlayer: ((Player, any) -> number?)? = nil
+
 local function onPlayerAdded(player: Player)
-	local loaded, saved = AppearanceStore.Load(player)
+	local loaded, profile = ProfileStore.Load(player)
 	if player.Parent ~= Players then
 		return
 	end
+	-- campaign place: the character arrives finished, from its slot (first filled slot when the
+	-- player came in some other way, e.g. testing the place in Studio)
+	local slot = if slotForPlayer then slotForPlayer(player, profile) else nil
+	local saved = slot and profile.slots[slot]
 	states[player] = {
-		appearance = saved or CharacterOptions.Default(),
-		-- In Studio the creator always opens, starting from the default look, for testing.
-		creating = saved == nil or RunService:IsStudio(),
+		appearance = if saved then table.clone(saved) else CharacterOptions.Default(),
+		-- lobby: nothing is played until a slot is chosen on the menu (ChooseSlot)
+		creating = saved == nil,
 		canSave = loaded,
+		profile = profile,
+		slot = if saved then slot else nil,
 		applying = false,
 		pending = nil,
 	}
@@ -554,13 +629,81 @@ local function onPlayerAdded(player: Player)
 	CharacterService.Spawn(player)
 end
 
+-- Writes the playing character into its slot of the profile and saves the profile.
+local function saveSlot(player: Player, state: State)
+	if not state.slot then
+		return
+	end
+	state.profile.slots[state.slot] = table.clone(state.appearance)
+	if state.canSave then
+		ProfileStore.Save(player, state.profile)
+	else
+		warn(`[CharacterService] Not saving {player.Name}'s profile: their data failed to load.`)
+	end
+end
+
+-- Portrait figures for the slots screen (see GetProfile).
+buildPortraits = function(player: Player, state: State)
+	local name = "SlotFigures_" .. player.UserId
+	local old = workspace:FindFirstChild(name)
+	if old then
+		old:Destroy()
+	end
+	local folder = Instance.new("Model")
+	folder.Name = name
+	folder.ModelStreamingMode = Enum.ModelStreamingMode.PersistentPerPlayer
+	folder.Parent = workspace
+	folder:AddPersistentPlayer(player)
+	for i, slot in state.profile.slots do
+		local figure = CharacterService.BuildFigure(slot, CFrame.new(-2000 - i * 20, 400, -2000), folder)
+		if figure then
+			figure.Name = "Slot" .. i
+			task.wait(0.3) -- let accessories weld into place before freezing
+			for _, part in figure:GetDescendants() do
+				if part:IsA("BasePart") then
+					part.Anchored = true
+				end
+			end
+		end
+	end
+end
+
+-- Back to the menu from the tavern: the slot is put down (the menu can pick it again) and the
+-- character waits at the spawn, still.
+function CharacterService.ReturnToMenu(player: Player)
+	local state = states[player]
+	if not state then
+		return
+	end
+	state.slot = nil
+	state.creating = true
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if character and humanoid then
+		humanoid.Sit = false
+		setMovementLocked(humanoid, true)
+		local spawn = workspace:FindFirstChildOfClass("SpawnLocation")
+		task.defer(function()
+			character:PivotTo(if spawn then spawn.CFrame * CFrame.new(0, 4, 0) else CFrame.new(0, 5, 0))
+		end)
+	end
+end
+
 local function createRemotes()
 	local folder = Instance.new("Folder")
 	folder.Name = "Remotes"
 
-	local getState = Instance.new("RemoteFunction")
-	getState.Name = "GetCreatorState"
-	getState.Parent = folder
+	local getProfile = Instance.new("RemoteFunction")
+	getProfile.Name = "GetProfile"
+	getProfile.Parent = folder
+
+	local chooseSlot = Instance.new("RemoteFunction")
+	chooseSlot.Name = "ChooseSlot"
+	chooseSlot.Parent = folder
+
+	local deleteSlot = Instance.new("RemoteFunction")
+	deleteSlot.Name = "DeleteSlot"
+	deleteSlot.Parent = folder
 
 	local preview = Instance.new("RemoteEvent")
 	preview.Name = "PreviewAppearance"
@@ -570,19 +713,111 @@ local function createRemotes()
 	confirm.Name = "ConfirmAppearance"
 	confirm.Parent = folder
 
-	getState.OnServerInvoke = function(player)
+	local function waitForState(player: Player): State?
 		-- The client may ask before the player's data has loaded.
 		local deadline = os.clock() + 30
 		while not states[player] and player.Parent == Players and os.clock() < deadline do
 			task.wait(0.1)
 		end
-		local state = states[player]
+		return states[player]
+	end
+
+	-- The slots screen: what each slot holds, how many there are and how many are open. Each
+	-- filled slot also gets a portrait figure (built with the look code, far from the map, only
+	-- streamed to this player) in workspace/SlotFigures_<userId>/Slot<i>, which the menu clones
+	-- into a ViewportFrame.
+	getProfile.OnServerInvoke = function(player)
+		local state = waitForState(player)
 		if not state then
 			return nil
 		end
-		-- New characters always start from the default look.
-		local start = if RunService:IsStudio() then CharacterOptions.Default() else state.appearance
-		return { appearance = start, creating = state.creating }
+		task.spawn(buildPortraits, player, state)
+		return {
+			slots = ProfileStore.Summary(state.profile),
+			maxSlots = ProfileStore.MAX_SLOTS,
+			openSlots = ProfileStore.OPEN_SLOTS,
+		}
+	end
+
+	-- Plays a slot: its character if it has one (then the tavern), else a new one (the creator).
+	chooseSlot.OnServerInvoke = function(player, index)
+		local state = waitForState(player)
+		if not state or state.slot ~= nil or type(index) ~= "number" or index % 1 ~= 0 then
+			return nil
+		end
+		if index < 1 or index > ProfileStore.OPEN_SLOTS then
+			return nil
+		end
+		local saved = state.profile.slots[index]
+		state.slot = index
+		local portraits = workspace:FindFirstChild("SlotFigures_" .. player.UserId)
+		if portraits then
+			portraits:Destroy()
+		end
+		state.appearance = if saved then table.clone(saved) else CharacterOptions.Default()
+		state.creating = saved == nil
+		if not saved and state.canSave then
+			forgetCampaign(player, index) -- a new character: its story starts over
+		end
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			setMovementLocked(humanoid, state.creating)
+		end
+		requestLook(player, state, state.appearance)
+		return { creating = state.creating, appearance = state.appearance, name = state.appearance.name }
+	end
+
+	-- Deletes the character in a slot (only from the menu, before a slot is played).
+	deleteSlot.OnServerInvoke = function(player, index)
+		local state = waitForState(player)
+		if not state or state.slot ~= nil or type(index) ~= "number" or not state.profile.slots[index] then
+			return nil
+		end
+		state.profile.slots[index] = nil
+		if state.canSave then
+			ProfileStore.Save(player, state.profile)
+			forgetCampaign(player, index)
+		end
+		local folder = workspace:FindFirstChild("SlotFigures_" .. player.UserId)
+		local figure = folder and folder:FindFirstChild("Slot" .. index)
+		if figure then
+			figure:Destroy()
+		end
+		return ProfileStore.Summary(state.profile)
+	end
+
+	-- The character's name, asked when the look is confirmed (before ConfirmAppearance, so it can
+	-- be cancelled): validated and passed through Roblox's text filter (others see it). A new
+	-- character keeps it until confirmed; a finished one (saved before names) saves it now.
+	-- Returns (true, name) or (false, reason).
+	local setName = Instance.new("RemoteFunction")
+	setName.Name = "SetCharacterName"
+	setName.Parent = folder
+	setName.OnServerInvoke = function(player, input)
+		local state = states[player]
+		if not state or not state.slot then
+			return false, "noslot"
+		end
+		local name = CharacterOptions.CleanName(input)
+		if not name then
+			return false, "invalid"
+		end
+		local ok, filtered = pcall(function()
+			local result = TextService:FilterStringAsync(name, player.UserId, Enum.TextFilterContext.PublicChat)
+			return result:GetNonChatStringForBroadcastAsync()
+		end)
+		if not ok then
+			return false, "unavailable"
+		end
+		if filtered ~= name then
+			return false, "filtered"
+		end
+		state.appearance.name = name
+		if not state.creating then
+			saveSlot(player, state)
+		end
+		return true, name
 	end
 
 	preview.OnServerEvent:Connect(function(player, input)
@@ -595,14 +830,18 @@ local function createRemotes()
 
 	confirm.OnServerInvoke = function(player, input)
 		local state = states[player]
-		if not state or not state.creating then
+		if not state or not state.creating or not state.slot then
 			return false
 		end
 		local appearance = CharacterOptions.Sanitize(input)
+		appearance.name = state.appearance.name -- only SetCharacterName changes the name
+		appearance.nivel = state.appearance.nivel -- and only SetProgress the level and points
+		appearance.pontos = state.appearance.pontos
+		appearance.arma = state.appearance.arma -- and only SetWeapon the weapon
 		state.appearance = appearance
 		state.creating = false
 		if state.canSave then
-			AppearanceStore.Save(player, appearance)
+			saveSlot(player, state)
 		else
 			warn(`[CharacterService] Not saving {player.Name}'s appearance: their data failed to load.`)
 		end
@@ -617,14 +856,103 @@ local function createRemotes()
 	folder.Parent = ReplicatedStorage
 end
 
-function CharacterService.Start()
+-- Builds a still figure (an NPC) with the same look code as players: an R6 model wearing
+-- `appearance` (outfit, hair, face, race parts), placed with its root at `at`, inside `parent`
+-- (which must be in the workspace: accessories and welds need it). The root is anchored; the
+-- limbs keep their joints so callers can pose them. Returns nil if the build failed.
+function CharacterService.BuildFigure(appearance: Appearance, at: CFrame, parent: Instance): Model?
+	local look = CharacterOptions.Sanitize(appearance)
+	local ok, model = pcall(function()
+		return Players:CreateHumanoidModelFromDescription(CharacterService.BuildDescription(look), Enum.HumanoidRigType.R6)
+	end)
+	if not ok or not model then
+		warn(`[CharacterService] Figure failed: {model}`)
+		return nil
+	end
+	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart
+	root.Anchored = true
+	model:PivotTo(at)
+	model.Parent = parent
+	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	local animate = model:FindFirstChild("Animate")
+	if animate then
+		animate:Destroy()
+	end
+	local looked, err = pcall(applyLook, model, humanoid, look, true)
+	if not looked then
+		warn(`[CharacterService] Figure look failed: {err}`)
+	end
+	-- the scale changed the root's height around its pivot: put it back where it was asked
+	model:PivotTo(at)
+	return model
+end
+
+-- The character's level and spent points (shared/Progression), saved in its slot. Returns the
+-- appearance with them (nil if the player has no character playing).
+function CharacterService.SetProgress(player: Player, nivel: number, pontos: { [string]: number }): any
+	local state = states[player]
+	if not state or state.creating or not state.slot then
+		return nil
+	end
+	state.appearance.nivel = nivel
+	state.appearance.pontos = pontos
+	saveSlot(player, state)
+	return state.appearance
+end
+
+-- The weapon in the character's hand (shared/Equipment), saved in its slot.
+function CharacterService.SetWeapon(player: Player, weapon: string): any
+	local state = states[player]
+	if not state or state.creating or not state.slot then
+		return nil
+	end
+	state.appearance.arma = weapon
+	saveSlot(player, state)
+	return state.appearance
+end
+
+-- The name others see for the player: their character's name, or their Roblox display name
+-- until they name it.
+function CharacterService.GetName(player: Player): string
+	local state = states[player]
+	local name = state and state.appearance.name
+	return if name and name ~= "" then name else player.DisplayName
+end
+
+-- The character slot the player is playing (nil while on the menu).
+function CharacterService.GetSlot(player: Player): number?
+	local state = states[player]
+	return state and state.slot
+end
+
+-- Whether the player has a finished character (loaded and not in the creator): the tavern
+-- only seats those.
+function CharacterService.IsReady(player: Player): boolean
+	local state = states[player]
+	return state ~= nil and state.slot ~= nil and not state.creating
+end
+
+-- The player's saved profile (read-only use: the campaign reads the slots).
+function CharacterService.GetAppearance(player: Player): Appearance?
+	local state = states[player]
+	return if state and not state.creating then state.appearance else nil
+end
+
+-- `options.slotFor(player, profile)` turns on the campaign mode: no character creator showcases,
+-- and each player plays the slot it returns.
+function CharacterService.Start(options: { slotFor: ((Player, any) -> number?)? }?)
+	slotForPlayer = options and options.slotFor
 	-- We spawn characters ourselves so they never appear with the player's Roblox avatar.
 	Players.CharacterAutoLoads = false
 	-- Otherwise Roblox loads the player's own avatar (hats, shirts, body meshes) onto the
 	-- character in the background, on top of the look we build.
 	game:GetService("StarterPlayer").LoadCharacterAppearance = false
 	createRemotes()
-	task.spawn(buildShowcases)
+	if not slotForPlayer then
+		task.spawn(buildShowcases)
+	end
 
 	Players.PlayerAdded:Connect(onPlayerAdded)
 	Players.PlayerRemoving:Connect(function(player)

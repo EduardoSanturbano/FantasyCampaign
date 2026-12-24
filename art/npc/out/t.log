@@ -1,0 +1,54 @@
+C:\Users\Eduardo\Documents\FantasyCampaign\art\npc\_t.py:37: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+BlenderMCP addon registered
+INFO Draco mesh compression is available, use library at C:\Program Files\Blender Foundation\Blender 5.1\5.1\scripts\addons_core\io_scene_gltf2\extern_draco.dll
+16:52:08 | INFO: Starting glTF 2.0 export
+16:52:08 | INFO: Extracting primitive: Hood__Cloth
+16:52:08 | INFO: Primitives created: 1
+16:52:08 | INFO: Extracting primitive: Hood__Trim
+16:52:08 | INFO: Primitives created: 1
+16:52:08 | INFO: Extracting primitive: Mantle__Cloth
+16:52:08 | INFO: Primitives created: 1
+16:52:08 | INFO: Extracting primitive: Mantle__Trim
+16:52:08 | INFO: Primitives created: 1
+16:52:08 | INFO: Extracting primitive: Mantle__Iron
+16:52:08 | INFO: Primitives created: 1
+16:52:08 | INFO: Extracting primitive: Quiver__Leather
+16:52:08 | INFO: Primitives created: 1
+16:52:08 | INFO: Extracting primitive: Quiver__Wood
+16:52:08 | INFO: Primitives created: 1
+16:52:08 | INFO: Extracting primitive: Quiver__String
+16:52:08 | INFO: Primitives created: 1
+16:52:08 | INFO: Extracting primitive: Sword__Leather
+16:52:08 | INFO: Primitives created: 1
+16:52:08 | INFO: Extracting primitive: Sword__Iron
+16:52:08 | INFO: Primitives created: 1
+16:52:08 | INFO: Extracting primitive: Sword__Trim
+16:52:08 | INFO: Primitives created: 1
+16:52:08 | INFO: Extracting primitive: Bow__Wood
+16:52:08 | INFO: Primitives created: 1
+16:52:08 | INFO: Extracting primitive: Bow__Leather
+16:52:08 | INFO: Primitives created: 1
+16:52:08 | INFO: Extracting primitive: Bow__String
+16:52:08 | INFO: Primitives created: 1
+16:52:08 | INFO: Extracting primitive: ANCHOR_O
+16:52:08 | INFO: Primitives created: 1
+16:52:08 | INFO: Extracting primitive: ANCHOR_X
+16:52:08 | INFO: Primitives created: 1
+16:52:08 | INFO: Extracting primitive: ANCHOR_Y
+16:52:08 | INFO: Primitives created: 1
+16:52:08 | INFO: Finished glTF 2.0 export in 0.034631967544555664 s
+C:\Users\Eduardo\Documents\FantasyCampaign\art\npc\_t.py:279: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  skin.use_nodes = True
+C:\Users\Eduardo\Documents\FantasyCampaign\art\npc\_t.py:298: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w.use_nodes = True
+00:07.469  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\npc\out\_btest_front.png'
+00:07.984  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\npc\out\_btest_back.png'
+00:08.390  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\npc\out\_btest_q.png'
+
+EXPORTED ['Bow__Leather', 'Bow__String', 'Bow__Wood', 'Hood__Cloth', 'Hood__Trim', 'Mantle__Cloth', 'Mantle__Iron', 'Mantle__Trim', 'Quiver__Leather', 'Quiver__String', 'Quiver__Wood', 'Sword__Iron', 'Sword__Leather', 'Sword__Trim']
+RENDERED
+BlenderMCP addon unregistered
+Blender 5.1.1 (hash b70da489d7f4 built 2026-04-14 01:37:22)
+
+Blender quit

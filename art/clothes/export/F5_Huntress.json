@@ -1,0 +1,86 @@
+{
+ "F5_Huntress__Torso__Linen": {
+  "part": "Torso",
+  "slot": "secondary",
+  "fabric": "linen",
+  "color": "#a89c82",
+  "tris": 2328
+ },
+ "F5_Huntress__Torso__Bodice": {
+  "part": "Torso",
+  "slot": "primary",
+  "fabric": "leather",
+  "color": "#565c42",
+  "tris": 3204
+ },
+ "F5_Huntress__Torso__Dark": {
+  "part": "Torso",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#382c24",
+  "tris": 3300
+ },
+ "F5_Huntress__Torso__Leather": {
+  "part": "Torso",
+  "slot": "tertiary",
+  "fabric": "leather",
+  "color": "#604836",
+  "tris": 1288
+ },
+ "F5_Huntress__LeftArm__Linen": {
+  "part": "Left Arm",
+  "slot": "secondary",
+  "fabric": "linen",
+  "color": "#a89c82",
+  "tris": 1752
+ },
+ "F5_Huntress__RightArm__Linen": {
+  "part": "Right Arm",
+  "slot": "secondary",
+  "fabric": "linen",
+  "color": "#a89c82",
+  "tris": 1752
+ },
+ "F5_Huntress__RightArm__Leather": {
+  "part": "Right Arm",
+  "slot": "tertiary",
+  "fabric": "leather",
+  "color": "#604836",
+  "tris": 300
+ },
+ "F5_Huntress__RightArm__Dark": {
+  "part": "Right Arm",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#382c24",
+  "tris": 900
+ },
+ "F5_Huntress__LeftLeg__Trousers": {
+  "part": "Left Leg",
+  "slot": "tertiary",
+  "fabric": "wool",
+  "color": "#544638",
+  "tris": 1452
+ },
+ "F5_Huntress__LeftLeg__Dark": {
+  "part": "Left Leg",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#382c24",
+  "tris": 1860
+ },
+ "F5_Huntress__RightLeg__Trousers": {
+  "part": "Right Leg",
+  "slot": "tertiary",
+  "fabric": "wool",
+  "color": "#544638",
+  "tris": 1452
+ },
+ "F5_Huntress__RightLeg__Dark": {
+  "part": "Right Leg",
+  "slot": "fixed",
+  "fabric": "leather",
+  "color": "#382c24",
+  "tris": 1860
+ }
+}

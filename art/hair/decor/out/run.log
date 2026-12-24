@@ -1,0 +1,80 @@
+C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\hair_decor.py:217: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+BlenderMCP addon registered
+LUAU_BEGIN
+	Headband = { side = CFrame.new(-0.635, 0.248, -0.083, 0.177, -0.022, 0.984, 0.928, 0.338, -0.159, -0.329, 0.941, 0.080), back = CFrame.new(0.000, 0.138, 0.692, -1.000, -0.004, -0.021, 0.000, 0.986, -0.164, 0.022, -0.164, -0.986) },
+	BlondStraight = { side = CFrame.new(-0.768, 0.300, -0.100, 0.249, -0.018, 0.968, 0.915, 0.333, -0.229, -0.318, 0.943, 0.100), back = CFrame.new(0.000, 0.163, 0.817, -0.972, -0.055, 0.230, 0.000, 0.973, 0.232, -0.237, 0.225, -0.945) },
+	Auburn = { side = CFrame.new(-0.775, 0.303, -0.101, 0.139, 0.035, 0.990, 0.930, 0.339, -0.143, -0.340, 0.940, 0.015), back = CFrame.new(0.000, 0.139, 0.697, -0.972, 0.055, -0.230, 0.000, 0.973, 0.232, 0.237, 0.225, -0.945) },
+	RedLong = { side = CFrame.new(-0.711, 0.278, -0.093, 0.229, -0.317, 0.920, 0.933, 0.340, -0.116, -0.276, 0.886, 0.374), back = CFrame.new(0.000, 0.043, 0.867, -0.844, 0.310, 0.437, 0.000, 0.815, -0.579, -0.536, -0.489, -0.688) },
+	Ponytail = { side = CFrame.new(-0.757, 0.296, -0.099, -0.063, -0.207, 0.976, 0.931, 0.339, 0.132, -0.358, 0.918, 0.171), back = CFrame.new(0.777, -0.266, 0.325, -0.106, -0.543, -0.833, 0.000, 0.838, -0.546, 0.994, -0.058, -0.088) },
+	BraidBack = { side = CFrame.new(-0.664, 0.458, 0.037, 0.320, 0.167, 0.932, 0.877, 0.319, -0.359, -0.358, 0.933, -0.044), back = CFrame.new(0.000, -0.638, 1.038, -0.923, -0.191, -0.333, 0.000, 0.868, -0.497, 0.384, -0.459, -0.801) },
+	MessyBun = { side = CFrame.new(-0.646, 0.253, -0.084, -0.018, -0.133, 0.991, 0.938, 0.341, 0.063, -0.347, 0.931, 0.118), back = CFrame.new(0.000, 0.631, 1.063, -0.940, 0.263, -0.218, 0.000, 0.638, 0.770, 0.342, 0.724, -0.600) },
+LUAU_END
+INFO Draco mesh compression is available, use library at C:\Program Files\Blender Foundation\Blender 5.1\5.1\scripts\addons_core\io_scene_gltf2\extern_draco.dll
+17:19:25 | INFO: Starting glTF 2.0 export
+17:19:25 | INFO: Extracting primitive: Decor_Bow
+17:19:25 | INFO: Primitives created: 1
+17:19:25 | INFO: Finished glTF 2.0 export in 0.07926130294799805 s
+
+EXPORTED Bow 80 tris [0.675, 0.094, 0.45]
+17:19:25 | INFO: Starting glTF 2.0 export
+17:19:25 | INFO: Extracting primitive: Decor_Barrette
+17:19:25 | INFO: Primitives created: 1
+17:19:25 | INFO: Finished glTF 2.0 export in 0.0065920352935791016 s
+
+EXPORTED Barrette 48 tris [0.539, 0.091, 0.143]
+17:19:25 | INFO: Starting glTF 2.0 export
+17:19:25 | INFO: Extracting primitive: Decor_Pins
+17:19:25 | INFO: Primitives created: 1
+17:19:25 | INFO: Finished glTF 2.0 export in 0.007210493087768555 s
+C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\hair_decor.py:283: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w.use_nodes = True
+00:09.281  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_Headband_0.png'
+00:09.625  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_Headband_1.png'
+00:09.906  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_Headband_2.png'
+00:10.172  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_Headband_3.png'
+00:10.437  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_Headband_4.png'
+00:10.719  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_Headband_5.png'
+00:11.031  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_BlondStraight_0.png'
+00:11.359  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_BlondStraight_1.png'
+00:11.765  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_BlondStraight_2.png'
+00:12.109  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_BlondStraight_3.png'
+00:12.406  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_BlondStraight_4.png'
+00:12.687  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_BlondStraight_5.png'
+00:12.953  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_Auburn_0.png'
+00:13.234  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_Auburn_1.png'
+00:13.500  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_Auburn_2.png'
+00:13.906  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_Auburn_3.png'
+00:14.187  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_Auburn_4.png'
+00:14.469  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_Auburn_5.png'
+00:14.734  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_RedLong_0.png'
+00:15.000  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_RedLong_1.png'
+00:15.469  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_RedLong_2.png'
+00:15.781  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_RedLong_3.png'
+00:16.078  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_RedLong_4.png'
+00:16.359  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_RedLong_5.png'
+00:16.640  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_Ponytail_0.png'
+00:16.906  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_Ponytail_1.png'
+00:17.187  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_Ponytail_2.png'
+00:17.578  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_Ponytail_3.png'
+00:17.875  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_Ponytail_4.png'
+00:18.203  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_Ponytail_5.png'
+00:18.484  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_BraidBack_0.png'
+00:18.765  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_BraidBack_1.png'
+00:19.047  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_BraidBack_2.png'
+00:19.344  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_BraidBack_3.png'
+00:19.625  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_BraidBack_4.png'
+00:19.922  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_BraidBack_5.png'
+00:20.203  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_MessyBun_0.png'
+00:20.484  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_MessyBun_1.png'
+00:20.765  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_MessyBun_2.png'
+00:21.062  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_MessyBun_3.png'
+00:21.344  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_MessyBun_4.png'
+00:21.609  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\hair\decor\out\_MessyBun_5.png'
+
+EXPORTED Pins 48 tris [0.488, 0.21, 0.676]
+RENDERED
+BlenderMCP addon unregistered
+Blender 5.1.1 (hash b70da489d7f4 built 2026-04-14 01:37:22)
+
+Blender quit

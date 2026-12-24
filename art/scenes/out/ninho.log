@@ -1,0 +1,84 @@
+BlenderMCP addon registered
+INFO Draco mesh compression is available, use library at C:\Program Files\Blender Foundation\Blender 5.1\5.1\scripts\addons_core\io_scene_gltf2\extern_draco.dll
+16:47:22 | INFO: Starting glTF 2.0 export
+16:47:22 | INFO: Extracting primitive: Ignarth__Scale
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: Ignarth__Belly
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: Ignarth__Spike
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: Ignarth__Scar
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: Ignarth__Bone
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: Ignarth__Hole
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: Ignarth__Eye
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: SeloCorrente__Bronze
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: SeloCorrente__Brass
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: EstacaCorrente__Basalt
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: EstacaCorrente__Iron
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: EloGrosso__Iron
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: Basalto1__Basalt
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: Basalto2__Basalt
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: Basalto3__Basalt
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: BasaltoBaixo__Basalt
+16:47:22 | INFO: Primitives created: 1
+16:47:22 | INFO: Extracting primitive: PocaLava__Lava
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: PocaLava__Basalt
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: RioLava__Lava
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: RioLava__Basalt
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: Costelas__Bone
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: CranioDragao__Bone
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: CranioDragao__Hole
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: CaixaEscamas__Plank
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: CaixaEscamas__Iron
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: CaixaEscamas__Scale
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: AltarOferta__Basalt
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: AltarOferta__Stone
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: AltarOferta__Dark
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: AltarOferta__Pale
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: AltarOferta__Hole
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: AltarOferta__Brass
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: AltarOferta__Red
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: ANCHOR_O
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: ANCHOR_X
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Extracting primitive: ANCHOR_Y
+16:47:23 | INFO: Primitives created: 1
+16:47:23 | INFO: Finished glTF 2.0 export in 0.15131759643554688 s
+00:46.703  render           | Saved: 'C:\Users\Eduardo\Documents\FantasyCampaign\art\scenes\out\Ninho.png'
+
+EXPORTED Ninho 14 props 8194 tris; biggest [('Ignarth__Spike', 1196), ('Ignarth__Scale', 1110), ('Costelas__Bone', 700)]
+SHEET ['Ignarth', 'SeloCorrente', 'EstacaCorrente', 'EloGrosso', 'Basalto1', 'Basalto2', 'Basalto3', 'BasaltoBaixo', 'PocaLava', 'RioLava', 'Costelas', 'CranioDragao', 'CaixaEscamas', 'AltarOferta']
+BlenderMCP addon unregistered
+Blender 5.1.1 (hash b70da489d7f4 built 2026-04-14 01:37:22)
+
+Blender quit

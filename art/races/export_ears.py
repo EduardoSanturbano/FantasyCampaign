@@ -10,6 +10,8 @@ In Studio the mesh lives at ServerStorage/RaceParts/<race id>/Head (a MeshPart n
 R6 part it hangs on), with an "Offset" attribute from the Head: the mesh's bounds center,
 (0, 0.003, 0.066) for Ears_Elf, and NO rotation (the importer's 180-degree turn points the tips
 forward; checked by raycast). Ears_Elf = Model asset 103030439401558.
+Horns_Dragon = Model asset 91315835479254, ServerStorage/RaceParts/Dragonborn/Head, Offset
+(0, 0.517, 0.422), attribute Skin = false (keeps its horn color).
 """
 
 import sys

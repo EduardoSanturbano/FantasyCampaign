@@ -1,0 +1,45 @@
+{
+  "name": "FantasyCampaign_Campanha",
+  "servePort": 34873,
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "Server": {
+        "$path": "src/campaign/server",
+        "CharacterService": {
+          "$path": "src/server/CharacterService.luau"
+        },
+        "AccessoryLibrary": {
+          "$path": "src/server/AccessoryLibrary.luau"
+        },
+        "ProfileStore": {
+          "$path": "src/server/ProfileStore.luau"
+        },
+        "Tavern": {
+          "$path": "src/server/Tavern.luau"
+        }
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "src/campaign/client",
+          "UiKit": {
+            "$path": "src/client/UiKit.luau"
+          },
+          "Audio": {
+            "$path": "src/client/Audio.luau"
+          },
+          "TavernLife": {
+            "$path": "src/client/TavernLife.luau"
+          }
+        }
+      }
+    }
+  }
+}
